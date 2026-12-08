@@ -51,11 +51,17 @@ export class QueuesService {
     }
   }
 
-  list(busId: string) {
-    if (!busId) throw new BadRequestException('busId query parameter is required.');
+  list(busId?: string) {
     const now = new Date();
     const serviceDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-    return this.prisma.queue.findMany({ where: { busId, serviceDate }, orderBy: { queueNumber: 'asc' }, include: { passenger: { select: PASSENGER_SELECT } } });
+    return this.prisma.queue.findMany({
+      where: { serviceDate, ...(busId ? { busId } : {}) },
+      orderBy: [{ busId: 'asc' }, { queueNumber: 'asc' }],
+      include: {
+        passenger: { select: PASSENGER_SELECT },
+        bus: { select: { id: true, name: true, sideNumber: true, route: true } }
+      }
+    });
   }
 
   mine(passengerId: string) {

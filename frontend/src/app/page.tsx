@@ -71,7 +71,7 @@ export default function HomePage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : 'API connection failed.'); }
   }
   async function loadQueue() {
-    try { const response = await fetch(`${API}/queues?busId=${encodeURIComponent(busId)}`); if (response.ok) setQueues(await response.json()); }
+    try { const response = await fetch(`${API}/queues`); if (response.ok) setQueues(await response.json()); }
     catch { /* API may still be starting */ }
   }
   async function loadMine() {
@@ -82,7 +82,7 @@ export default function HomePage() {
     } catch { /* ignore */ }
   }
   useEffect(() => { void loadBuses(); }, []);
-  useEffect(() => { if (busId) void loadQueue(); }, [busId]);
+  useEffect(() => { void loadQueue(); }, []);
   useEffect(() => { if (session) void loadMine(); }, [session, passengerId]);
 
   async function createQueue(event: React.FormEvent<HTMLFormElement>) {
@@ -133,24 +133,25 @@ export default function HomePage() {
         <button disabled={loading || !busId || !passengerId}>{loading ? 'Creating…' : 'ወንበር ቁጥር ቁረጥ'}</button>
         {message && <p className="notice" role="status">{message}</p>}
       </form>
-      <section className="panel"><div className="section-heading"><div><h2>Current bus queue</h2><p className="muted">{queues.length} of 60 seats filled · Ordered by queue number</p></div><button className="light" type="button" onClick={loadQueue}>Refresh</button></div>
+      <section className="panel"><div className="section-heading"><div><h2>Current bus queue</h2><p className="muted">{queues.length} queues today · All buses · Ordered by queue number</p></div><button className="light" type="button" onClick={loadQueue}>Refresh</button></div>
         {queues.length ? (
-          <div className="queue-cards">
+          <div className="queue-list-all">
             {queues.map(q => (
-              <div key={q.id} className="queue-card">
-                <div className="queue-card-number">{String(q.queueNumber).padStart(4, '0')}</div>
-                <div className="queue-card-photo">
+              <div key={q.id} className="queue-row">
+                <span className="queue-row-number">{String(q.queueNumber).padStart(4, '0')}</span>
+                <span className="queue-row-photo">
                   {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
-                </div>
-                <div className="queue-card-info">
+                </span>
+                <span className="queue-row-info">
                   <strong>{q.passenger?.fullName || 'Passenger'}</strong>
-                  <span className="muted">{q.passenger?.organization || '—'}</span>
-                </div>
+                  <small className="muted">{q.passenger?.organization || '—'}</small>
+                </span>
+                <span className="queue-row-bus muted">{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</span>
                 <span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{q.status}</span>
               </div>
             ))}
           </div>
-        ) : <p className="empty">No queue entries yet. Add a bus and passenger to begin.</p>}
+        ) : <p className="empty">No queue entries yet today.</p>}
       </section>
     </section>
 
