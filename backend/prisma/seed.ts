@@ -18,6 +18,18 @@ async function main() {
     }
   });
 
+  const admin = await prisma.user.upsert({
+    where: { phone: '0911999999' },
+    update: {},
+    create: {
+      fullName: 'System Admin',
+      phone: '0911999999',
+      organization: 'System Administration',
+      passwordHash,
+      role: UserRole.ADMIN
+    }
+  });
+
   const bus = await prisma.bus.upsert({
     where: { sideNumber: '1001' },
     update: {},
@@ -35,8 +47,10 @@ async function main() {
 
   console.log({
     passengerId: passenger.id,
+    adminId: admin.id,
     busId: bus.id,
     demoPassengerPhone: passenger.phone,
+    adminPhone: admin.phone,
     demoPassword: 'ChangeMe123!'
   });
 }

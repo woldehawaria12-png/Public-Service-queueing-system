@@ -5,10 +5,26 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 type Bus = { id: string; name: string; sideNumber: string; route: string; capacity: number };
-type Queue = { id: string; queueNumber: number; status: string; createdAt: string; passenger?: { fullName: string; organization: string }; bus?: Bus };
-type Session = { user: { id: string; fullName: string; phone: string; organization: string; role: string }; token: string };
+type Passenger = { fullName: string; organization: string; photoUrl?: string | null };
+type Queue = {
+  id: string; queueNumber: number; status: string; createdAt: string; serviceDate?: string;
+  passenger?: Passenger;
+  bus?: { id: string; name: string; sideNumber: string; route: string };
+};
+type Session = { user: { id: string; fullName: string; phone: string; organization: string; role: string; photoUrl?: string | null }; token: string };
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const API_ORIGIN = API.replace(/\/api\/?$/, '');
 const AUTH_KEY = 'busqueue_auth';
+const TICKET_WINDOW_MS = 60 * 60 * 1000;
+
+function photoSrc(url?: string | null) {
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${API_ORIGIN}${url}`;
+}
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
 
 export default function HomePage() {
   const [buses, setBuses] = useState<Bus[]>([]);
@@ -16,9 +32,12 @@ export default function HomePage() {
   const [passengerId, setPassengerId] = useState('');
   const [session, setSession] = useState<Session | null>(null);
   const [queues, setQueues] = useState<Queue[]>([]);
+  const [myQueues, setMyQueues] = useState<Queue[]>([]);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  const [sessionChecked, setSessionChecked] = useState(false);
 
   useEffect(() => {
     try {
@@ -27,9 +46,15 @@ export default function HomePage() {
         const data = JSON.parse(raw) as Session;
         setSession(data);
         setPassengerId(data.user.id);
+      } else {
+        router.replace('/login');
       }
-    } catch { /* ignore corrupt session */ }
-  }, []);
+    } catch {
+      router.replace('/login');
+    } finally {
+      setSessionChecked(true);
+    }
+  }, [router]);
 
   function logout() {
     localStorage.removeItem(AUTH_KEY);
@@ -49,8 +74,16 @@ export default function HomePage() {
     try { const response = await fetch(`${API}/queues?busId=${encodeURIComponent(busId)}`); if (response.ok) setQueues(await response.json()); }
     catch { /* API may still be starting */ }
   }
+  async function loadMine() {
+    if (!passengerId) return;
+    try {
+      const response = await fetch(`${API}/queues/mine?passengerId=${encodeURIComponent(passengerId)}`);
+      if (response.ok) setMyQueues(await response.json());
+    } catch { /* ignore */ }
+  }
   useEffect(() => { void loadBuses(); }, []);
   useEffect(() => { if (busId) void loadQueue(); }, [busId]);
+  useEffect(() => { if (session) void loadMine(); }, [session, passengerId]);
 
   async function createQueue(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMessage(''); setLoading(true);
@@ -59,29 +92,86 @@ export default function HomePage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Queue creation failed.');
       setMessage(`Queue created successfully. Your number is ${String(result.queueNumber).padStart(4, '0')}.`);
-      await loadQueue();
+      await Promise.all([loadQueue(), loadMine()]);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Unexpected error.'); }
     finally { setLoading(false); }
   }
 
+  const now = Date.now();
+  const activeTicket = myQueues.find(q => (q.status === 'WAITING' || q.status === 'BOARDING') && now - new Date(q.createdAt).getTime() < TICKET_WINDOW_MS) ?? null;
+  const history = myQueues.filter(q => q.id !== activeTicket?.id);
+
+  if (!sessionChecked || !session) return null;
+
   return <main className="shell">
     <header><div className="brand">🚌 <span>Bus Queue & Ticketing</span></div>
       <div className="header-auth">
-        {session ? <><span className="user-name">{session.user.fullName}</span><button className="link-btn" type="button" onClick={logout}>Sign out</button></> : <><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></>}
+        {session.user.photoUrl && <img src={photoSrc(session.user.photoUrl) ?? ''} alt="" className="header-avatar" />}
+        <span className="user-name">{session.user.fullName}</span>{session.user.role === 'ADMIN' && <Link href="/admin">Admin</Link>}{(session.user.role === 'SUPERVISOR' || session.user.role === 'ADMIN') && <Link href="/supervisor">Supervisor</Link>}<button className="link-btn" type="button" onClick={logout}>Sign out</button>
       </div>
     </header>
-    <section className="hero"><p className="eyebrow">PASSENGER QUEUE MANAGEMENT</p><h1>Join the queue.<br/><span>Travel with confidence.</span></h1><p>Starter frontend connected to the NestJS API. Backend rules enforce the 11-hour passenger restriction and 60-passenger bus limit.</p></section>
+    {activeTicket && (
+      <section className="ticket-card">
+        <div className="ticket-number">{String(activeTicket.queueNumber).padStart(4, '0')}</div>
+        <div className="ticket-photo">
+          {photoSrc(activeTicket.passenger?.photoUrl) ? <img src={photoSrc(activeTicket.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
+        </div>
+        <div className="ticket-info">
+          <h2>{activeTicket.passenger?.fullName || session.user.fullName}</h2>
+          <p>{activeTicket.passenger?.organization || session.user.organization || '—'}</p>
+          <p className="muted">{activeTicket.bus ? `${activeTicket.bus.sideNumber} — ${activeTicket.bus.name} · ${activeTicket.bus.route}` : ''}</p>
+          <p className="muted">Status: <strong>{activeTicket.status}</strong> · Created {fmtDate(activeTicket.createdAt)}</p>
+        </div>
+        <div className="ticket-status">WAITING</div>
+      </section>
+    )}
+
     <section className="grid">
       <form className="panel" onSubmit={createQueue}><h2>Create a queue</h2>
-        {session ? <p className="muted">Joining as <strong>{session.user.fullName}</strong>{session.user.organization ? ` (${session.user.organization})` : ''}.</p> : <p className="muted">You are not signed in. <Link href="/login">Sign in</Link> or <Link href="/register">create an account</Link> to join a queue.</p>}
-        {!session && <label>Passenger ID<input required value={passengerId} onChange={e => setPassengerId(e.target.value)} placeholder="Paste a passenger UUID" /></label>}
+        <p className="muted">Joining as <strong>{session.user.fullName}</strong>{session.user.organization ? ` (${session.user.organization})` : ''}.</p>
         <label>Bus<select required value={busId} onChange={e => setBusId(e.target.value)}><option value="">Select bus</option>{buses.map(bus => <option key={bus.id} value={bus.id}>{bus.sideNumber} — {bus.name} ({bus.route})</option>)}</select></label>
         <button disabled={loading || !busId || !passengerId}>{loading ? 'Creating…' : 'Create queue'}</button>
         {message && <p className="notice" role="status">{message}</p>}
       </form>
-      <section className="panel"><div className="section-heading"><div><h2>Current bus queue</h2><p className="muted">Ordered by queue number</p></div><button className="light" type="button" onClick={loadQueue}>Refresh</button></div>
-        {queues.length ? <ol className="queue-list">{queues.map(q => <li key={q.id}><b>{String(q.queueNumber).padStart(4, '0')}</b><span>{q.passenger?.fullName || 'Passenger'}</span><small>{q.status}</small></li>)}</ol> : <p className="empty">No queue entries yet. Add a bus and passenger to begin.</p>}
+      <section className="panel"><div className="section-heading"><div><h2>Current bus queue</h2><p className="muted">{queues.length} of 60 seats filled · Ordered by queue number</p></div><button className="light" type="button" onClick={loadQueue}>Refresh</button></div>
+        {queues.length ? (
+          <div className="queue-cards">
+            {queues.map(q => (
+              <div key={q.id} className="queue-card">
+                <div className="queue-card-number">{String(q.queueNumber).padStart(4, '0')}</div>
+                <div className="queue-card-photo">
+                  {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
+                </div>
+                <div className="queue-card-info">
+                  <strong>{q.passenger?.fullName || 'Passenger'}</strong>
+                  <span className="muted">{q.passenger?.organization || '—'}</span>
+                </div>
+                <span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{q.status}</span>
+              </div>
+            ))}
+          </div>
+        ) : <p className="empty">No queue entries yet. Add a bus and passenger to begin.</p>}
       </section>
+    </section>
+
+    <section className="panel">
+      <div className="section-heading"><div><h2>My queue history</h2><p className="muted">Past tickets and completed queues</p></div>
+        <button className="light" type="button" onClick={loadMine}>Refresh</button></div>
+      {history.length ? (
+        <table className="history-table">
+          <thead><tr><th>Ticket</th><th>Date</th><th>Bus</th><th>Status</th></tr></thead>
+          <tbody>
+            {history.map(q => (
+              <tr key={q.id}>
+                <td><b>{String(q.queueNumber).padStart(4, '0')}</b></td>
+                <td>{fmtDate(q.createdAt)}</td>
+                <td>{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</td>
+                <td>{q.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="empty">No history yet. Your ticket will appear here 1 hour after creation.</p>}
     </section>
     <footer>For development use. Authentication, admin screens and deployment configuration are the next implementation steps.</footer>
   </main>;

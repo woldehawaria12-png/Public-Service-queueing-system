@@ -5,6 +5,7 @@ import { CreateQueueDto } from './dto/create-queue.dto';
 
 const MAX_QUEUE_PER_BUS_PER_DAY = 60;
 const PASSENGER_COOLDOWN_HOURS = 11;
+const PASSENGER_SELECT = { fullName: true, organization: true, photoUrl: true } as const;
 
 @Injectable()
 export class QueuesService {
@@ -40,7 +41,7 @@ export class QueuesService {
         const queueNumber = (last?.queueNumber ?? 0) + 1;
         return tx.queue.create({
           data: { busId: dto.busId, passengerId: dto.passengerId, serviceDate, queueNumber },
-          include: { passenger: { select: { fullName: true, organization: true } }, bus: true }
+          include: { passenger: { select: PASSENGER_SELECT }, bus: true }
         });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 15000 });
     } catch (error) {
@@ -54,6 +55,19 @@ export class QueuesService {
     if (!busId) throw new BadRequestException('busId query parameter is required.');
     const now = new Date();
     const serviceDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-    return this.prisma.queue.findMany({ where: { busId, serviceDate }, orderBy: { queueNumber: 'asc' }, include: { passenger: { select: { fullName: true, organization: true } } } });
+    return this.prisma.queue.findMany({ where: { busId, serviceDate }, orderBy: { queueNumber: 'asc' }, include: { passenger: { select: PASSENGER_SELECT } } });
+  }
+
+  mine(passengerId: string) {
+    if (!passengerId) throw new BadRequestException('passengerId query parameter is required.');
+    return this.prisma.queue.findMany({
+      where: { passengerId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: {
+        passenger: { select: PASSENGER_SELECT },
+        bus: { select: { id: true, name: true, sideNumber: true, route: true } }
+      }
+    });
   }
 }

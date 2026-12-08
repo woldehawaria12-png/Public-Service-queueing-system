@@ -1,0 +1,129 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const AUTH_KEY = 'busqueue_auth';
+
+type Session = { user: { id: string; fullName: string; phone: string; organization: string; role: string }; token: string };
+type AdminUser = { id: string; fullName: string; phone: string; organization: string; role: string; status: string; createdAt: string };
+
+const emptySupervisor = { fullName: '', phone: '', password: '', organization: '' };
+const emptyReset = { userId: '', newPassword: '' };
+
+export default function AdminUsersPage() {
+  const router = useRouter();
+  const [session, setSession] = useState<Session | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [supervisor, setSupervisor] = useState(emptySupervisor);
+  const [reset, setReset] = useState(emptyReset);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState('');
+
+  const headers = useCallback((token: string) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }), []);
+
+  const loadUsers = useCallback(async (token: string) => {
+    try {
+      const res = await fetch(`${API}/admin/users`, { headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) setUsers(await res.json());
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(AUTH_KEY);
+      if (!raw) { router.replace('/login'); return; }
+      const data = JSON.parse(raw) as Session;
+      if (data.user.role !== 'ADMIN') { router.replace('/'); return; }
+      setSession(data);
+      void loadUsers(data.token);
+    } catch {
+      router.replace('/login');
+    } finally {
+      setChecked(true);
+    }
+  }, [router, loadUsers]);
+
+  function notify(kind: 'ok' | 'err', text: string) {
+    if (kind === 'ok') { setMessage(text); setError(''); } else { setError(text); setMessage(''); }
+  }
+
+  async function submit(path: string, body: unknown, key: string, okText: string, onDone?: () => void) {
+    if (!session) return;
+    setLoading(key); notify('ok', '');
+    try {
+      const res = await fetch(`${API}${path}`, { method: 'POST', headers: headers(session.token), body: JSON.stringify(body) });
+      const result = await res.json();
+      if (!res.ok) throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Request failed.');
+      notify('ok', okText);
+      onDone?.();
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Unexpected error.');
+    } finally {
+      setLoading('');
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem(AUTH_KEY);
+    router.push('/login');
+  }
+
+  if (!checked || !session) return null;
+
+  return (
+    <main className="shell">
+      <header>
+        <div className="brand">🚌 <span>User Management</span></div>
+        <div className="header-auth">
+          <span className="user-name">{session.user.fullName}</span>
+          <Link href="/admin">Admin</Link>
+          <Link href="/">Queue page</Link>
+          <button className="link-btn" type="button" onClick={logout}>Sign out</button>
+        </div>
+      </header>
+
+      <section className="grid">
+        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users', supervisor, 'supervisor', 'Supervisor account created.', async () => { setSupervisor(emptySupervisor); await loadUsers(session.token); }); }}>
+          <h2>Create supervisor</h2>
+          <p className="muted">Supervisors can manage queues.</p>
+          <label>Full name<input required value={supervisor.fullName} onChange={e => setSupervisor({ ...supervisor, fullName: e.target.value })} /></label>
+          <label>Phone<input required type="tel" value={supervisor.phone} onChange={e => setSupervisor({ ...supervisor, phone: e.target.value })} /></label>
+          <label>Organization<input value={supervisor.organization} onChange={e => setSupervisor({ ...supervisor, organization: e.target.value })} /></label>
+          <label>Password<input required type="password" minLength={8} value={supervisor.password} onChange={e => setSupervisor({ ...supervisor, password: e.target.value })} /></label>
+          <button disabled={loading === 'supervisor'}>{loading === 'supervisor' ? 'Creating…' : 'Create supervisor'}</button>
+        </form>
+
+        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users/reset-password', reset, 'reset', 'Password reset successfully.', async () => { setReset(emptyReset); await loadUsers(session.token); }); }}>
+          <h2>Reset password</h2>
+          <p className="muted">Set a new password for any user.</p>
+          <label>User
+            <select required value={reset.userId} onChange={e => setReset({ ...reset, userId: e.target.value })}>
+              <option value="">Select user</option>
+              {users.map(u => <option key={u.id} value={u.id}>{u.fullName} — {u.phone} ({u.role})</option>)}
+            </select>
+          </label>
+          <label>New password<input required type="password" minLength={8} value={reset.newPassword} onChange={e => setReset({ ...reset, newPassword: e.target.value })} /></label>
+          <button disabled={loading === 'reset' || !reset.userId}>{loading === 'reset' ? 'Resetting…' : 'Reset password'}</button>
+        </form>
+      </section>
+
+      {message && <p className="notice" role="status">{message}</p>}
+      {error && <p className="auth-error" role="alert">{error}</p>}
+
+      <section className="panel">
+        <div className="section-heading"><div><h2>All users</h2><p className="muted">{users.length} account(s)</p></div>
+          <button className="light" type="button" onClick={() => session && void loadUsers(session.token)}>Refresh</button></div>
+        {users.length ? (
+          <ol className="queue-list">
+            {users.map(u => <li key={u.id}><b>{u.role}</b><span>{u.fullName} — {u.phone}{u.organization ? ` (${u.organization})` : ''}</span><small>{u.status}</small></li>)}
+          </ol>
+        ) : <p className="empty">No users found.</p>}
+      </section>
+    </main>
+  );
+}

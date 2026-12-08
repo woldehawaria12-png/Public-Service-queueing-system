@@ -2,37 +2,49 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
 type AuthResponse = {
-  user: { id: string; fullName: string; phone: string; organization: string; role: string };
+  user: { id: string; fullName: string; phone: string; organization: string; role: string; photoUrl?: string | null };
   token: string;
 };
 
 export default function RegisterPage() {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [organization, setOrganization] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  function pickPhoto(file: File | null) {
+    setPhoto(file);
+    setPhotoPreview(file ? URL.createObjectURL(file) : '');
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(''); setError('');
     if (password !== confirm) { setError('Passwords do not match.'); return; }
+    if (photo && photo.size > 2 * 1024 * 1024) { setError('Photo must be smaller than 2 MB.'); return; }
     setLoading(true);
     try {
-      const response = await fetch(`${API}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fullName, phone, password, organization })
-      });
+      const form = new FormData();
+      form.append('fullName', fullName);
+      form.append('phone', phone);
+      form.append('password', password);
+      if (organization) form.append('organization', organization);
+      if (photo) form.append('photo', photo);
+
+      const response = await fetch(`${API}/auth/register`, { method: 'POST', body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Registration failed.');
       const data = result as AuthResponse;
@@ -50,10 +62,18 @@ export default function RegisterPage() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <div className="brand auth-brand">🚌 <span>Bus Queue & Ticketing</span></div>
         <h1>Create account</h1>
         <p className="muted">Register as a passenger to join bus queues.</p>
         <form onSubmit={handleSubmit}>
+          <div className="photo-picker">
+            {photoPreview ? <img src={photoPreview} alt="Preview" className="photo-preview" /> : <div className="photo-preview photo-placeholder">📷</div>}
+            <div>
+              <label className="photo-label">Profile photo <small className="field-hint">(optional, max 2 MB)</small></label>
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" style={{ display: 'none' }} onChange={e => pickPhoto(e.target.files?.[0] ?? null)} />
+              <button type="button" className="light" onClick={() => fileInputRef.current?.click()}>{photo ? 'Change photo' : 'Choose photo'}</button>
+              {photo && <button type="button" className="link-btn" onClick={() => pickPhoto(null)}>Remove</button>}
+            </div>
+          </div>
           <label>Full name
             <input required value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name" autoComplete="name" />
           </label>

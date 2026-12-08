@@ -1,15 +1,23 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { imageFileFilter, photoStorage } from './photo-upload';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('register')
-  register(@Body() dto: RegisterDto) {
-    return this.auth.register(dto);
+  @UseInterceptors(FileInterceptor('photo', {
+    storage: photoStorage,
+    limits: { fileSize: 2 * 1024 * 1024 },
+    fileFilter: imageFileFilter
+  }))
+  register(@Body() dto: RegisterDto, @UploadedFile() photo?: { filename: string }) {
+    if (photo && !photo.filename) throw new BadRequestException('Invalid photo upload.');
+    return this.auth.register(dto, photo ? `/uploads/${photo.filename}` : undefined);
   }
 
   @Post('login')

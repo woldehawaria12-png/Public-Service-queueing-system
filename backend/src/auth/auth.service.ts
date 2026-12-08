@@ -12,7 +12,7 @@ export class AuthService {
     private readonly jwt: JwtService
   ) {}
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto, photoUrl?: string) {
     const phone = dto.phone.trim();
     const existing = await this.prisma.user.findUnique({ where: { phone } });
     if (existing) throw new ConflictException('An account with this phone number already exists.');
@@ -24,6 +24,7 @@ export class AuthService {
         phone,
         organization: dto.organization?.trim() ?? '',
         passwordHash,
+        photoUrl: photoUrl ?? null,
         role: 'PASSENGER'
       },
       select: { id: true, fullName: true, phone: true, organization: true, role: true }
@@ -40,7 +41,7 @@ export class AuthService {
     if (!valid) throw new UnauthorizedException('Invalid phone number or password.');
 
     return {
-      user: { id: user.id, fullName: user.fullName, phone: user.phone, organization: user.organization, role: user.role },
+      user: { id: user.id, fullName: user.fullName, phone: user.phone, organization: user.organization, role: user.role, photoUrl: user.photoUrl },
       token: this.signToken(user)
     };
   }
