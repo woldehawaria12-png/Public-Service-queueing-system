@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Bus Queue & Ticketing System</title>
+<style>
+:root{--blue:#155eef;--navy:#14213d;--bg:#f3f6fb;--line:#dce3ee;--muted:#667085;--green:#067647;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:var(--bg);color:#172033}
+header{background:var(--navy);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{color:#cbd5e1}
+main{max-width:1150px;margin:25px auto;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px #15294b0b}
+h2{font-size:20px;margin:0 0 15px}h3{margin:0 0 12px;font-size:17px}.muted{color:var(--muted)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit}input[type=file]{padding:8px}
+button{border:0;border-radius:8px;padding:11px 16px;background:var(--blue);color:white;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}button.secondary{background:#e8eef8;color:#1d3557}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{margin-top:14px}.msg{padding:10px 12px;border-radius:8px;margin:10px 0;background:#eff8ff;color:#175cd3}.error{background:#fef3f2;color:var(--red)}.success{background:#ecfdf3;color:var(--green)}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.tab{background:#e8eef8;color:#1d3557}.tab.active{background:var(--blue);color:white}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}th{background:#f8fafc;font-size:13px}.tablewrap{overflow-x:auto}
+.avatar{width:42px;height:42px;object-fit:cover;border-radius:50%;background:#e5e7eb}
+.ticket{max-width:510px;margin:18px auto;border:2px dashed #155eef;border-radius:16px;padding:22px;background:linear-gradient(145deg,#fff,#f4f8ff);text-align:center}
+.ticket .number{font-size:64px;font-weight:800;letter-spacing:5px;color:#155eef;line-height:1.2}.ticket img{width:90px;height:90px;object-fit:cover;border-radius:50%;border:3px solid #dbeafe}
+.ticket .details{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-top:16px}.ticket .details div{padding:9px;background:#eef4ff;border-radius:8px}.ticket small{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{padding:15px;border-radius:10px;background:#f1f5ff}.stat b{font-size:25px;display:block;color:#155eef}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.panel{border:0;box-shadow:none}.ticket{margin:20px auto;break-inside:avoid}}
+
+.auth-shell{min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:18px 0}
+.auth-card{width:100%;max-width:390px;padding:25px;border-radius:16px;box-shadow:0 12px 35px #15294b12}
+.auth-card h2{margin:5px 0 4px;text-align:center;font-size:22px}
+.auth-card>p{text-align:center;font-size:13px;margin:0 0 20px}
+.auth-mark{width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:#eaf1ff;display:grid;place-items:center;font-size:25px}
+.auth-fields{display:grid;grid-template-columns:1fr;gap:12px}
+.auth-fields input,.auth-fields select{padding:10px 11px;font-size:14px}
+.auth-primary{width:100%;margin:8px 0 0;padding:12px}
+.auth-switch{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:13px;color:var(--muted)}
+.link-button{background:none;color:var(--blue);padding:4px;margin:0}
+.demo-login{text-align:center;font-size:11px;margin:15px 0 0!important}
+.register-card{max-width:590px}
+.register-card .auth-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.register-card .auth-fields{grid-template-columns:1fr}.auth-card{padding:20px;margin:8px}}
+
+.queue-list-view{max-width:760px;margin:12px auto}
+.queue-list-view .queue-list-row{display:grid;grid-template-columns:90px 1.4fr 1fr 1fr 1fr;gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line);background:white}
+.queue-list-view .queue-list-row:first-child{border-radius:10px 10px 0 0}
+.queue-list-view .queue-list-row:last-child{border-radius:0 0 10px 10px;border-bottom:0}
+.queue-list-view .queue-list-head{background:#f1f5f9;font-size:12px;font-weight:700;color:#475467}
+.queue-list-view .queue-no{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:1px}
+.queue-list-view .queue-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#ecfdf3;color:#067647;font-size:12px;font-weight:700}
+.queue-list-view .queue-meta{font-size:12px;color:var(--muted)}
+@media(max-width:620px){.queue-list-view .queue-list-row{grid-template-columns:65px 1fr 1fr;gap:7px;padding:11px 8px;font-size:13px}.queue-list-view .queue-list-row>div:nth-child(4),.queue-list-view .queue-list-row>div:nth-child(5){display:none}.queue-list-view .queue-list-head{font-size:11px}}
+</style></head>
+<body>
+<header><div><h1>Bus Queue & Ticketing System</h1><small>Local database prototype · IndexedDB</small></div><div id="sessionInfo">Not signed in</div></header>
+<main>
+<section id="authView" class="auth-shell">
+ <div id="loginCard" class="panel auth-card">
+  <div class="auth-mark">🚌</div><h2>Welcome back</h2><p class="muted">Sign in to access your bus queue account.</p>
+  <form id="loginForm">
+   <div class="auth-fields">
+    <div><label>Phone number / username</label><input name="username" required autocomplete="username" placeholder="Enter phone number or username"></div>
+    <div><label>Password</label><input name="password" type="password" required autocomplete="current-password" placeholder="Enter your password"></div>
+   </div>
+   <div class="actions"><button class="auth-primary" type="submit">Login</button></div>
+  </form>
+  <div id="loginMsg" aria-live="polite"></div>
+  <div class="auth-switch"><span>Don't have a passenger account?</span><button type="button" class="link-button" id="showRegister">Create account</button></div>
+  <p class="muted demo-login">Demo administrator: <b>admin</b> / <b>admin123</b></p>
+ </div>
+ <div id="registerCard" class="panel auth-card register-card hidden">
+  <div class="auth-mark">📝</div><h2>Create passenger account</h2><p class="muted">Register your details to create your own passenger account. Supervisors are registered by the administrator.</p>
+  <form id="registerForm"><div class="auth-fields">
+   <div><label>Full name *</label><input name="fullName" required maxlength="100" autocomplete="name"></div>
+   <div><label>Phone number *</label><input name="phone" required type="tel" maxlength="20" placeholder="09xxxxxxxx" autocomplete="tel"></div>
+   <div><label>Organization *</label><input name="organization" required maxlength="100"></div>
+   <div><label>Bus side number (4 digits) *</label><select name="busCode" id="registerBus" required><option value="">Select bus side number</option></select></div>
+   <div><label>Password *</label><input name="password" type="password" minlength="4" required autocomplete="new-password"></div>
+   <div><label>Upload photo *</label><input name="photo" type="file" accept="image/*" required></div>
+  </div><div class="actions"><button class="auth-primary" type="submit">Create passenger account</button></div></form>
+  <div id="registerMsg" aria-live="polite"></div>
+  <div class="auth-switch"><span>Already have an account?</span><button type="button" class="link-button" id="showLogin">Back to login</button></div>
+ </div>
+</section>
+<section id="appView" class="hidden">
+ <nav class="no-print" id="nav"></nav>
+ <section id="dashboardTab" class="tabcontent"></section>
+ <section id="busesTab" class="tabcontent hidden"></section>
+ <section id="usersTab" class="tabcontent hidden"></section>
+ <section id="queueTab" class="tabcontent hidden"></section>
+ <section id="myticketTab" class="tabcontent hidden"></section>
+</section>
+</main><footer>Prototype stores data only in this browser on this device. Export/backup your data regularly.</footer>
+<script>
+const DB_NAME='BusTicketingLocalDB', DB_VERSION=1;
+let db, currentUser=null, currentTab='dashboard', queueCardTimer=null;
+const $=s=>document.querySelector(s);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;
+ if(!d.objectStoreNames.contains('users')){let s=d.createObjectStore('users',{keyPath:'id',autoIncrement:true});s.createIndex('phone','phone',{unique:true});}
+ if(!d.objectStoreNames.contains('buses')){let s=d.createObjectStore('buses',{keyPath:'id',autoIncrement:true});s.createIndex('code','code',{unique:true});}
+ if(!d.objectStoreNames.contains('queues')){let s=d.createObjectStore('queues',{keyPath:'id',autoIncrement:true});s.createIndex('queueNo','queueNo',{unique:false});}
+};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function all(name){return new Promise((res,rej)=>{let r=store(name).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function add(name,obj){return new Promise((res,rej)=>{let r=store(name,'readwrite').add(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(name,obj){return new Promise((res,rej)=>{let r=store(name,'readwrite').put(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function del(name,id){return new Promise((res,rej)=>{let r=store(name,'readwrite').delete(Number(id));r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fileData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+function say(id,msg,type='success'){const el=$(id);el.className='msg '+(type==='error'?'error':'success');el.textContent=msg}
+async function seed(){let us=await all('users');if(!us.some(u=>u.role==='ADMIN'))await add('users',{fullName:'System Administrator',phone:'admin',password:'admin123',role:'ADMIN',createdAt:new Date().toISOString()})}
+async function refreshBusSelect(){const buses=await all('buses');$('#registerBus').innerHTML='<option value="">Select bus side number</option>'+buses.filter(b=>b.active!==false).map(b=>`<option value="${esc(b.code)}">${esc(b.code)}</option>`).join('')}
+$('#showRegister').addEventListener('click',()=>{ $('#loginCard').classList.add('hidden'); $('#registerCard').classList.remove('hidden'); $('#registerMsg').textContent=''; });
+$('#showLogin').addEventListener('click',()=>{ $('#registerCard').classList.add('hidden'); $('#loginCard').classList.remove('hidden'); $('#registerMsg').textContent=''; });
+$('#registerForm').addEventListener('submit',async e=>{e.preventDefault();try{const f=new FormData(e.target),phone=f.get('phone').trim(),photoFile=f.get('photo');let users=await all('users');if(users.some(u=>u.phone===phone))return say('#registerMsg','This phone number is already registered.','error');if(!f.get('busCode'))return say('#registerMsg','No bus selected. Ask the administrator to register a bus.','error');const photo=await fileData(photoFile);await add('users',{fullName:f.get('fullName').trim(),phone,organization:f.get('organization').trim(),busCode:f.get('busCode'),password:f.get('password'),photo,role:'PASSENGER',createdAt:new Date().toISOString()});e.target.reset();say('#registerMsg','Account created. You can now log in.');$('#registerCard').classList.add('hidden');$('#loginCard').classList.remove('hidden');}catch(err){say('#registerMsg','Could not create account: '+err.message,'error')}});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),users=await all('users');const u=users.find(x=>x.phone===f.get('username').trim()&&x.password===f.get('password'));if(!u)return say('#loginMsg','Invalid username/phone or password.','error');currentUser=u;$('#authView').classList.add('hidden');$('#appView').classList.remove('hidden');$('#sessionInfo').textContent=u.fullName+' · '+u.role;buildNav();await showTab('dashboard')});
+function buildNav(){
+ const tabs=[['dashboard','Dashboard']];
+ if(currentUser.role==='ADMIN')tabs.push(['buses','Manage buses'],['users','Manage users']);
+ if(currentUser.role==='PASSENGER')tabs.push(['queue','Create queue'],['myticket','My ticket']);
+ if(currentUser.role==='SUPERVISOR')tabs.push(['queue','Queue board']);
+ $('#nav').innerHTML=tabs.map(([id,n])=>`<button class="tab ${id===currentTab?'active':''}" data-tab="${id}">${n}</button>`).join('')+'<button class="secondary" id="logoutBtn">Logout</button>';
+ $('#nav').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ $('#logoutBtn').onclick=logout
+}
+function logout(){currentUser=null;$('#appView').classList.add('hidden');$('#authView').classList.remove('hidden');$('#sessionInfo').textContent='Not signed in';$('#loginForm').reset()}
+async function showTab(tab){
+ const allowed={
+  ADMIN:['dashboard','buses','users'],
+  SUPERVISOR:['dashboard','queue'],
+  PASSENGER:['dashboard','queue','myticket']
+ };
+ if(!allowed[currentUser.role]?.includes(tab))tab='dashboard';
+ currentTab=tab;
+ ['dashboard','buses','users','queue','myticket'].forEach(t=>$('#'+t+'Tab').classList.toggle('hidden',t!==tab));
+ buildNav();
+ if(tab==='dashboard')renderDashboard();
+ if(tab==='buses'&&currentUser.role==='ADMIN')renderBuses();
+ if(tab==='users'&&currentUser.role==='ADMIN')renderUsers();
+ if(tab==='queue'&&['PASSENGER','SUPERVISOR'].includes(currentUser.role))renderQueue();
+ if(tab==='myticket'&&currentUser.role==='PASSENGER')renderMyTicket()
+}
+async function renderDashboard(){const [users,buses,queues]=await Promise.all([all('users'),all('buses'),all('queues')]);const mine=queues.filter(q=>q.userId===currentUser.id);$('#dashboardTab').innerHTML=`<div class="panel"><h2>Dashboard</h2><div class="stats"><div class="stat"><b>${users.filter(u=>u.role==='PASSENGER').length}</b>Passengers</div><div class="stat"><b>${buses.length}</b>Registered buses</div><div class="stat"><b>${queues.length}</b>Total queues</div><div class="stat"><b>${mine.length}</b>My queues</div></div><p class="muted">Use the navigation above to manage buses, accounts, and passenger queues.</p></div>`}
+async function renderBuses(){
+ const buses=await all('buses');
+ $('#busesTab').innerHTML=`<div class="panel">
+ <h2>Register a new bus</h2>
+ <p class="muted">Enter the bus details. The four-digit bus side number must be unique and will be used by passengers when registering.</p>
+ <form id="busForm">
+  <div class="grid">
+   <div><label>Bus name *</label><input name="name" required maxlength="80" placeholder="e.g. Addis Ababa Express"></div>
+   <div><label>Bus side number (4 digits) *</label><input name="code" required pattern="[0-9]{4}" minlength="4" maxlength="4" inputmode="numeric" placeholder="e.g. 1025"></div>
+   <div><label>Plate number *</label><input name="plateNumber" required maxlength="20" placeholder="e.g. AA-3-12345"></div>
+   <div><label>Bus type *</label><select name="busType" required><option value="">Select bus type</option><option>City bus</option><option>Mini bus</option><option>Standard bus</option><option>Coaster</option><option>High-deck bus</option><option>Other</option></select></div>
+   <div><label>Route / destination *</label><input name="route" required maxlength="120" placeholder="e.g. Addis Ababa – Adama"></div>
+   <div><label>Passenger capacity *</label><input name="capacity" type="number" required min="1" max="200" placeholder="e.g. 45"></div>
+   <div><label>Driver full name</label><input name="driverName" maxlength="100"></div>
+   <div><label>Driver phone number</label><input name="driverPhone" type="tel" maxlength="20"></div>
+  </div>
+  <div class="actions"><button type="submit">Register bus</button><button type="reset" class="secondary">Clear form</button></div>
+ </form>
+ <div id="busMsg" aria-live="polite"></div>
+ </div>
+ <div class="panel"><h2>Registered buses</h2><div class="tablewrap"><table>
+ <thead><tr><th>Bus name</th><th>Side number</th><th>Plate number</th><th>Bus type</th><th>Route</th><th>Capacity</th><th>Driver</th><th>Status</th><th>Action</th></tr></thead>
+ <tbody>${buses.map(b=>`<tr><td>${esc(b.name)}</td><td><b>${esc(b.code)}</b></td><td>${esc(b.plateNumber||'-')}</td><td>${esc(b.busType||'-')}</td><td>${esc(b.route||'-')}</td><td>${esc(b.capacity??'-')}</td><td>${esc(b.driverName||'-')}<br><small>${esc(b.driverPhone||'')}</small></td><td>${b.active===false?'Inactive':'Active'}</td><td><button class="secondary" data-toggle="${b.id}">${b.active===false?'Activate':'Deactivate'}</button> <button class="danger" data-deletebus="${b.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No buses registered yet.</td></tr>'}</tbody>
+ </table></div></div>`;
+ $('#busForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),code=f.get('code').trim();
+  if(!/^[0-9]{4}$/.test(code))return say('#busMsg','Bus side number must contain exactly four digits.','error');
+  const existing=await all('buses');
+  if(existing.some(b=>b.code===code))return say('#busMsg','This four-digit bus side number is already registered.','error');
+  if(existing.some(b=>(b.plateNumber||'').toLowerCase()===f.get('plateNumber').trim().toLowerCase()))return say('#busMsg','This plate number is already registered.','error');
+  try{
+   await add('buses',{
+    name:f.get('name').trim(),code,plateNumber:f.get('plateNumber').trim(),
+    busType:f.get('busType'),route:f.get('route').trim(),
+    capacity:Number(f.get('capacity')),driverName:f.get('driverName').trim(),
+    driverPhone:f.get('driverPhone').trim(),active:true,createdAt:new Date().toISOString()
+   });
+   await refreshBusSelect();await renderBuses();
+   say('#busMsg','Bus registered successfully. Passengers can now select bus side number '+code+'.');
+  }catch(err){say('#busMsg','Could not register bus: '+err.message,'error')}
+ };
+ $('#busesTab').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{
+  let x=(await all('buses')).find(v=>v.id==b.dataset.toggle);
+  x.active=x.active===false;await put('buses',x);await refreshBusSelect();renderBuses();
+ });
+ $('#busesTab').querySelectorAll('[data-deletebus]').forEach(b=>b.onclick=async()=>{
+  if(confirm('Delete this bus? Existing passenger accounts and queue records will remain.')){
+   await del('buses',b.dataset.deletebus);await refreshBusSelect();renderBuses();
+  }
+ });
+}
+async function renderUsers(){
+ if(currentUser.role!=='ADMIN')return;
+ const users=await all('users');
+ $('#usersTab').innerHTML=`<div class="panel">
+ <h2>Supervisor account management</h2>
+ <p class="muted">Only the System Administrator can create supervisor accounts. Passengers create their own accounts from the public registration page. Admin can reset passwords for supervisor and passenger accounts.</p>
+ <form id="supForm"><div class="grid">
+  <div><label>Supervisor full name</label><input name="name" required></div>
+  <div><label>Phone / username</label><input name="phone" required></div>
+  <div><label>Temporary password</label><input name="password" type="password" required minlength="4"></div>
+ </div><button type="submit">Create supervisor</button></form><div id="supMsg"></div>
+ <h3>Registered users</h3><div class="tablewrap"><table>
+ <thead><tr><th>Name</th><th>Phone</th><th>Organization</th><th>Role</th><th>Password action</th></tr></thead>
+ <tbody>${users.map(u=>`<tr><td>${esc(u.fullName)}</td><td>${esc(u.phone)}</td><td>${esc(u.organization||'-')}</td><td>${esc(u.role)}</td><td>${u.role==='ADMIN'?'—':`<button class="secondary" data-reset-password="${u.id}">Reset password</button>`}</td></tr>`).join('')}</tbody>
+ </table></div><div id="resetMsg" aria-live="polite"></div></div>`;
+ $('#supForm').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),us=await all('users');
+  if(us.some(u=>u.phone===f.get('phone').trim()))return say('#supMsg','Phone/username already exists.','error');
+  await add('users',{fullName:f.get('name').trim(),phone:f.get('phone').trim(),password:f.get('password'),role:'SUPERVISOR',createdAt:new Date().toISOString()});
+  await renderUsers();say('#supMsg','Supervisor account created successfully.');
+ };
+ $('#usersTab').querySelectorAll('[data-reset-password]').forEach(btn=>btn.onclick=async()=>{
+  if(currentUser.role!=='ADMIN')return;
+  const userId=Number(btn.dataset.resetPassword);
+  const target=(await all('users')).find(u=>u.id===userId);
+  if(!target||target.role==='ADMIN')return;
+  const newPassword=prompt(`Enter a new password for ${target.fullName} (${target.phone}). Minimum 4 characters:`);
+  if(newPassword===null)return;
+  if(newPassword.trim().length<4){say('#resetMsg','Password must contain at least 4 characters.','error');return}
+  const confirmation=prompt('Confirm the new password:');
+  if(confirmation===null)return;
+  if(newPassword!==confirmation){say('#resetMsg','The passwords do not match. No changes were made.','error');return}
+  target.password=newPassword;
+  target.passwordUpdatedAt=new Date().toISOString();
+  await put('users',target);
+  say('#resetMsg',`Password reset successfully for ${target.fullName}.`);
+ });
+}
+async function createQueueAtomic(userId,busCode){return new Promise((resolve,reject)=>{const tx=db.transaction('queues','readwrite'),os=tx.objectStore('queues'),req=os.getAll();let outcome=null;req.onsuccess=()=>{const qs=req.result,now=Date.now(),last=qs.filter(q=>q.userId===userId).reduce((m,q)=>Math.max(m,q.createdAt?new Date(q.createdAt).getTime():0),0);if(last&&now-last<11*60*60*1000){outcome={error:'You can create another queue only after 11 hours from your last queue.'};return}const date=new Date().toISOString().slice(0,10),busQs=qs.filter(q=>q.busCode===busCode&&q.date===date),maxNo=busQs.reduce((m,q)=>Math.max(m,Number(q.queueNo)||0),0);if(busQs.length>=60){outcome={error:'This bus queue is full. A maximum of 60 passengers can join per day.'};return}const next=maxNo+1;if(next>60){outcome={error:'This bus queue is full. A maximum of 60 passengers can join per day.'};return}const createdAt=new Date().toISOString();os.add({userId,queueNo:String(next).padStart(4,'0'),busCode,date,status:'WAITING',createdAt});outcome={queueNo:String(next).padStart(4,'0'),date,createdAt,position:next}};tx.oncomplete=()=>resolve(outcome);tx.onerror=()=>reject(tx.error||new Error('Could not create queue'));tx.onabort=()=>reject(tx.error||new Error('Queue creation was cancelled'));});}
+async function renderQueue(){const [queues,users,buses]=await Promise.all([all('queues'),all('users'),all('buses')]);if(currentUser.role==='PASSENGER'){$('#queueTab').innerHTML=`<div class="panel"><h2>Create queue ticket</h2><p>Your registered bus: <b>${esc(currentUser.busCode)}</b>. One queue per passenger every 11 hours. Each bus accepts up to 60 passengers per day, in joining order.</p><button id="createQueue">Create my queue</button><div id="queueMsg"></div></div>`;$('#createQueue').onclick=async()=>{const btn=$('#createQueue');btn.disabled=true;try{const result=await createQueueAtomic(currentUser.id,currentUser.busCode);if(result.error){say('#queueMsg',result.error,'error');return}say('#queueMsg',`Queue created successfully. Your number is ${result.queueNo} (position ${result.position} of 60). Open “My ticket” to view or print it.`);await renderMyTicket()}catch(err){say('#queueMsg','Queue creation failed: '+err.message,'error')}finally{btn.disabled=false}};return}
+ const rows=queues.map(q=>{let u=users.find(x=>x.id===q.userId);return `<tr><td>${esc(q.queueNo)}</td><td>${esc(u?.fullName||'Unknown')}</td><td>${esc(u?.organization||'-')}</td><td>${esc(q.busCode)}</td><td>${esc(q.status)}</td><td>${esc(q.date)}</td><td><select data-status="${q.id}"><option ${q.status==='WAITING'?'selected':''}>WAITING</option><option ${q.status==='BOARDING'?'selected':''}>BOARDING</option><option ${q.status==='BOARDED'?'selected':''}>BOARDED</option><option ${q.status==='CANCELLED'?'selected':''}>CANCELLED</option></select></td></tr>`}).join('');
+ $('#queueTab').innerHTML=`<div class="panel"><h2>Queue board</h2><p class="muted">Update passenger queue status. Queue numbers are generated automatically and are four digits.</p><div class="tablewrap"><table><thead><tr><th>Queue</th><th>Passenger</th><th>Organization</th><th>Bus side no.</th><th>Status</th><th>Date</th><th>Update</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No queue tickets yet.</td></tr>'}</tbody></table></div></div>`;
+ $('#queueTab').querySelectorAll('[data-status]').forEach(s=>s.onchange=async()=>{let q=(await all('queues')).find(x=>x.id==s.dataset.status);q.status=s.value;await put('queues',q);renderQueue()});
+}
+async function renderMyTicket(){
+ if(queueCardTimer){clearTimeout(queueCardTimer);queueCardTimer=null}
+ const qs=await all('queues');
+ const q=qs.filter(x=>x.userId===currentUser.id).sort((a,b)=>b.id-a.id)[0];
+ const bus=(await all('buses')).find(b=>b.code===currentUser.busCode);
+ if(!q){
+  $('#myticketTab').innerHTML=`<div class="panel"><h2>My queue</h2><p>You have not created a queue ticket yet.</p><button id="goQueue">Create queue</button></div>`;
+  $('#goQueue')?.addEventListener('click',()=>showTab('queue'));return;
+ }
+ const createdAt=q.createdAt?new Date(q.createdAt).getTime():Date.now();
+ const ageMs=Math.max(0,Date.now()-createdAt);
+ const cardDuration=40*60*1000;
+ if(ageMs<cardDuration){
+  const remaining=cardDuration-ageMs;
+  const minutes=Math.ceil(remaining/60000);
+  $('#myticketTab').innerHTML=`<div class="panel"><h2>My queue ticket</h2><p class="muted">Your ticket card will change to a normal queue list after 40 minutes.</p><div class="ticket" id="printTicket"><small>BUS QUEUE TICKET</small><h2>${esc(bus?.name||'Bus')} · ${esc(q.busCode)}</h2>${currentUser.photo?`<img src="${currentUser.photo}" alt="Passenger photo">`:''}<div class="number">${esc(q.queueNo)}</div><b>QUEUE NUMBER</b><div class="details"><div><small>Passenger</small><br><b>${esc(currentUser.fullName)}</b></div><div><small>Organization</small><br><b>${esc(currentUser.organization||'-')}</b></div><div><small>Bus side number</small><br><b>${esc(q.busCode)}</b></div><div><small>Date</small><br><b>${esc(q.date)}</b></div><div><small>Status</small><br><b>${esc(q.status)}</b></div><div><small>Phone</small><br><b>${esc(currentUser.phone)}</b></div></div><p><small>Please keep this card and present it when boarding.</small></p></div><div class="no-print" style="text-align:center"><p class="muted">Card view changes in approximately ${minutes} minute(s).</p><button onclick="window.print()">Print queue card</button></div></div>`;
+  queueCardTimer=setTimeout(()=>{if(currentUser&&currentUser.role==='PASSENGER'&&currentTab==='myticket')renderMyTicket()},remaining);
+ }else{
+  const createdLabel=new Date(createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('#myticketTab').innerHTML=`<div class="panel"><h2>My queue list</h2><p class="muted">Your ticket has been in the system for 40 minutes or more. It is now displayed in the standard queue-list format.</p><div class="queue-list-view">
+   <div class="queue-list-row queue-list-head"><div>Queue no.</div><div>Passenger</div><div>Organization</div><div>Bus side no.</div><div>Status</div></div>
+   <div class="queue-list-row"><div class="queue-no">${esc(q.queueNo)}</div><div><b>${esc(currentUser.fullName)}</b><div class="queue-meta">${esc(currentUser.phone)}</div></div><div>${esc(currentUser.organization||'-')}</div><div>${esc(q.busCode)}<div class="queue-meta">${esc(bus?.name||'Bus')}</div></div><div><span class="queue-status">${esc(q.status)}</span><div class="queue-meta">${esc(createdLabel)}</div></div></div>
+  </div><p class="muted">Queue created: ${esc(new Date(createdAt).toLocaleString())}</p></div>`;
+ }
+}
+(async()=>{try{db=await openDB();await seed();await refreshBusSelect()}catch(e){alert('Local database could not be opened. Use a modern browser with JavaScript and IndexedDB enabled. '+e.message)}})();
+</script></body></html>

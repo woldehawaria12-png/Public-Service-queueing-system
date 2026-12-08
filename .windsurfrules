@@ -1,0 +1,11 @@
+# Bus Queue & Ticketing System
+- Keep frontend code in frontend/ (Next.js App Router, TypeScript).
+- Keep backend code in backend/ (NestJS, Prisma, PostgreSQL).
+- Queue rules must be enforced on the backend, never only in the browser.
+- A passenger may create a queue entry only if they have no queue created in the previous 11 hours.
+- Maximum 60 queue entries per bus per service date. Queue numbers are assigned in successful creation order and never reused, including after cancellation.
+- Protect queue creation with a PostgreSQL transaction and lock the relevant Bus row to prevent concurrent requests exceeding capacity or receiving duplicate numbers.
+- Never store plaintext passwords. Use Argon2/bcrypt and JWT authentication before production.
+- Validate all incoming data with DTOs and class-validator.
+- Keep secrets in environment variables; never commit .env files.
+- Add tests for 11-hour restriction, 60-entry capacity, concurrent requests, and sequential numbering.

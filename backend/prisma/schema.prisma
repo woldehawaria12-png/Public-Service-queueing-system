@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SUPERVISOR
+  PASSENGER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum QueueStatus {
+  WAITING
+  BOARDING
+  BOARDED
+  CANCELLED
+}
+
+enum BusType {
+  STANDARD
+  MINIBUS
+  COACH
+  OTHER
+}
+
+model User {
+  id             String     @id @default(uuid()) @db.Uuid
+  fullName       String
+  phone          String     @unique @db.VarChar(20)
+  organization   String     @default("")
+  photoUrl       String?
+  passwordHash   String
+  role           UserRole   @default(PASSENGER)
+  status         UserStatus @default(ACTIVE)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  queues         Queue[]    @relation("PassengerQueues")
+  createdQueues  Queue[]    @relation("QueueCreatedBy")
+
+  @@index([role, status])
+}
+
+model Bus {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String
+  sideNumber     String   @unique @db.VarChar(4)
+  plateNumber    String   @unique
+  busType        BusType  @default(STANDARD)
+  route          String
+  capacity       Int      @default(60)
+  driverFullName String?
+  driverPhone    String?  @db.VarChar(20)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  queues         Queue[]
+
+  @@index([active, sideNumber])
+}
+
+model Queue {
+  id            String      @id @default(uuid()) @db.Uuid
+  queueNumber   Int
+  serviceDate   DateTime    @db.Date
+  status        QueueStatus @default(WAITING)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  boardedAt     DateTime?
+  cancelledAt   DateTime?
+  passengerId   String      @db.Uuid
+  busId         String      @db.Uuid
+  createdById   String?     @db.Uuid
+
+  passenger     User        @relation("PassengerQueues", fields: [passengerId], references: [id], onDelete: Restrict)
+  bus           Bus         @relation(fields: [busId], references: [id], onDelete: Restrict)
+  createdBy     User?       @relation("QueueCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([busId, serviceDate, queueNumber])
+  @@index([passengerId, createdAt])
+  @@index([busId, serviceDate, queueNumber])
+  @@index([serviceDate, status])
+}
