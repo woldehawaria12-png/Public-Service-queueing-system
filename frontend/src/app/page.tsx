@@ -130,7 +130,7 @@ export default function HomePage() {
       <form className="panel" onSubmit={createQueue}><h2>Create a queue</h2>
         <p className="muted">Joining as <strong>{session.user.fullName}</strong>{session.user.organization ? ` (${session.user.organization})` : ''}.</p>
         <label>Bus<select required value={busId} onChange={e => setBusId(e.target.value)}><option value="">Select bus</option>{buses.map(bus => <option key={bus.id} value={bus.id}>{bus.sideNumber} — {bus.name} ({bus.route})</option>)}</select></label>
-        <button disabled={loading || !busId || !passengerId}>{loading ? 'Creating…' : 'Create queue'}</button>
+        <button disabled={loading || !busId || !passengerId}>{loading ? 'Creating…' : 'ወንበር ቁጥር ቁረጥ'}</button>
         {message && <p className="notice" role="status">{message}</p>}
       </form>
       <section className="panel"><div className="section-heading"><div><h2>Current bus queue</h2><p className="muted">{queues.length} of 60 seats filled · Ordered by queue number</p></div><button className="light" type="button" onClick={loadQueue}>Refresh</button></div>
