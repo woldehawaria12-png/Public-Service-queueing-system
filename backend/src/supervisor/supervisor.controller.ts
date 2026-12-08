@@ -24,8 +24,8 @@ export class SupervisorController {
 
   @Get('reports')
   report(@Query('period') period: string, @Query('busId') busId?: string) {
-    if (period !== 'daily' && period !== 'weekly' && period !== 'monthly') {
-      throw new BadRequestException('period must be daily, weekly or monthly.');
+    if (period !== 'daily' && period !== 'weekly' && period !== 'monthly' && period !== 'yearly') {
+      throw new BadRequestException('period must be daily, weekly, monthly or yearly.');
     }
     return this.supervisor.report(period, busId);
   }

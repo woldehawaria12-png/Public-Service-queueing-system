@@ -17,7 +17,8 @@ type Report = { period: string; from: string; to: string; totals: Stats; byDay: 
 const PERIODS = [
   { key: 'daily', label: 'Daily' },
   { key: 'weekly', label: 'Weekly' },
-  { key: 'monthly', label: 'Monthly' }
+  { key: 'monthly', label: 'Monthly' },
+  { key: 'yearly', label: 'Yearly' }
 ] as const;
 
 export default function SupervisorReportsPage() {
@@ -26,7 +27,7 @@ export default function SupervisorReportsPage() {
   const [checked, setChecked] = useState(false);
   const [buses, setBuses] = useState<Bus[]>([]);
   const [busId, setBusId] = useState('');
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -127,7 +128,7 @@ export default function SupervisorReportsPage() {
               ))}
             </div>
 
-            <h3 style={{ margin: '18px 0 8px' }}>By day</h3>
+            <h3 style={{ margin: '18px 0 8px' }}>{period === 'yearly' ? 'By month' : 'By day'}</h3>
             {report.byDay.length ? (
               <ol className="queue-list">
                 {report.byDay.map(d => (

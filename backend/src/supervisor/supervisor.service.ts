@@ -45,13 +45,14 @@ export class SupervisorService {
     });
   }
 
-  async report(period: 'daily' | 'weekly' | 'monthly', busId?: string) {
+  async report(period: 'daily' | 'weekly' | 'monthly' | 'yearly', busId?: string) {
     const now = new Date();
     const today = startOfDay(now);
     let from: Date;
     if (period === 'daily') from = today;
     else if (period === 'weekly') from = new Date(today.getTime() - 6 * 24 * 60 * 60 * 1000);
-    else from = new Date(today.getTime() - 29 * 24 * 60 * 60 * 1000);
+    else if (period === 'monthly') from = new Date(today.getTime() - 29 * 24 * 60 * 60 * 1000);
+    else from = new Date(today.getTime() - 364 * 24 * 60 * 60 * 1000);
 
     const queues = await this.prisma.queue.findMany({
       where: { serviceDate: { gte: from, lte: today }, ...(busId ? { busId } : {}) },
@@ -69,7 +70,7 @@ export class SupervisorService {
     const byBusMap = new Map<string, ReturnType<typeof empty> & { name: string; sideNumber: string }>();
 
     for (const q of queues) {
-      const day = q.serviceDate.toISOString().slice(0, 10);
+      const day = period === 'yearly' ? q.serviceDate.toISOString().slice(0, 7) : q.serviceDate.toISOString().slice(0, 10);
       const bump = (bucket: ReturnType<typeof empty>) => {
         bucket.total += 1;
         if (q.status === QueueStatus.WAITING) bucket.waiting += 1;
