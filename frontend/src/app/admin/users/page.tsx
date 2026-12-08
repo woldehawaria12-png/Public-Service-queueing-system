@@ -68,6 +68,13 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function resetUserPassword(user: AdminUser) {
+    const newPassword = window.prompt(`New password for ${user.fullName} (min 8 chars):`);
+    if (!newPassword) return;
+    if (newPassword.length < 8) { notify('err', 'Password must be at least 8 characters.'); return; }
+    await submit('/admin/users/reset-password', { userId: user.id, newPassword }, `reset-${user.id}`, `Password reset for ${user.fullName}.`);
+  }
+
   function logout() {
     localStorage.removeItem(AUTH_KEY);
     router.push('/login');
@@ -119,8 +126,15 @@ export default function AdminUsersPage() {
         <div className="section-heading"><div><h2>All users</h2><p className="muted">{users.length} account(s)</p></div>
           <button className="light" type="button" onClick={() => session && void loadUsers(session.token)}>Refresh</button></div>
         {users.length ? (
-          <ol className="queue-list">
-            {users.map(u => <li key={u.id}><b>{u.role}</b><span>{u.fullName} — {u.phone}{u.organization ? ` (${u.organization})` : ''}</span><small>{u.status}</small></li>)}
+          <ol className="queue-list users-list">
+            {users.map(u => (
+              <li key={u.id}>
+                <b>{u.role}</b>
+                <span>{u.fullName} — {u.phone}{u.organization ? ` (${u.organization})` : ''}</span>
+                <small>{u.status}</small>
+                <button className="light" type="button" style={{ padding: '4px 10px', fontSize: 12 }} disabled={loading === `reset-${u.id}`} onClick={() => void resetUserPassword(u)}>{loading === `reset-${u.id}` ? '…' : 'Reset password'}</button>
+              </li>
+            ))}
           </ol>
         ) : <p className="empty">No users found.</p>}
       </section>
