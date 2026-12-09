@@ -27,6 +27,12 @@ function fmtDate(iso: string) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+function fmtTimeMs(iso: string) {
+  const d = new Date(iso);
+  const p = (n: number, l = 2) => String(n).padStart(l, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
+}
+
 export default function HomePage() {
   const [buses, setBuses] = useState<Bus[]>([]);
   const [busId, setBusId] = useState('');
@@ -134,7 +140,7 @@ export default function HomePage() {
         <button disabled={loading || !busId || !passengerId}>{loading ? 'በመፍጠር ላይ…' : 'ወንበር ቁጥር ቁረጥ'}</button>
         {message && <p className="notice" role="status">{message}</p>}
       </form>
-      <section className="panel"><div className="section-heading"><div><h2>የአሁኑ የአውቶቡስ ወረፋ</h2><p className="muted">{queues.length} ወረፋዎች ዛሬ · ሁሉም አውቶቡሶች · በቁጥር ቅደም ተከተል</p></div><button className="light" type="button" onClick={loadQueue}>አድስ</button></div>
+      <section className="panel"><div className="section-heading"><div><h2>የአሁኑ የአውቶቡስ ወረፋ</h2><p className="muted">{queues.length} ወረፋዎች ዛሬ · ሁሉም አውቶቡሶች · የመጨረሻ 1 ሰዓት ውስጥ የተፈጠሩት ብቻ ይታያሉ</p></div><button className="light" type="button" onClick={loadQueue}>አድስ</button></div>
         {queues.length ? (
           <div className="queue-list-all">
             {queues.map(q => (
@@ -161,12 +167,13 @@ export default function HomePage() {
         <button className="light" type="button" onClick={loadMine}>አድስ</button></div>
       {history.length ? (
         <table className="history-table">
-          <thead><tr><th>ቲኬት</th><th>ቀን</th><th>አውቶቡስ</th><th>ሁኔታ</th></tr></thead>
+          <thead><tr><th>ቲኬት</th><th>ቀን</th><th>የተፈጠረበት ሰዓት</th><th>አውቶቡስ</th><th>ሁኔታ</th></tr></thead>
           <tbody>
             {history.map(q => (
               <tr key={q.id}>
                 <td><b>{String(q.queueNumber).padStart(4, '0')}</b></td>
                 <td>{fmtDate(q.createdAt)}</td>
+                <td><code>{fmtTimeMs(q.createdAt)}</code></td>
                 <td>{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</td>
                 <td>{STATUS_LABEL[q.status] ?? q.status}</td>
               </tr>

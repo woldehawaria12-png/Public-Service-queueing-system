@@ -5,6 +5,7 @@ import { CreateQueueDto } from './dto/create-queue.dto';
 
 const MAX_QUEUE_PER_BUS_PER_DAY = 60;
 const PASSENGER_COOLDOWN_HOURS = 11;
+const PUBLIC_QUEUE_VISIBILITY_MS = 60 * 60 * 1000;
 const PASSENGER_SELECT = { fullName: true, organization: true, photoUrl: true } as const;
 
 @Injectable()
@@ -54,8 +55,9 @@ export class QueuesService {
   list(busId?: string) {
     const now = new Date();
     const serviceDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const visibleSince = new Date(now.getTime() - PUBLIC_QUEUE_VISIBILITY_MS);
     return this.prisma.queue.findMany({
-      where: { serviceDate, ...(busId ? { busId } : {}) },
+      where: { serviceDate, createdAt: { gte: visibleSince }, ...(busId ? { busId } : {}) },
       orderBy: [{ busId: 'asc' }, { queueNumber: 'asc' }],
       include: {
         passenger: { select: PASSENGER_SELECT },
