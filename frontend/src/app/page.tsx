@@ -127,7 +127,7 @@ export default function HomePage() {
           <h2>{activeTicket.passenger?.fullName || session.user.fullName}</h2>
           <p>{activeTicket.passenger?.organization || session.user.organization || '—'}</p>
           <p className="muted">{activeTicket.bus ? `${activeTicket.bus.sideNumber} — ${activeTicket.bus.name} · ${activeTicket.bus.route}` : ''}</p>
-          <p className="muted">ሁኔታ፦ <strong>{STATUS_LABEL[activeTicket.status] ?? activeTicket.status}</strong> · የተፈጠረበት {fmtDate(activeTicket.createdAt)}</p>
+          <p className="muted">ሁኔታ፦ <strong>{STATUS_LABEL[activeTicket.status] ?? activeTicket.status}</strong> · የተፈጠረበት 🕐 {fmtTimeMs(activeTicket.createdAt)}</p>
         </div>
         <div className="ticket-status">{STATUS_LABEL[activeTicket.status] ?? activeTicket.status}</div>
       </section>
@@ -152,6 +152,7 @@ export default function HomePage() {
                 <span className="queue-row-info">
                   <strong>{q.passenger?.fullName || 'ተሳፋሪ'}</strong>
                   <small className="muted">{q.passenger?.organization || '—'}</small>
+                  <small className="muted">የተፈጠረበት 🕐 {fmtTimeMs(q.createdAt)}</small>
                 </span>
                 <span className="queue-row-bus muted">{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</span>
                 <span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{STATUS_LABEL[q.status] ?? q.status}</span>
