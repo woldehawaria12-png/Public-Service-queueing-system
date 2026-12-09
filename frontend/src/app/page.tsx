@@ -16,6 +16,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 const API_ORIGIN = API.replace(/\/api\/?$/, '');
 const AUTH_KEY = 'busqueue_auth';
 const TICKET_WINDOW_MS = 60 * 60 * 1000;
+const STATUS_LABEL: Record<string, string> = { WAITING: 'በመጠባበቅ ላይ', BOARDING: 'በመሳፈር ላይ', BOARDED: 'ተሳፍሯል', CANCELLED: 'ተሰርዟል' };
 
 function photoSrc(url?: string | null) {
   if (!url) return null;
@@ -104,10 +105,10 @@ export default function HomePage() {
   if (!sessionChecked || !session) return null;
 
   return <main className="shell">
-    <header><div className="brand">🚌 <span>Bus Queue & Ticketing</span></div>
+    <header><div className="brand">🚌 <span>የአውቶቡስ ወረፋ እና ቲኬት</span></div>
       <div className="header-auth">
         {session.user.photoUrl && <img src={photoSrc(session.user.photoUrl) ?? ''} alt="" className="header-avatar" />}
-        <span className="user-name">{session.user.fullName}</span>{session.user.role === 'ADMIN' && <Link href="/admin">Admin</Link>}{(session.user.role === 'SUPERVISOR' || session.user.role === 'ADMIN') && <Link href="/supervisor">Supervisor</Link>}<button className="link-btn" type="button" onClick={logout}>Sign out</button>
+        <span className="user-name">{session.user.fullName}</span>{session.user.role === 'ADMIN' && <Link href="/admin">አስተዳዳሪ</Link>}{(session.user.role === 'SUPERVISOR' || session.user.role === 'ADMIN') && <Link href="/supervisor">ተቆጣጣሪ</Link>}<button className="link-btn" type="button" onClick={logout}>ውጣ</button>
       </div>
     </header>
     {activeTicket && (
@@ -120,20 +121,20 @@ export default function HomePage() {
           <h2>{activeTicket.passenger?.fullName || session.user.fullName}</h2>
           <p>{activeTicket.passenger?.organization || session.user.organization || '—'}</p>
           <p className="muted">{activeTicket.bus ? `${activeTicket.bus.sideNumber} — ${activeTicket.bus.name} · ${activeTicket.bus.route}` : ''}</p>
-          <p className="muted">Status: <strong>{activeTicket.status}</strong> · Created {fmtDate(activeTicket.createdAt)}</p>
+          <p className="muted">ሁኔታ፦ <strong>{STATUS_LABEL[activeTicket.status] ?? activeTicket.status}</strong> · የተፈጠረበት {fmtDate(activeTicket.createdAt)}</p>
         </div>
-        <div className="ticket-status">WAITING</div>
+        <div className="ticket-status">{STATUS_LABEL[activeTicket.status] ?? activeTicket.status}</div>
       </section>
     )}
 
     <section className="grid">
-      <form className="panel" onSubmit={createQueue}><h2>Create a queue</h2>
-        <p className="muted">Joining as <strong>{session.user.fullName}</strong>{session.user.organization ? ` (${session.user.organization})` : ''}.</p>
-        <label>Bus<select required value={busId} onChange={e => setBusId(e.target.value)}><option value="">Select bus</option>{buses.map(bus => <option key={bus.id} value={bus.id}>{bus.sideNumber} — {bus.name} ({bus.route})</option>)}</select></label>
-        <button disabled={loading || !busId || !passengerId}>{loading ? 'Creating…' : 'ወንበር ቁጥር ቁረጥ'}</button>
+      <form className="panel" onSubmit={createQueue}><h2>ወረፋ ፍጠር</h2>
+        <p className="muted">በመልክ የተመዘገቡት <strong>{session.user.fullName}</strong>{session.user.organization ? ` (${session.user.organization})` : ''}።</p>
+        <label>አውቶቡስ<select required value={busId} onChange={e => setBusId(e.target.value)}><option value="">አውቶቡስ ይምረጡ</option>{buses.map(bus => <option key={bus.id} value={bus.id}>{bus.sideNumber} — {bus.name} ({bus.route})</option>)}</select></label>
+        <button disabled={loading || !busId || !passengerId}>{loading ? 'በመፍጠር ላይ…' : 'ወንበር ቁጥር ቁረጥ'}</button>
         {message && <p className="notice" role="status">{message}</p>}
       </form>
-      <section className="panel"><div className="section-heading"><div><h2>Current bus queue</h2><p className="muted">{queues.length} queues today · All buses · Ordered by queue number</p></div><button className="light" type="button" onClick={loadQueue}>Refresh</button></div>
+      <section className="panel"><div className="section-heading"><div><h2>የአሁኑ የአውቶቡስ ወረፋ</h2><p className="muted">{queues.length} ወረፋዎች ዛሬ · ሁሉም አውቶቡሶች · በቁጥር ቅደም ተከተል</p></div><button className="light" type="button" onClick={loadQueue}>አድስ</button></div>
         {queues.length ? (
           <div className="queue-list-all">
             {queues.map(q => (
@@ -143,37 +144,37 @@ export default function HomePage() {
                   {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
                 </span>
                 <span className="queue-row-info">
-                  <strong>{q.passenger?.fullName || 'Passenger'}</strong>
+                  <strong>{q.passenger?.fullName || 'ተሳፋሪ'}</strong>
                   <small className="muted">{q.passenger?.organization || '—'}</small>
                 </span>
                 <span className="queue-row-bus muted">{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</span>
-                <span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{q.status}</span>
+                <span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{STATUS_LABEL[q.status] ?? q.status}</span>
               </div>
             ))}
           </div>
-        ) : <p className="empty">No queue entries yet today.</p>}
+        ) : <p className="empty">ዛሬ ምንም ወረፋ የለም።</p>}
       </section>
     </section>
 
     <section className="panel">
-      <div className="section-heading"><div><h2>My queue history</h2><p className="muted">Past tickets and completed queues</p></div>
-        <button className="light" type="button" onClick={loadMine}>Refresh</button></div>
+      <div className="section-heading"><div><h2>የእኔ የወረፋ ታሪክ</h2><p className="muted">ያለፉ ቲኬቶች እና የተጠናቀቁ ወረፋዎች</p></div>
+        <button className="light" type="button" onClick={loadMine}>አድስ</button></div>
       {history.length ? (
         <table className="history-table">
-          <thead><tr><th>Ticket</th><th>Date</th><th>Bus</th><th>Status</th></tr></thead>
+          <thead><tr><th>ቲኬት</th><th>ቀን</th><th>አውቶቡስ</th><th>ሁኔታ</th></tr></thead>
           <tbody>
             {history.map(q => (
               <tr key={q.id}>
                 <td><b>{String(q.queueNumber).padStart(4, '0')}</b></td>
                 <td>{fmtDate(q.createdAt)}</td>
                 <td>{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</td>
-                <td>{q.status}</td>
+                <td>{STATUS_LABEL[q.status] ?? q.status}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      ) : <p className="empty">No history yet. Your ticket will appear here 1 hour after creation.</p>}
+      ) : <p className="empty">ታሪክ የለም። ቲኬትዎ ከፍጠራ በኋላ 1 ሰዓት ውስጥ እዚህ ይታያል።</p>}
     </section>
-    <footer>For development use. Authentication, admin screens and deployment configuration are the next implementation steps.</footer>
+    <footer>ለልማት ጥቅም ላይ የሚውል ስርዓት።</footer>
   </main>;
 }

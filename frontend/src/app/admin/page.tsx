@@ -36,26 +36,26 @@ export default function AdminPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>Admin Panel</span></div>
+        <div className="brand">🚌 <span>የአስተዳዳሪ ፓነል</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
-          <Link href="/">Queue page</Link>
-          <button className="link-btn" type="button" onClick={logout}>Sign out</button>
+          <Link href="/">የወረፋ ገጽ</Link>
+          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
         </div>
       </header>
 
-      <section className="hero"><p className="eyebrow">ADMINISTRATION</p><h1>Manage the system<br/><span>from one place.</span></h1></section>
+      <section className="hero"><p className="eyebrow">አስተዳደር</p><h1>ስርዓቱን<br/><span>ከአንድ ቦታ ያስተዳድሩ።</span></h1></section>
 
       <section className="grid">
         <Link href="/admin/buses" className="panel admin-card">
-          <h2>🚌 Bus management</h2>
-          <p className="muted">Register new buses, edit details and activate or deactivate them.</p>
-          <span className="admin-card-link">Open bus management →</span>
+          <h2>🚌 የአውቶቡስ አስተዳደር</h2>
+          <p className="muted">አዲስ አውቶቡሶችን ይመዝገቡ፣ ዝርዝሮችን ያስተካክሉ እና ያንቁ/ያጥፉ።</p>
+          <span className="admin-card-link">የአውቶቡስ አስተዳደር ክፈት →</span>
         </Link>
         <Link href="/admin/users" className="panel admin-card">
-          <h2>👥 User management</h2>
-          <p className="muted">View all accounts, create supervisors and reset passwords.</p>
-          <span className="admin-card-link">Open user management →</span>
+          <h2>👥 የተጠቃሚ አስተዳደር</h2>
+          <p className="muted">ሁሉንም መለያዎች ይመልከቱ፣ ተቆጣጣሪዎችን ይፍጠሩ እና የይለፍ ቃሎችን ያድስቱ።</p>
+          <span className="admin-card-link">የተጠቃሚ አስተዳደር ክፈት →</span>
         </Link>
       </section>
     </main>

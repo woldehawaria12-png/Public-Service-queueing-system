@@ -61,7 +61,7 @@ export default function AdminBusesPage() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Request failed.');
-      notify('ok', 'Bus registered successfully.');
+      notify('ok', 'አውቶቡሱ በተሳካ ሁኔታ ተመዝግቧል።');
       setForm(emptyBus);
       await loadBuses(session.token);
     } catch (err) {
@@ -81,7 +81,7 @@ export default function AdminBusesPage() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Request failed.');
-      notify('ok', `Bus ${bus.sideNumber} ${bus.active ? 'deactivated' : 'activated'}.`);
+      notify('ok', `አውቶቡስ ${bus.sideNumber} ${bus.active ? 'ተጥፍቷል' : 'ተነቅቷል'}።`);
       await loadBuses(session.token);
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Unexpected error.');
@@ -100,48 +100,48 @@ export default function AdminBusesPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>Bus Management</span></div>
+        <div className="brand">🚌 <span>የአውቶቡስ አስተዳደር</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
-          <Link href="/admin">Admin</Link>
-          <Link href="/">Queue page</Link>
-          <button className="link-btn" type="button" onClick={logout}>Sign out</button>
+          <Link href="/admin">አስተዳዳሪ</Link>
+          <Link href="/">የወረፋ ገጽ</Link>
+          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
         </div>
       </header>
 
       <section className="grid">
         <form className="panel" onSubmit={createBus}>
-          <h2>Register a bus</h2>
-          <p className="muted">Add a new bus to the system.</p>
-          <label>Name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-          <label>Side number (4 digits)<input required value={form.sideNumber} onChange={e => setForm({ ...form, sideNumber: e.target.value })} maxLength={4} placeholder="1001" /></label>
-          <label>Plate number<input required value={form.plateNumber} onChange={e => setForm({ ...form, plateNumber: e.target.value })} /></label>
-          <label>Route<input required value={form.route} onChange={e => setForm({ ...form, route: e.target.value })} /></label>
-          <label>Capacity<input type="number" min={1} max={200} value={form.capacity} onChange={e => setForm({ ...form, capacity: e.target.value })} /></label>
-          <label>Driver name<input value={form.driverFullName} onChange={e => setForm({ ...form, driverFullName: e.target.value })} /></label>
-          <label>Driver phone<input value={form.driverPhone} onChange={e => setForm({ ...form, driverPhone: e.target.value })} /></label>
-          <button disabled={loading === 'create'}>{loading === 'create' ? 'Registering…' : 'Register bus'}</button>
+          <h2>አውቶቡስ ይመዝገቡ</h2>
+          <p className="muted">አዲስ አውቶቡስ ወደ ስርዓቱ ያክሉ።</p>
+          <label>ስም<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
+          <label>የጎን ቁጥር (4 አሃዞች)<input required value={form.sideNumber} onChange={e => setForm({ ...form, sideNumber: e.target.value })} maxLength={4} placeholder="1001" /></label>
+          <label>የፕሌት ቁጥር<input required value={form.plateNumber} onChange={e => setForm({ ...form, plateNumber: e.target.value })} /></label>
+          <label>መንገድ<input required value={form.route} onChange={e => setForm({ ...form, route: e.target.value })} /></label>
+          <label>አቅም<input type="number" min={1} max={200} value={form.capacity} onChange={e => setForm({ ...form, capacity: e.target.value })} /></label>
+          <label>የሾፌር ስም<input value={form.driverFullName} onChange={e => setForm({ ...form, driverFullName: e.target.value })} /></label>
+          <label>የሾፌር ስልክ<input value={form.driverPhone} onChange={e => setForm({ ...form, driverPhone: e.target.value })} /></label>
+          <button disabled={loading === 'create'}>{loading === 'create' ? 'በመመዝገብ ላይ…' : 'አውቶቡስ ይመዝገቡ'}</button>
         </form>
 
         <section className="panel">
-          <div className="section-heading"><div><h2>All buses</h2><p className="muted">{buses.length} bus(es)</p></div>
-            <button className="light" type="button" onClick={() => session && void loadBuses(session.token)}>Refresh</button></div>
+          <div className="section-heading"><div><h2>ሁሉም አውቶቡሶች</h2><p className="muted">{buses.length} አውቶቡስ</p></div>
+            <button className="light" type="button" onClick={() => session && void loadBuses(session.token)}>አድስ</button></div>
           {buses.length ? (
             <ol className="queue-list">
               {buses.map(bus => (
                 <li key={bus.id}>
                   <b>{bus.sideNumber}</b>
-                  <span>{bus.name} — {bus.route}<br /><small>{bus.plateNumber} · cap {bus.capacity} · {bus.driverFullName || 'no driver'}</small></span>
+                  <span>{bus.name} — {bus.route}<br /><small>{bus.plateNumber} · አቅም {bus.capacity} · {bus.driverFullName || 'ሾፌር የለም'}</small></span>
                   <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <small>{bus.active ? 'Active' : 'Inactive'}</small>
+                    <small>{bus.active ? 'ንቁ' : 'ንቁ ያልሆነ'}</small>
                     <button className="light" type="button" disabled={loading === bus.id} onClick={() => void toggleActive(bus)}>
-                      {bus.active ? 'Deactivate' : 'Activate'}
+                      {bus.active ? 'አጥፋ' : 'አንቃ'}
                     </button>
                   </span>
                 </li>
               ))}
             </ol>
-          ) : <p className="empty">No buses registered yet.</p>}
+          ) : <p className="empty">እስካሁን ምንም አውቶቡስ አልተመዘገበም።</p>}
         </section>
       </section>
 

@@ -69,10 +69,10 @@ export default function AdminUsersPage() {
   }
 
   async function resetUserPassword(user: AdminUser) {
-    const newPassword = window.prompt(`New password for ${user.fullName} (min 8 chars):`);
+    const newPassword = window.prompt(`${user.fullName} የሚለውን አዲስ የይለፍ ቃል ያስገቡ (ቢያንስ 8 ቁምፊዎች):`);
     if (!newPassword) return;
-    if (newPassword.length < 8) { notify('err', 'Password must be at least 8 characters.'); return; }
-    await submit('/admin/users/reset-password', { userId: user.id, newPassword }, `reset-${user.id}`, `Password reset for ${user.fullName}.`);
+    if (newPassword.length < 8) { notify('err', 'የይለፍ ቃሉ ቢያንስ 8 ቁምፊዎች መሆን አለበት።'); return; }
+    await submit('/admin/users/reset-password', { userId: user.id, newPassword }, `reset-${user.id}`, `${user.fullName} የይለፍ ቃሉ ተዘምኗል።`);
   }
 
   function logout() {
@@ -85,37 +85,37 @@ export default function AdminUsersPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>User Management</span></div>
+        <div className="brand">🚌 <span>የተጠቃሚ አስተዳደር</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
-          <Link href="/admin">Admin</Link>
-          <Link href="/">Queue page</Link>
-          <button className="link-btn" type="button" onClick={logout}>Sign out</button>
+          <Link href="/admin">አስተዳዳሪ</Link>
+          <Link href="/">የወረፋ ገጽ</Link>
+          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
         </div>
       </header>
 
       <section className="grid">
-        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users', supervisor, 'supervisor', 'Supervisor account created.', async () => { setSupervisor(emptySupervisor); await loadUsers(session.token); }); }}>
-          <h2>Create supervisor</h2>
-          <p className="muted">Supervisors can manage queues.</p>
-          <label>Full name<input required value={supervisor.fullName} onChange={e => setSupervisor({ ...supervisor, fullName: e.target.value })} /></label>
-          <label>Phone<input required type="tel" value={supervisor.phone} onChange={e => setSupervisor({ ...supervisor, phone: e.target.value })} /></label>
-          <label>Organization<input value={supervisor.organization} onChange={e => setSupervisor({ ...supervisor, organization: e.target.value })} /></label>
-          <label>Password<input required type="password" minLength={8} value={supervisor.password} onChange={e => setSupervisor({ ...supervisor, password: e.target.value })} /></label>
-          <button disabled={loading === 'supervisor'}>{loading === 'supervisor' ? 'Creating…' : 'Create supervisor'}</button>
+        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users', supervisor, 'supervisor', 'የተቆጣጣሪ መለያ ተፈጥሯል።', async () => { setSupervisor(emptySupervisor); await loadUsers(session.token); }); }}>
+          <h2>ተቆጣጣሪ ፍጠር</h2>
+          <p className="muted">ተቆጣጣሪዎች ወረፋዎችን ማስተዳደር ይችላሉ።</p>
+          <label>ሙሉ ስም<input required value={supervisor.fullName} onChange={e => setSupervisor({ ...supervisor, fullName: e.target.value })} /></label>
+          <label>ስልክ<input required type="tel" value={supervisor.phone} onChange={e => setSupervisor({ ...supervisor, phone: e.target.value })} /></label>
+          <label>ድርጅት<input value={supervisor.organization} onChange={e => setSupervisor({ ...supervisor, organization: e.target.value })} /></label>
+          <label>የይለፍ ቃል<input required type="password" minLength={8} value={supervisor.password} onChange={e => setSupervisor({ ...supervisor, password: e.target.value })} /></label>
+          <button disabled={loading === 'supervisor'}>{loading === 'supervisor' ? 'በመፍጠር ላይ…' : 'ተቆጣጣሪ ፍጠር'}</button>
         </form>
 
-        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users/reset-password', reset, 'reset', 'Password reset successfully.', async () => { setReset(emptyReset); await loadUsers(session.token); }); }}>
-          <h2>Reset password</h2>
-          <p className="muted">Set a new password for any user.</p>
-          <label>User
+        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users/reset-password', reset, 'reset', 'የይለፍ ቃሉ በተሳካ ሁኔታ ተዘምኗል።', async () => { setReset(emptyReset); await loadUsers(session.token); }); }}>
+          <h2>የይለፍ ቃል አድስ</h2>
+          <p className="muted">ለማንኛውም ተጠቃሚ አዲስ የይለፍ ቃል ያስገቡ።</p>
+          <label>ተጠቃሚ
             <select required value={reset.userId} onChange={e => setReset({ ...reset, userId: e.target.value })}>
-              <option value="">Select user</option>
+              <option value="">ተጠቃሚ ይምረጡ</option>
               {users.map(u => <option key={u.id} value={u.id}>{u.fullName} — {u.phone} ({u.role})</option>)}
             </select>
           </label>
-          <label>New password<input required type="password" minLength={8} value={reset.newPassword} onChange={e => setReset({ ...reset, newPassword: e.target.value })} /></label>
-          <button disabled={loading === 'reset' || !reset.userId}>{loading === 'reset' ? 'Resetting…' : 'Reset password'}</button>
+          <label>አዲስ የይለፍ ቃል<input required type="password" minLength={8} value={reset.newPassword} onChange={e => setReset({ ...reset, newPassword: e.target.value })} /></label>
+          <button disabled={loading === 'reset' || !reset.userId}>{loading === 'reset' ? 'በማድሰስ ላይ…' : 'የይለፍ ቃል አድስ'}</button>
         </form>
       </section>
 
@@ -123,8 +123,8 @@ export default function AdminUsersPage() {
       {error && <p className="auth-error" role="alert">{error}</p>}
 
       <section className="panel">
-        <div className="section-heading"><div><h2>All users</h2><p className="muted">{users.length} account(s)</p></div>
-          <button className="light" type="button" onClick={() => session && void loadUsers(session.token)}>Refresh</button></div>
+        <div className="section-heading"><div><h2>ሁሉም ተጠቃሚዎች</h2><p className="muted">{users.length} መለያዎች</p></div>
+          <button className="light" type="button" onClick={() => session && void loadUsers(session.token)}>አድስ</button></div>
         {users.length ? (
           <ol className="queue-list users-list">
             {users.map(u => (
@@ -132,11 +132,11 @@ export default function AdminUsersPage() {
                 <b>{u.role}</b>
                 <span>{u.fullName} — {u.phone}{u.organization ? ` (${u.organization})` : ''}</span>
                 <small>{u.status}</small>
-                <button className="light" type="button" style={{ padding: '4px 10px', fontSize: 12 }} disabled={loading === `reset-${u.id}`} onClick={() => void resetUserPassword(u)}>{loading === `reset-${u.id}` ? '…' : 'Reset password'}</button>
+                <button className="light" type="button" style={{ padding: '4px 10px', fontSize: 12 }} disabled={loading === `reset-${u.id}`} onClick={() => void resetUserPassword(u)}>{loading === `reset-${u.id}` ? '…' : 'የይለፍ ቃል አድስ'}</button>
               </li>
             ))}
           </ol>
-        ) : <p className="empty">No users found.</p>}
+        ) : <p className="empty">ምንም ተጠቃሚ አልተገኘም።</p>}
       </section>
     </main>
   );

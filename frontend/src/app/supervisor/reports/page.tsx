@@ -15,10 +15,10 @@ type BusRow = Stats & { busId: string; name: string; sideNumber: string };
 type Report = { period: string; from: string; to: string; totals: Stats; byDay: DayRow[]; byBus: BusRow[] };
 
 const PERIODS = [
-  { key: 'daily', label: 'Daily' },
-  { key: 'weekly', label: 'Weekly' },
-  { key: 'monthly', label: 'Monthly' },
-  { key: 'yearly', label: 'Yearly' }
+  { key: 'daily', label: 'ዕለታዊ' },
+  { key: 'weekly', label: 'ሳምንታዊ' },
+  { key: 'monthly', label: 'ወርሃዊ' },
+  { key: 'yearly', label: 'ዓመታዊ' }
 ] as const;
 
 export default function SupervisorReportsPage() {
@@ -79,31 +79,31 @@ export default function SupervisorReportsPage() {
   if (!checked || !session) return null;
 
   const statCards: { label: string; value: number }[] = report ? [
-    { label: 'Total queues', value: report.totals.total },
-    { label: 'Waiting', value: report.totals.waiting },
-    { label: 'Boarding', value: report.totals.boarding },
-    { label: 'Boarded', value: report.totals.boarded },
-    { label: 'Cancelled', value: report.totals.cancelled }
+    { label: 'ጠቅላላ ወረፋዎች', value: report.totals.total },
+    { label: 'በመጠባበቅ ላይ', value: report.totals.waiting },
+    { label: 'በመሳፈር ላይ', value: report.totals.boarding },
+    { label: 'ተሳፍረዋል', value: report.totals.boarded },
+    { label: 'ተሰርዘዋል', value: report.totals.cancelled }
   ] : [];
 
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>Supervisor — Reports</span></div>
+        <div className="brand">🚌 <span>ተቆጣጣሪ — ሪፖርቶች</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
-          <Link href="/supervisor">Queue management</Link>
-          <Link href="/">Queue page</Link>
-          <button className="link-btn" type="button" onClick={logout}>Sign out</button>
+          <Link href="/supervisor">የወረፋ አስተዳደር</Link>
+          <Link href="/">የወረፋ ገጽ</Link>
+          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
         </div>
       </header>
 
       <section className="panel">
         <div className="section-heading">
-          <div><h2>Queue report</h2><p className="muted">{report ? `${report.from} → ${report.to}` : 'Select a period'}</p></div>
+          <div><h2>የወረፋ ሪፖርት</h2><p className="muted">{report ? `${report.from} → ${report.to}` : 'ጊዜ ይምረጡ'}</p></div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <select value={busId} onChange={e => setBusId(e.target.value)}>
-              <option value="">All buses</option>
+              <option value="">ሁሉም አውቶቡሶች</option>
               {buses.map(b => <option key={b.id} value={b.id}>{b.sideNumber} — {b.name}</option>)}
             </select>
             <div style={{ display: 'flex', gap: 4 }}>
@@ -114,7 +114,7 @@ export default function SupervisorReportsPage() {
           </div>
         </div>
 
-        {loading && <p className="muted">Loading report…</p>}
+        {loading && <p className="muted">ሪፖርት በመጫን ላይ…</p>}
         {error && <p className="auth-error" role="alert">{error}</p>}
 
         {report && !loading && (
@@ -128,31 +128,31 @@ export default function SupervisorReportsPage() {
               ))}
             </div>
 
-            <h3 style={{ margin: '18px 0 8px' }}>{period === 'yearly' ? 'By month' : 'By day'}</h3>
+            <h3 style={{ margin: '18px 0 8px' }}>{period === 'yearly' ? 'በወር' : 'በቀን'}</h3>
             {report.byDay.length ? (
               <ol className="queue-list">
                 {report.byDay.map(d => (
                   <li key={d.date}>
                     <b>{d.date}</b>
-                    <span>{d.total} queues — {d.boarded} boarded, {d.waiting} waiting, {d.boarding} boarding, {d.cancelled} cancelled</span>
-                    <small>{d.total ? Math.round((d.boarded / d.total) * 100) : 0}% boarded</small>
+                    <span>{d.total} ወረፋዎች — {d.boarded} ተሳፍረዋል, {d.waiting} በመጠባበቅ ላይ, {d.boarding} በመሳፈር ላይ, {d.cancelled} ተሰርዘዋል</span>
+                    <small>{d.total ? Math.round((d.boarded / d.total) * 100) : 0}% ተሳፍረዋል</small>
                   </li>
                 ))}
               </ol>
-            ) : <p className="empty">No queue data in this period.</p>}
+            ) : <p className="empty">በዚህ ጊዜ ውስጥ የወረፋ መረጃ የለም።</p>}
 
-            <h3 style={{ margin: '18px 0 8px' }}>By bus</h3>
+            <h3 style={{ margin: '18px 0 8px' }}>በአውቶቡስ</h3>
             {report.byBus.length ? (
               <ol className="queue-list">
                 {report.byBus.map(b => (
                   <li key={b.busId}>
                     <b>{b.sideNumber}</b>
                     <span>{b.name}</span>
-                    <small>{b.total} queues · {b.boarded} boarded · {b.cancelled} cancelled</small>
+                    <small>{b.total} ወረፋዎች · {b.boarded} ተሳፍረዋል · {b.cancelled} ተሰርዘዋል</small>
                   </li>
                 ))}
               </ol>
-            ) : <p className="empty">No bus data in this period.</p>}
+            ) : <p className="empty">የአውቶቡስ መረጃ የለም።</p>}
           </>
         )}
       </section>

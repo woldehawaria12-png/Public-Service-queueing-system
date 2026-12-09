@@ -15,7 +15,7 @@ type QueueEntry = {
   bus?: { id: string; name: string; sideNumber: string; route: string };
 };
 
-const STATUS_LABEL: Record<string, string> = { WAITING: 'Waiting', BOARDING: 'Boarding', BOARDED: 'Boarded', CANCELLED: 'Cancelled' };
+const STATUS_LABEL: Record<string, string> = { WAITING: 'በመጠባበቅ ላይ', BOARDING: 'በመሳፈር ላይ', BOARDED: 'ተሳፍሯል', CANCELLED: 'ተሰርዟል' };
 
 export default function SupervisorPage() {
   const router = useRouter();
@@ -70,7 +70,7 @@ export default function SupervisorPage() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Update failed.');
-      setMessage(`Queue ${String(entry.queueNumber).padStart(4, '0')} marked as ${STATUS_LABEL[status] ?? status}.`);
+      setMessage(`ወረፋ ${String(entry.queueNumber).padStart(4, '0')} እንደ ${STATUS_LABEL[status] ?? status} ተመዝግቧል።`);
       await loadQueues(session.token, busId, date);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unexpected error.');
@@ -89,21 +89,21 @@ export default function SupervisorPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>Supervisor — Queue Management</span></div>
+        <div className="brand">🚌 <span>ተቆጣጣሪ — የወረፋ አስተዳደር</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
-          <Link href="/supervisor/reports">Reports</Link>
-          <Link href="/">Queue page</Link>
-          <button className="link-btn" type="button" onClick={logout}>Sign out</button>
+          <Link href="/supervisor/reports">ሪፖርቶች</Link>
+          <Link href="/">የወረፋ ገጽ</Link>
+          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
         </div>
       </header>
 
       <section className="panel">
         <div className="section-heading">
-          <div><h2>Bus queue</h2><p className="muted">Manage passenger queue status for a service date.</p></div>
+          <div><h2>የአውቶቡስ ወረፋ</h2><p className="muted">ለአገልግሎት ቀን የተሳፋሪዎችን የወረፋ ሁኔታ ያስተዳድሩ።</p></div>
           <div style={{ display: 'flex', gap: 8 }}>
             <select value={busId} onChange={e => setBusId(e.target.value)}>
-              <option value="">Select bus</option>
+              <option value="">አውቶቡስ ይምረጡ</option>
               {buses.map(b => <option key={b.id} value={b.id}>{b.sideNumber} — {b.name} ({b.route})</option>)}
             </select>
             <input type="date" value={date} onChange={e => setDate(e.target.value)} />
@@ -115,17 +115,17 @@ export default function SupervisorPage() {
             {queues.map(q => (
               <li key={q.id}>
                 <b>{String(q.queueNumber).padStart(4, '0')}</b>
-                <span>{q.passenger?.fullName || 'Passenger'}{q.passenger?.organization ? ` — ${q.passenger.organization}` : ''}<br /><small>{q.passenger?.phone}</small></span>
+                <span>{q.passenger?.fullName || 'ተሳፋሪ'}{q.passenger?.organization ? ` — ${q.passenger.organization}` : ''}<br /><small>{q.passenger?.phone}</small></span>
                 <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                   <small>{STATUS_LABEL[q.status]}</small>
-                  {q.status === 'WAITING' && <button className="light" type="button" disabled={loading === q.id} onClick={() => void setStatus(q, 'BOARDING')}>Boarding</button>}
-                  {(q.status === 'WAITING' || q.status === 'BOARDING') && <button type="button" disabled={loading === q.id} onClick={() => void setStatus(q, 'BOARDED')}>Boarded</button>}
-                  {q.status !== 'BOARDED' && q.status !== 'CANCELLED' && <button className="light" type="button" disabled={loading === q.id} onClick={() => void setStatus(q, 'CANCELLED')}>Cancel</button>}
+                  {q.status === 'WAITING' && <button className="light" type="button" disabled={loading === q.id} onClick={() => void setStatus(q, 'BOARDING')}>በመሳፈር ላይ</button>}
+                  {(q.status === 'WAITING' || q.status === 'BOARDING') && <button type="button" disabled={loading === q.id} onClick={() => void setStatus(q, 'BOARDED')}>ተሳፍሯል</button>}
+                  {q.status !== 'BOARDED' && q.status !== 'CANCELLED' && <button className="light" type="button" disabled={loading === q.id} onClick={() => void setStatus(q, 'CANCELLED')}>ሰርዝ</button>}
                 </span>
               </li>
             ))}
           </ol>
-        ) : <p className="empty">No queue entries for this bus and date.</p>}
+        ) : <p className="empty">ለዚህ አውቶቡስ እና ቀን ምንም ወረፋ የለም።</p>}
       </section>
 
       {message && <p className="notice" role="status">{message}</p>}

@@ -32,7 +32,7 @@ export default function LoginPage() {
       if (!response.ok) throw new Error(Array.isArray(result.message) ? result.message.join(', ') : result.message || 'Login failed.');
       const data = result as AuthResponse;
       localStorage.setItem('busqueue_auth', JSON.stringify(data));
-      setMessage('Login successful. Redirecting…');
+      setMessage('በተሳካ ሁኔታ ገብተዋል። በመሄድ ላይ…');
       router.push('/');
       router.refresh();
     } catch (err) {
@@ -45,20 +45,20 @@ export default function LoginPage() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <h1>Welcome back</h1>
-        <p className="muted">Sign in to join a bus queue.</p>
+        <h1>እንኳን ደህና መጡ</h1>
+        <p className="muted">ለአውቶቡስ ወረፋ ለመቀላቀል ይግቡ።</p>
         <form onSubmit={handleSubmit}>
-          <label>Phone number
-            <input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="e.g. 0912345678" autoComplete="tel" />
+          <label>ስልክ ቁጥር
+            <input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="ለምሳሌ 0912345678" autoComplete="tel" />
           </label>
-          <label>Password
-            <input required type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" autoComplete="current-password" />
+          <label>የይለፍ ቃል
+            <input required type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="የይለፍ ቃልዎ" autoComplete="current-password" />
           </label>
-          <button disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
+          <button disabled={loading}>{loading ? 'በመግባት ላይ…' : 'ግባ'}</button>
           {error && <p className="auth-error" role="alert">{error}</p>}
           {message && <p className="notice" role="status">{message}</p>}
         </form>
-        <p className="auth-switch">No account yet? <Link href="/register">Create one</Link></p>
+        <p className="auth-switch">መለያ የለዎትም? <Link href="/register">ይፍጠሩ</Link></p>
       </div>
     </main>
   );
