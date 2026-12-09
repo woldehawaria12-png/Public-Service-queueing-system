@@ -47,3 +47,8 @@ body{background:linear-gradient(180deg,#eaf0fa 0%,#f6f8fd 45%,#edf1f8 100%);back
   .topbar,.bottom-nav{display:none}
   .content{padding:30px 34px 60px}
 }
+.topbar-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex-shrink:0}
+.topbar-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;background:#e6ecf7;font-size:16px}
+.side-user-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.side-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.25);flex-shrink:0}
+.side-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);font-size:20px}

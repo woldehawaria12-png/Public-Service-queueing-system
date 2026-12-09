@@ -6,6 +6,13 @@ import type { ReactNode } from 'react';
 
 type ShellUser = { fullName: string; role: string; photoUrl?: string | null };
 
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/api\/?$/, '');
+
+function avatarSrc(url?: string | null) {
+  if (!url) return null;
+  return url.startsWith('http') ? url : `${API_ORIGIN}${url}`;
+}
+
 const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]> = {
   PASSENGER: [
     { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
@@ -45,8 +52,15 @@ export default function AppShell({ user, onLogout, children }: { user: ShellUser
           ))}
         </nav>
         <div className="side-user">
-          <div className="side-user-name">{user.fullName}</div>
-          <div className="side-user-role">{user.role === 'ADMIN' ? 'አስተዳዳሪ' : user.role === 'SUPERVISOR' ? 'ተቆጣጣሪ' : 'ተሳፋሪ'}</div>
+          <div className="side-user-head">
+            {avatarSrc(user.photoUrl)
+              ? <img src={avatarSrc(user.photoUrl) ?? ''} alt="" className="side-avatar" />
+              : <span className="side-avatar side-avatar-fallback">👤</span>}
+            <div>
+              <div className="side-user-name">{user.fullName}</div>
+              <div className="side-user-role">{user.role === 'ADMIN' ? 'አስተዳዳሪ' : user.role === 'SUPERVISOR' ? 'ተቆጣጣሪ' : 'ተሳፋሪ'}</div>
+            </div>
+          </div>
           <button type="button" className="side-logout" onClick={onLogout}>ውጣ</button>
         </div>
       </aside>
@@ -55,6 +69,9 @@ export default function AppShell({ user, onLogout, children }: { user: ShellUser
         <header className="topbar">
           <Link href="/" className="topbar-brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" /><span>ወረፋ</span></Link>
           <div className="topbar-user">
+            {avatarSrc(user.photoUrl)
+              ? <img src={avatarSrc(user.photoUrl) ?? ''} alt="" className="topbar-avatar" />
+              : <span className="topbar-avatar topbar-avatar-fallback">👤</span>}
             <span className="user-name">{user.fullName}</span>
             <button className="link-btn" type="button" onClick={onLogout}>ውጣ</button>
           </div>
