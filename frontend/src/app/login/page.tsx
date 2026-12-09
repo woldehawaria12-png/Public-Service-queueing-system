@@ -47,7 +47,6 @@ export default function LoginPage() {
       <div className="auth-card">
         <img src="/pb.jpg" alt="ወረፋ ሎጎ" className="auth-logo" />
         <h1>እንኳን ደህና መጡ</h1>
-        <p className="muted">ለአውቶቡስ ወረፋ ለመቀላቀል ይግቡ።</p>
         <form onSubmit={handleSubmit}>
           <label>ስልክ ቁጥር
             <input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="ለምሳሌ 0912345678" autoComplete="tel" />
