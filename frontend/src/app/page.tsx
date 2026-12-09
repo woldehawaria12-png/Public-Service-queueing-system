@@ -144,23 +144,27 @@ export default function HomePage() {
 
     <section className="panel"><div className="section-heading"><div><h2>የአሁኑ የአውቶቡስ ወረፋ</h2><p className="muted">{queues.length} ወረፋዎች ዛሬ · ሁሉም አውቶቡሶች · የመጨረሻ 1 ሰዓት ውስጥ የተፈጠሩት ብቻ ይታያሉ</p></div><button className="light" type="button" onClick={loadQueue}>አድስ</button></div>
         {queues.length ? (
-          <div className="queue-list-all">
-            {queues.map(q => (
-              <div key={q.id} className="queue-row">
-                <span className="queue-row-number">{String(q.queueNumber).padStart(4, '0')}</span>
-                <span className="queue-row-photo">
-                  {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
-                </span>
-                <span className="queue-row-info">
-                  <strong>{q.passenger?.fullName || 'ተሳፋሪ'}</strong>
-                  <small className="muted">{q.passenger?.organization || '—'}</small>
-                  <small className="muted">የተፈጠረበት 🕐 {fmtTimeMs(q.createdAt)}</small>
-                </span>
-                <span className="queue-row-bus muted">{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</span>
-                <span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{STATUS_LABEL[q.status] ?? q.status}</span>
-              </div>
-            ))}
-          </div>
+          <table className="history-table">
+            <thead><tr><th>ቁጥር</th><th>ተሳፋሪ</th><th>የተፈጠረበት ሰዓት</th><th>አውቶቡስ</th><th>ሁኔታ</th></tr></thead>
+            <tbody>
+              {queues.map(q => (
+                <tr key={q.id}>
+                  <td><b>{String(q.queueNumber).padStart(4, '0')}</b></td>
+                  <td>
+                    <span className="queue-row-passenger">
+                      <span className="queue-row-photo">
+                        {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
+                      </span>
+                      <span>{q.passenger?.fullName || 'ተሳፋሪ'}<br /><small className="muted">{q.passenger?.organization || '—'}</small></span>
+                    </span>
+                  </td>
+                  <td><code>{fmtTimeMs(q.createdAt)}</code></td>
+                  <td>{q.bus ? `${q.bus.sideNumber} — ${q.bus.name}` : '—'}</td>
+                  <td><span className={`queue-card-status status-${(q.status || '').toLowerCase()}`}>{STATUS_LABEL[q.status] ?? q.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : <p className="empty">ዛሬ ምንም ወረፋ የለም።</p>}
     </section>
 
