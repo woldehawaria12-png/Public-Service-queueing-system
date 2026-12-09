@@ -140,7 +140,9 @@ export default function HomePage() {
         <button disabled={loading || !busId || !passengerId}>{loading ? 'በመፍጠር ላይ…' : 'ወንበር ቁጥር ቁረጥ'}</button>
         {message && <p className="notice" role="status">{message}</p>}
       </form>
-      <section className="panel"><div className="section-heading"><div><h2>የአሁኑ የአውቶቡስ ወረፋ</h2><p className="muted">{queues.length} ወረፋዎች ዛሬ · ሁሉም አውቶቡሶች · የመጨረሻ 1 ሰዓት ውስጥ የተፈጠሩት ብቻ ይታያሉ</p></div><button className="light" type="button" onClick={loadQueue}>አድስ</button></div>
+    </section>
+
+    <section className="panel"><div className="section-heading"><div><h2>የአሁኑ የአውቶቡስ ወረፋ</h2><p className="muted">{queues.length} ወረፋዎች ዛሬ · ሁሉም አውቶቡሶች · የመጨረሻ 1 ሰዓት ውስጥ የተፈጠሩት ብቻ ይታያሉ</p></div><button className="light" type="button" onClick={loadQueue}>አድስ</button></div>
         {queues.length ? (
           <div className="queue-list-all">
             {queues.map(q => (
@@ -160,7 +162,6 @@ export default function HomePage() {
             ))}
           </div>
         ) : <p className="empty">ዛሬ ምንም ወረፋ የለም።</p>}
-      </section>
     </section>
 
     <section className="panel">
