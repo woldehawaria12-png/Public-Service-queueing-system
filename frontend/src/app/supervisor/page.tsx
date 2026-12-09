@@ -89,7 +89,7 @@ export default function SupervisorPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>ተቆጣጣሪ — የወረፋ አስተዳደር</span></div>
+        <div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>ተቆጣጣሪ — የወረፋ አስተዳደር</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
           <Link href="/supervisor/reports">ሪፖርቶች</Link>

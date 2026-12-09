@@ -111,7 +111,7 @@ export default function HomePage() {
   if (!sessionChecked || !session) return null;
 
   return <main className="shell">
-    <header><div className="brand">🚌 <span>የአውቶቡስ ወረፋ እና ቲኬት</span></div>
+    <header><div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>የአውቶቡስ ወረፋ እና ቲኬት</span></div>
       <div className="header-auth">
         {session.user.photoUrl && <img src={photoSrc(session.user.photoUrl) ?? ''} alt="" className="header-avatar" />}
         <span className="user-name">{session.user.fullName}</span>{session.user.role === 'ADMIN' && <Link href="/admin">አስተዳዳሪ</Link>}{(session.user.role === 'SUPERVISOR' || session.user.role === 'ADMIN') && <Link href="/supervisor">ተቆጣጣሪ</Link>}<button className="link-btn" type="button" onClick={logout}>ውጣ</button>

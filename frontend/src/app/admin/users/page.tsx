@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>የተጠቃሚ አስተዳደር</span></div>
+        <div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>የተጠቃሚ አስተዳደር</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
           <Link href="/admin">አስተዳዳሪ</Link>

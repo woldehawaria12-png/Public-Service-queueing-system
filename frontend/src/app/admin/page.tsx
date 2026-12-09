@@ -36,7 +36,7 @@ export default function AdminPage() {
   return (
     <main className="shell">
       <header>
-        <div className="brand">🚌 <span>የአስተዳዳሪ ፓነል</span></div>
+        <div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>የአስተዳዳሪ ፓነል</span></div>
         <div className="header-auth">
           <span className="user-name">{session.user.fullName}</span>
           <Link href="/">የወረፋ ገጽ</Link>
@@ -48,7 +48,7 @@ export default function AdminPage() {
 
       <section className="grid">
         <Link href="/admin/buses" className="panel admin-card">
-          <h2>🚌 የአውቶቡስ አስተዳደር</h2>
+          <h2><img src="/pb.jpg" alt="" className="brand-logo brand-logo-sm" />የአውቶቡስ አስተዳደር</h2>
           <p className="muted">አዲስ አውቶቡሶችን ይመዝገቡ፣ ዝርዝሮችን ያስተካክሉ እና ያንቁ/ያጥፉ።</p>
           <span className="admin-card-link">የአውቶቡስ አስተዳደር ክፈት →</span>
         </Link>
