@@ -62,6 +62,7 @@ export default function RegisterPage() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
+        <img src="/pb.jpg" alt="ወረፋ ሎጎ" className="auth-logo" />
         <h1>መለያ ፍጠር</h1>
         <p className="muted">እንደ ተሳፋሪ ይመዝገቡ ለአውቶቡስ ወረፋዎች ለመቀላቀል።</p>
         <form onSubmit={handleSubmit}>

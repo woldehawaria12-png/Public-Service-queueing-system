@@ -45,6 +45,7 @@ export default function LoginPage() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
+        <img src="/pb.jpg" alt="ወረፋ ሎጎ" className="auth-logo" />
         <h1>እንኳን ደህና መጡ</h1>
         <p className="muted">ለአውቶቡስ ወረፋ ለመቀላቀል ይግቡ።</p>
         <form onSubmit={handleSubmit}>
