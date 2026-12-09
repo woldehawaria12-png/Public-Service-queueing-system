@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import AppShell from '@/components/AppShell';
 
 type Bus = { id: string; name: string; sideNumber: string; route: string; capacity: number };
 type Passenger = { fullName: string; organization: string; photoUrl?: string | null };
@@ -110,13 +110,8 @@ export default function HomePage() {
 
   if (!sessionChecked || !session) return null;
 
-  return <main className="shell">
-    <header><div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>የአውቶቡስ ወረፋ እና ቲኬት</span></div>
-      <div className="header-auth">
-        {session.user.photoUrl && <img src={photoSrc(session.user.photoUrl) ?? ''} alt="" className="header-avatar" />}
-        <span className="user-name">{session.user.fullName}</span>{session.user.role === 'ADMIN' && <Link href="/admin">አስተዳዳሪ</Link>}{(session.user.role === 'SUPERVISOR' || session.user.role === 'ADMIN') && <Link href="/supervisor">ተቆጣጣሪ</Link>}<button className="link-btn" type="button" onClick={logout}>ውጣ</button>
-      </div>
-    </header>
+  return <AppShell user={session.user} onLogout={logout}>
+
     {activeTicket && (
       <section className="ticket-card">
         <div className="ticket-number">{String(activeTicket.queueNumber).padStart(4, '0')}</div>
@@ -189,5 +184,5 @@ export default function HomePage() {
       ) : <p className="empty">ታሪክ የለም። ቲኬትዎ ከፍጠራ በኋላ 1 ሰዓት ውስጥ እዚህ ይታያል።</p>}
     </section>
     <footer>ለልማት ጥቅም ላይ የሚውል ስርዓት።</footer>
-  </main>;
+  </AppShell>;
 }

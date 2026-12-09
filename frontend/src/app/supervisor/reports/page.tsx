@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import AppShell from '@/components/AppShell';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 const AUTH_KEY = 'busqueue_auth';
@@ -87,17 +87,7 @@ export default function SupervisorReportsPage() {
   ] : [];
 
   return (
-    <main className="shell">
-      <header>
-        <div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>ተቆጣጣሪ — ሪፖርቶች</span></div>
-        <div className="header-auth">
-          <span className="user-name">{session.user.fullName}</span>
-          <Link href="/supervisor">የወረፋ አስተዳደር</Link>
-          <Link href="/">የወረፋ ገጽ</Link>
-          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
-        </div>
-      </header>
-
+    <AppShell user={session.user} onLogout={logout}>
       <section className="panel">
         <div className="section-heading">
           <div><h2>የወረፋ ሪፖርት</h2><p className="muted">{report ? `${report.from} → ${report.to}` : 'ጊዜ ይምረጡ'}</p></div>
@@ -156,6 +146,6 @@ export default function SupervisorReportsPage() {
           </>
         )}
       </section>
-    </main>
+    </AppShell>
   );
 }

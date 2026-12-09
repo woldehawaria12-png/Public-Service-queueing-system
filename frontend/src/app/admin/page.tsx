@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import AppShell from '@/components/AppShell';
 
 const AUTH_KEY = 'busqueue_auth';
 type Session = { user: { id: string; fullName: string; phone: string; organization: string; role: string }; token: string };
@@ -34,16 +35,7 @@ export default function AdminPage() {
   if (!checked || !session) return null;
 
   return (
-    <main className="shell">
-      <header>
-        <div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>የአስተዳዳሪ ፓነል</span></div>
-        <div className="header-auth">
-          <span className="user-name">{session.user.fullName}</span>
-          <Link href="/">የወረፋ ገጽ</Link>
-          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
-        </div>
-      </header>
-
+    <AppShell user={session.user} onLogout={logout}>
       <section className="hero"><p className="eyebrow">አስተዳደር</p><h1>ስርዓቱን<br/><span>ከአንድ ቦታ ያስተዳድሩ።</span></h1></section>
 
       <section className="grid">
@@ -58,6 +50,6 @@ export default function AdminPage() {
           <span className="admin-card-link">የተጠቃሚ አስተዳደር ክፈት →</span>
         </Link>
       </section>
-    </main>
+    </AppShell>
   );
 }

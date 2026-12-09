@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import AppShell from '@/components/AppShell';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 const AUTH_KEY = 'busqueue_auth';
@@ -98,17 +98,7 @@ export default function AdminBusesPage() {
   if (!checked || !session) return null;
 
   return (
-    <main className="shell">
-      <header>
-        <div className="brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" className="brand-logo" /> <span>የአውቶቡስ አስተዳደር</span></div>
-        <div className="header-auth">
-          <span className="user-name">{session.user.fullName}</span>
-          <Link href="/admin">አስተዳዳሪ</Link>
-          <Link href="/">የወረፋ ገጽ</Link>
-          <button className="link-btn" type="button" onClick={logout}>ውጣ</button>
-        </div>
-      </header>
-
+    <AppShell user={session.user} onLogout={logout}>
       <section className="grid">
         <form className="panel" onSubmit={createBus}>
           <h2>አውቶቡስ ይመዝገቡ</h2>
@@ -147,6 +137,6 @@ export default function AdminBusesPage() {
 
       {message && <p className="notice" role="status">{message}</p>}
       {error && <p className="auth-error" role="alert">{error}</p>}
-    </main>
+    </AppShell>
   );
 }
