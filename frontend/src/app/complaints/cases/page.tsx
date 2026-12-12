@@ -30,7 +30,7 @@ type Session = { user: { id: string; fullName: string; phone: string; organizati
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 const API_ORIGIN = API.replace(/\/api\/?$/, '');
 const AUTH_KEY = 'busqueue_auth';
-const STAFF_ROLES = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ORG_HEAD', 'ADMIN', 'DRIVER'];
+const STAFF_ROLES = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ORG_HEAD', 'DRIVER'];
 
 const STATUS_LABEL: Record<string, string> = {
   SUBMITTED: 'ቀርቧል', UNDER_REVIEW: 'በግምገማ ላይ', ACCEPTED: 'ተቀብሏል', REJECTED: 'ውድቅ ተደርጓል',
@@ -40,7 +40,6 @@ const STATUS_LABEL: Record<string, string> = {
   CLOSED: 'ተዘግቷል', REOPENED: 'እንደገና ተከፍቷል'
 };
 const STATUS_OPTIONS: Record<string, string[]> = {
-  ADMIN: ['UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'ESCALATED', 'RESOLVED', 'CLOSED', 'RETURNED_FOR_REVISION', 'AWAITING_PASSENGER_INFORMATION'],
   COMPLAINTS_MANAGER: ['UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'ESCALATED', 'RESOLVED', 'CLOSED', 'RETURNED_FOR_REVISION', 'AWAITING_PASSENGER_INFORMATION'],
   ORG_HEAD: ['ESCALATED', 'RESOLVED', 'CLOSED', 'RETURNED_FOR_REVISION'],
   SUPERVISOR: ['UNDER_INVESTIGATION', 'INVESTIGATION_COMPLETED', 'AWAITING_DRIVER_RESPONSE'],
@@ -74,8 +73,8 @@ export default function ComplaintCasesPage() {
 
   const router = useRouter();
   const role = session?.user.role ?? '';
-  const canManage = ['ADMIN', 'COMPLAINTS_MANAGER', 'ORG_HEAD'].includes(role);
-  const canInvestigate = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ADMIN'].includes(role);
+  const canManage = ['COMPLAINTS_MANAGER', 'ORG_HEAD'].includes(role);
+  const canInvestigate = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER'].includes(role);
   const isDriver = role === 'DRIVER';
 
   useEffect(() => {

@@ -19,12 +19,11 @@ const COMPLAINT_INCLUDE = {
   statusHistory: { orderBy: { createdAt: 'desc' as const }, take: 20, include: { changedBy: { select: { fullName: true } } } }
 } as const;
 
-const MANAGER_ROLES: UserRole[] = ['ADMIN', 'COMPLAINTS_MANAGER'];
-const INVESTIGATOR_ROLES: UserRole[] = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ADMIN'];
+const MANAGER_ROLES: UserRole[] = ['COMPLAINTS_MANAGER'];
+const INVESTIGATOR_ROLES: UserRole[] = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER'];
 
 // Which statuses each role group may set directly.
 const STATUS_PERMISSIONS: Record<string, ComplaintStatus[]> = {
-  ADMIN: ['UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'ASSIGNED', 'ESCALATED', 'RESOLVED', 'CLOSED', 'RETURNED_FOR_REVISION', 'AWAITING_PASSENGER_INFORMATION'],
   COMPLAINTS_MANAGER: ['UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'ASSIGNED', 'ESCALATED', 'RESOLVED', 'CLOSED', 'RETURNED_FOR_REVISION', 'AWAITING_PASSENGER_INFORMATION'],
   ORG_HEAD: ['ESCALATED', 'RESOLVED', 'CLOSED', 'RETURNED_FOR_REVISION'],
   SUPERVISOR: ['UNDER_INVESTIGATION', 'INVESTIGATION_COMPLETED', 'AWAITING_DRIVER_RESPONSE'],
@@ -40,7 +39,7 @@ export class ComplaintsService {
 
   private async notifyStaff(title: string, message: string, link = '/complaints/cases') {
     const staff = await this.prisma.user.findMany({
-      where: { role: { in: ['COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'ADMIN'] }, status: 'ACTIVE' },
+      where: { role: { in: ['COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER'] }, status: 'ACTIVE' },
       select: { id: true }
     });
     await this.notifications.notifyMany(staff.map(s => ({ userId: s.id, title, message, link })));
@@ -164,7 +163,7 @@ export class ComplaintsService {
   }
 
   private canSeeAll(role: UserRole) {
-    return ['ADMIN', 'COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'ORG_HEAD', 'SUPERVISOR'].includes(role);
+    return ['COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'ORG_HEAD', 'SUPERVISOR'].includes(role);
   }
 
   async listForStaff(user: { id: string; role: UserRole }, filters: { status?: string; categoryId?: string; busId?: string }) {
@@ -433,7 +432,7 @@ export class ComplaintsService {
   }
 
   async exportReport(format: 'csv' | 'pdf', from: string | undefined, to: string | undefined, user: { id: string; role: UserRole }) {
-    if (!['ADMIN', 'COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'SUPERVISOR', 'ORG_HEAD'].includes(user.role)) {
+    if (!['COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'SUPERVISOR', 'ORG_HEAD'].includes(user.role)) {
       throw new ForbiddenException('You cannot export reports.');
     }
     const where: Prisma.ComplaintWhereInput = {};

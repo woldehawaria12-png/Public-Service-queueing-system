@@ -45,7 +45,6 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
   ],
   ADMIN: [
-    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
     { href: '/admin', label: 'ዳሽቦርድ', icon: '📊' },
     { href: '/admin/buses', label: 'አውቶቡሶች', icon: '🚌' },
     { href: '/admin/users', label: 'ተጠቃሚዎች', icon: '👥' },

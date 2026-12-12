@@ -13,7 +13,7 @@ import { evidenceFileFilter, evidenceStorage } from './evidence-upload';
 
 const ALL_ROLES = [
   UserRole.PASSENGER, UserRole.DRIVER, UserRole.SUPERVISOR,
-  UserRole.COMPLAINTS_OFFICER, UserRole.COMPLAINTS_MANAGER, UserRole.ORG_HEAD, UserRole.ADMIN
+  UserRole.COMPLAINTS_OFFICER, UserRole.COMPLAINTS_MANAGER, UserRole.ORG_HEAD
 ];
 
 @Controller('complaints')
