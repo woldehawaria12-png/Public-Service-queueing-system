@@ -392,11 +392,12 @@ public class ComplaintsController : ControllerBase
             return BadRequest(new { message = "This complaint is already closed." });
 
         var from = complaint.Status;
-        _db.DriverResponses.Add(new DriverResponse
+        var response = new DriverResponse
         {
             Id = Guid.NewGuid(), ComplaintId = id, DriverId = AuthUser.Id,
             Explanation = dto.Explanation.Trim(), CreatedAt = DateTime.UtcNow
-        });
+        };
+        _db.DriverResponses.Add(response);
         complaint.Status = ComplaintStatus.UNDER_INVESTIGATION;
         complaint.UpdatedAt = DateTime.UtcNow;
         _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
@@ -409,7 +410,7 @@ public class ComplaintsController : ControllerBase
         if (complaint.AssignedToId is Guid assignee)
             await _notifications.NotifyAsync(assignee, "ሾፌር መልስ አስገብቷል", $"አቤቱታ {complaint.ComplaintNumber} ላይ ሾፌር መልስ አስገብቷል።", "/complaints/cases", ct);
 
-        return Ok(new { message = "Response submitted." });
+        return Ok(response);
     }
 
     [HttpPost("{id:guid}/investigation")]
@@ -500,20 +501,23 @@ public class ComplaintsController : ControllerBase
             return BadRequest(new { message = "Feedback is allowed only after resolution." });
 
         var existing = await _db.ComplaintFeedbacks.FirstOrDefaultAsync(f => f.ComplaintId == id, ct);
+        ComplaintFeedback feedback;
         if (existing is not null)
         {
             existing.Rating = dto.Rating; existing.Comment = dto.Comment;
+            feedback = existing;
         }
         else
         {
-            _db.ComplaintFeedbacks.Add(new ComplaintFeedback
+            feedback = new ComplaintFeedback
             {
                 Id = Guid.NewGuid(), ComplaintId = id, PassengerId = AuthUser.Id,
                 Rating = dto.Rating, Comment = dto.Comment, CreatedAt = DateTime.UtcNow
-            });
+            };
+            _db.ComplaintFeedbacks.Add(feedback);
         }
         await _db.SaveChangesAsync(ct);
-        return Ok(new { message = "Feedback submitted." });
+        return Ok(feedback);
     }
 
     [HttpPost("{id:guid}/attachments")]

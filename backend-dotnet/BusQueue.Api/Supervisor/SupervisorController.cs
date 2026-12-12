@@ -107,8 +107,8 @@ public class SupervisorController : ControllerBase
             from = from.ToString("yyyy-MM-dd"),
             to = today.ToString("yyyy-MM-dd"),
             totals = totals.ToAnon(),
-            byDay = byDay.OrderBy(kv => kv.Key).Select(kv => new { date = kv.Key, counts = kv.Value.ToAnon() }),
-            byBus = byBus.OrderBy(kv => kv.Value.Side).Select(kv => new { busId = kv.Key, name = kv.Value.Name, sideNumber = kv.Value.Side, counts = kv.Value.Counts.ToAnon() })
+            byDay = byDay.OrderBy(kv => kv.Key).Select(kv => new { date = kv.Key, total = kv.Value.Total, waiting = kv.Value.Waiting, boarding = kv.Value.Boarding, boarded = kv.Value.Boarded, cancelled = kv.Value.Cancelled }),
+            byBus = byBus.OrderBy(kv => kv.Value.Side).Select(kv => new { busId = kv.Key, name = kv.Value.Name, sideNumber = kv.Value.Side, total = kv.Value.Counts.Total, waiting = kv.Value.Counts.Waiting, boarding = kv.Value.Counts.Boarding, boarded = kv.Value.Counts.Boarded, cancelled = kv.Value.Counts.Cancelled })
         });
     }
 

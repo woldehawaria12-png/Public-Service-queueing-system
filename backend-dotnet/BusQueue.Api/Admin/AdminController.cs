@@ -32,8 +32,8 @@ public class AdminController : ControllerBase
     [HttpPost("users")]
     public async Task<IActionResult> CreateUser([FromBody] CreateStaffRequest dto, CancellationToken ct)
     {
-        if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role) || role == UserRole.PASSENGER)
-            return BadRequest(new { message = "Invalid role." });
+        if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role)) role = UserRole.SUPERVISOR;
+        if (role == UserRole.PASSENGER) return BadRequest(new { message = "Invalid role." });
         var phone = dto.Phone?.Trim() ?? "";
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct))
             return Conflict(new { message = "An account with this phone number already exists." });
@@ -110,8 +110,8 @@ public class AdminController : ControllerBase
         if (dto.BusType is not null && Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var bt)) bus.BusType = bt;
         if (dto.Route is not null) bus.Route = dto.Route.Trim();
         if (dto.Capacity.HasValue) bus.Capacity = dto.Capacity.Value;
-        if (dto.DriverFullName is not null) bus.DriverFullName = dto.DriverFullName.Trim();
-        if (dto.DriverPhone is not null) bus.DriverPhone = dto.DriverPhone.Trim();
+        if (dto.DriverFullName is not null) bus.DriverFullName = string.IsNullOrWhiteSpace(dto.DriverFullName) ? null : dto.DriverFullName.Trim();
+        if (dto.DriverPhone is not null) bus.DriverPhone = string.IsNullOrWhiteSpace(dto.DriverPhone) ? null : dto.DriverPhone.Trim();
         if (dto.Active.HasValue) bus.Active = dto.Active.Value;
         bus.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);

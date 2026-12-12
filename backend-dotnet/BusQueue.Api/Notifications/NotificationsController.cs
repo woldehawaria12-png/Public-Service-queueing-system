@@ -22,7 +22,7 @@ public class NotificationsController : ControllerBase
         var items = await _db.Notifications
             .Where(n => n.UserId == user.Id)
             .OrderByDescending(n => n.CreatedAt)
-            .Take(100)
+            .Take(50)
             .Select(n => new { n.Id, n.Title, n.Message, n.Link, n.Read, n.CreatedAt })
             .ToListAsync(ct);
         return Ok(items);
@@ -33,7 +33,7 @@ public class NotificationsController : ControllerBase
     {
         var user = CurrentUser.From(HttpContext)!;
         var count = await _db.Notifications.CountAsync(n => n.UserId == user.Id && !n.Read, ct);
-        return Ok(new { count });
+        return Ok(count);
     }
 
     [HttpPost("{id}/read")]
