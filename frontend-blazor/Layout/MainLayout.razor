@@ -16,14 +16,9 @@ else
     <!-- Facebook-style top navbar -->
     <header class="fb-topbar">
         <div class="fb-topbar-left">
-            <a class="fb-logo" href="/"><img src="logo.jpg" alt="Bus Queue" /></a>
-            <div class="fb-search">
-                <span class="fb-search-icon">🔍</span>
-                <input type="text" placeholder="ይፈልጉ…" @bind="searchText" @bind:event="oninput" />
-            </div>
+            <a class="fb-logo" href="/"><img src="logo.jpg" alt="የአውቶቡስ ወረፋ መቁረጫ" /></a>
         </div>
         <nav class="fb-topnav">
-            <NavLink class="fb-topnav-item" href="" Match="NavLinkMatch.All" title="መነሻ">🏠</NavLink>
             @if (Auth.IsAuthenticated && Auth.HasRole("PASSENGER"))
             {
                 <NavLink class="fb-topnav-item" href="complaints" title="አቤቱታዎቼ">📋</NavLink>
@@ -141,7 +136,6 @@ else
 }
 
 @code {
-    private string searchText = "";
     private bool userMenuOpen;
 
     protected override void OnInitialized()
