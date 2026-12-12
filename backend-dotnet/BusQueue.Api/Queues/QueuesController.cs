@@ -9,7 +9,6 @@ namespace BusQueue.Api.Queues;
 public class QueuesController : ControllerBase
 {
     private const int MaxQueuePerBusPerDay = 60;
-    private const int PassengerCooldownHours = 11;
     private static readonly TimeSpan PublicVisibility = TimeSpan.FromHours(1);
 
     private readonly AppDbContext _db;
@@ -38,17 +37,6 @@ public class QueuesController : ControllerBase
                 var passenger = await _db.Users.FirstOrDefaultAsync(u => u.Id == passengerId, ct);
                 if (passenger is null || passenger.Role != UserRole.PASSENGER)
                     throw new QueueException(404, new { message = "Passenger account not found." });
-
-                var cooldownSince = DateTime.UtcNow.AddHours(-PassengerCooldownHours);
-                var recent = await _db.Queues
-                    .Where(q => q.PassengerId == passengerId && q.CreatedAt > cooldownSince)
-                    .OrderByDescending(q => q.CreatedAt)
-                    .FirstOrDefaultAsync(ct);
-                if (recent is not null)
-                {
-                    var nextAllowed = recent.CreatedAt.AddHours(PassengerCooldownHours);
-                    throw new QueueException(409, new { message = "You can create another queue only after 11 hours.", nextAllowedAt = nextAllowed });
-                }
 
                 var now = DateTime.UtcNow;
                 var serviceDate = new DateOnly(now.Year, now.Month, now.Day);

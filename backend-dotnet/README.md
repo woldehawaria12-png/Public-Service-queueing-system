@@ -9,7 +9,7 @@ ASP.NET Core rewrite of the NestJS backend. **Uses the same PostgreSQL database*
 | `POST /api/auth/register` | public | Register passenger (multipart, optional `photo`) |
 | `POST /api/auth/login` | public | Login → `{ user, token }` (JWT, 7d) |
 | `GET /api/auth/me` | JWT | Current user id + role |
-| `POST /api/queues` | public | Create queue entry (11h cooldown, 60/day cap, row lock) |
+| `POST /api/queues` | public | Create queue entry (60/day cap, row lock) |
 | `GET /api/queues?busId=` | public | Today's visible queue |
 | `GET /api/queues/mine?passengerId=` | public | Passenger's queue history |
 | `GET /api/buses` | public | Active buses |

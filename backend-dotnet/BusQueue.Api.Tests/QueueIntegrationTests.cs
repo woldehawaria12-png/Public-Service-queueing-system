@@ -34,7 +34,7 @@ public class QueueIntegrationTests
     }
 
     [Fact]
-    public async Task Cooldown_Blocks_Second_Queue_Within_11_Hours()
+    public async Task Second_Queue_Is_Allowed_Without_Cooldown()
     {
         if (Skip()) return;
         await using var db = CreateDb();
@@ -47,9 +47,7 @@ public class QueueIntegrationTests
         Assert.IsType<OkObjectResult>(first);
 
         var second = await ctrl.Create(new CreateQueueRequest { BusId = bus.Id.ToString(), PassengerId = passenger.Id.ToString() }, CancellationToken.None);
-        var obj = Assert.IsType<ObjectResult>(second);
-        Assert.Equal(409, obj.StatusCode);
-        Assert.Contains("11 hours", System.Text.Json.JsonSerializer.Serialize(obj.Value));
+        Assert.IsType<OkObjectResult>(second);
     }
 
     [Fact]

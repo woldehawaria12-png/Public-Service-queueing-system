@@ -53,7 +53,6 @@ The development seed creates one sample bus and passenger. It prints their UUIDs
 
 ## Queue rules included in the API
 
-- A passenger can create a queue only if they have not created another queue in the previous 11 hours (any bus).
 - Each bus accepts up to 60 queue records per service date.
 - Queue numbers are assigned sequentially in successful creation order, starting at 1 for each bus/date.
 - Cancelled entries are not deleted and their numbers are not reused.
