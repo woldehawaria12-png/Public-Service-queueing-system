@@ -3,6 +3,15 @@
 @inject AuthState Auth
 @inject NavigationManager Nav
 
+@if (!Auth.IsAuthenticated)
+{
+    <!-- Bare page before login: no topbar, no sidebar -->
+    <div class="fb-guest">
+        @Body
+    </div>
+}
+else
+{
 <div class="fb-app">
     <!-- Facebook-style top navbar -->
     <header class="fb-topbar">
@@ -129,6 +138,7 @@
         </main>
     </div>
 </div>
+}
 
 @code {
     private string searchText = "";

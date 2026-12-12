@@ -291,6 +291,24 @@
     padding: 4px 10px;
 }
 
+/* ===== Guest (pre-login) pages ===== */
+.fb-guest {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1877f2 0%, #0d5bd7 100%);
+    padding: 24px;
+}
+
+    .fb-guest .card {
+        width: 100%;
+        max-width: 420px;
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    }
+
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
     .fb-sidebar {
