@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 type ShellUser = { fullName: string; role: string; photoUrl?: string | null };
 
 const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/api\/?$/, '');
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const AUTH_KEY = 'busqueue_auth';
 
 function avatarSrc(url?: string | null) {
   if (!url) return null;
@@ -55,6 +58,23 @@ export default function AppShell({ user, onLogout, children }: { user: ShellUser
   const pathname = usePathname();
   const links = NAV_ITEMS[user.role] ?? NAV_ITEMS.PASSENGER;
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function poll() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return;
+        const { token } = JSON.parse(raw);
+        const res = await fetch(`${API}/notifications/unread-count`, { headers: { Authorization: `Bearer ${token}` } });
+        if (res.ok && !cancelled) setUnread((await res.json()) as number);
+      } catch { /* ignore */ }
+    }
+    void poll();
+    const t = setInterval(poll, 60000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, [pathname]);
 
   return (
     <div className="app-shell">
@@ -88,6 +108,10 @@ export default function AppShell({ user, onLogout, children }: { user: ShellUser
         <header className="topbar">
           <Link href="/" className="topbar-brand"><img src="/pb.jpg" alt="ወረፋ ሎጎ" /><span>ወረፋ</span></Link>
           <div className="topbar-user">
+            <Link href="/notifications" className="notif-bell" aria-label="ማሳወቂያዎች" style={{ position: 'relative', textDecoration: 'none', fontSize: 20 }}>
+              🔔
+              {unread > 0 && <span style={{ position: 'absolute', top: -6, right: -8, background: '#e11d48', color: '#fff', borderRadius: 999, fontSize: 10, fontWeight: 800, padding: '1px 5px', minWidth: 16, textAlign: 'center' }}>{unread > 99 ? '99+' : unread}</span>}
+            </Link>
             {avatarSrc(user.photoUrl)
               ? <img src={avatarSrc(user.photoUrl) ?? ''} alt="" className="topbar-avatar" />
               : <span className="topbar-avatar topbar-avatar-fallback">👤</span>}

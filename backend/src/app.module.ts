@@ -6,5 +6,6 @@ import { AuthModule } from './auth/auth.module';
 import { AdminModule } from './admin/admin.module';
 import { SupervisorModule } from './supervisor/supervisor.module';
 import { ComplaintsModule } from './complaints/complaints.module';
-@Module({ imports: [PrismaModule, QueuesModule, BusesModule, AuthModule, AdminModule, SupervisorModule, ComplaintsModule] })
+import { NotificationsModule } from './notifications/notifications.module';
+@Module({ imports: [PrismaModule, QueuesModule, BusesModule, AuthModule, AdminModule, SupervisorModule, ComplaintsModule, NotificationsModule] })
 export class AppModule {}

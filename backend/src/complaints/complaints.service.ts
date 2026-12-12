@@ -1,7 +1,8 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ComplaintStatus, Prisma, UserRole } from '@prisma/client';
-import { randomInt, randomUUID } from 'crypto';
+import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AssignComplaintDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
 
 const COMPLAINT_INCLUDE = {
@@ -30,7 +31,23 @@ const STATUS_PERMISSIONS: Record<string, ComplaintStatus[]> = {
 
 @Injectable()
 export class ComplaintsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService
+  ) {}
+
+  private async notifyStaff(title: string, message: string, link = '/complaints/cases') {
+    const staff = await this.prisma.user.findMany({
+      where: { role: { in: ['COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'ADMIN'] }, status: 'ACTIVE' },
+      select: { id: true }
+    });
+    await this.notifications.notifyMany(staff.map(s => ({ userId: s.id, title, message, link })));
+  }
+
+  private async notifyUser(userId: string | null | undefined, title: string, message: string, link = '/complaints') {
+    if (!userId) return;
+    await this.notifications.notify({ userId, title, message, link });
+  }
 
   listCategories() {
     return this.prisma.complaintCategory.findMany({ where: { active: true }, orderBy: { name: 'asc' } });
@@ -75,6 +92,13 @@ export class ComplaintsService {
       await tx.complaintStatusHistory.create({
         data: { complaintId: complaint.id, toStatus: 'SUBMITTED', changedById: passengerId, note: 'Complaint submitted by passenger.' }
       });
+      return complaint;
+    }).then(async (complaint) => {
+      await this.notifyStaff(
+        'አዲስ አቤቱታ',
+        `አቤቱታ ${complaint.complaintNumber} ቀርቧል: ${complaint.subject}`,
+        '/complaints/cases'
+      );
       return complaint;
     });
   }
@@ -199,6 +223,15 @@ export class ComplaintsService {
         data: { complaintId: id, fromStatus: complaint.status, toStatus: target, note: dto.note, changedById: user.id }
       });
       return updated;
+    }).then(async (updated) => {
+      const label = target.replace(/_/g, ' ').toLowerCase();
+      await this.notifyUser(
+        updated.passengerId,
+        'የአቤቱታ ሁኔታ ተለውጧል',
+        `አቤቱታ ${updated.complaintNumber} አሁን ${label} ነው።`,
+        '/complaints'
+      );
+      return updated;
     });
   }
 
@@ -229,6 +262,20 @@ export class ComplaintsService {
         }
       });
       return updated;
+    }).then(async (updated) => {
+      await this.notifyUser(
+        dto.assigneeId,
+        'አቤቱታ ተመድቦልዎታል',
+        `አቤቱታ ${updated.complaintNumber} ተመድቦልዎታል።`,
+        '/complaints/cases'
+      );
+      await this.notifyUser(
+        updated.passengerId,
+        'አቤቱታ ተመድቧል',
+        `አቤቱታ ${updated.complaintNumber} ለተመርምራ ተመድቧል።`,
+        '/complaints'
+      );
+      return updated;
     });
   }
 
@@ -250,6 +297,11 @@ export class ComplaintsService {
       await tx.complaintStatusHistory.create({
         data: { complaintId: id, fromStatus: complaint.status, toStatus: 'UNDER_INVESTIGATION', note: 'Driver submitted explanation.', changedById: user.id }
       });
+      return response;
+    }).then(async (response) => {
+      if (complaint.assignedToId) {
+        await this.notifyUser(complaint.assignedToId, 'ሾፌር መልስ አስገብቷል', `አቤቱታ ${complaint.complaintNumber} ላይ ሾፌር መልስ አስገብቷል።`, '/complaints/cases');
+      }
       return response;
     });
   }
@@ -295,6 +347,12 @@ export class ComplaintsService {
         });
       }
       return investigation;
+    }).then(async (investigation) => {
+      if (submit) {
+        await this.notifyUser(complaint.passengerId, 'ምርመራ ተጠናቋል', `አቤቱታ ${complaint.complaintNumber} ምርመራው ተጠናቋል።`, '/complaints');
+        await this.notifyStaff('ምርመራ ተጠናቋል', `አቤቱታ ${complaint.complaintNumber} ምርመራ ሪፖርት ተጠናቋል።`);
+      }
+      return investigation;
     });
   }
 
@@ -337,5 +395,96 @@ export class ComplaintsService {
       escalated: count('ESCALATED'),
       byCategory: byCategory.map(c => ({ name: categoryNames.get(c.categoryId) ?? 'Unknown', count: c._count._all }))
     };
+  }
+
+  async addAttachment(id: string, file: { filename: string; originalname: string; mimetype: string }, user: { id: string; role: UserRole }) {
+    const complaint = await this.prisma.complaint.findUnique({ where: { id } });
+    if (!complaint) throw new NotFoundException('Complaint not found.');
+    this.assertCanView(complaint, user);
+    if (['PASSENGER'].includes(user.role) && complaint.passengerId !== user.id) {
+      throw new ForbiddenException('You can only attach files to your own complaints.');
+    }
+    if (user.role === 'DRIVER' && complaint.driverId !== user.id) {
+      throw new ForbiddenException('This complaint is not assigned to you.');
+    }
+    return this.prisma.complaintAttachment.create({
+      data: {
+        complaintId: id,
+        uploadedById: user.id,
+        fileUrl: `/uploads/${file.filename}`,
+        fileName: file.originalname,
+        fileType: file.mimetype
+      }
+    });
+  }
+
+  async exportReport(format: 'csv' | 'pdf', from: string | undefined, to: string | undefined, user: { id: string; role: UserRole }) {
+    if (!['ADMIN', 'COMPLAINTS_MANAGER', 'COMPLAINTS_OFFICER', 'SUPERVISOR', 'ORG_HEAD'].includes(user.role)) {
+      throw new ForbiddenException('You cannot export reports.');
+    }
+    const where: Prisma.ComplaintWhereInput = {};
+    if (from || to) {
+      where.createdAt = {};
+      if (from) where.createdAt.gte = new Date(from);
+      if (to) where.createdAt.lte = new Date(to);
+    }
+    const complaints = await this.prisma.complaint.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 5000,
+      include: {
+        passenger: { select: { fullName: true, phone: true } },
+        bus: { select: { sideNumber: true, name: true } },
+        category: { select: { name: true } },
+        assignedTo: { select: { fullName: true } }
+      }
+    });
+
+    const header = ['Complaint #', 'Subject', 'Category', 'Passenger', 'Phone', 'Bus', 'Status', 'Severity', 'Priority', 'Assigned To', 'Created At'];
+    const rows = complaints.map(c => [
+      c.complaintNumber, c.subject, c.category.name, c.passenger.fullName, c.passenger.phone,
+      c.bus ? `${c.bus.sideNumber} ${c.bus.name}` : '', c.status, c.severity, c.priority,
+      c.assignedTo?.fullName ?? '', c.createdAt.toISOString()
+    ]);
+
+    if (format === 'csv') {
+      const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = [header, ...rows].map(r => r.map(escape).join(',')).join('\n');
+      return { contentType: 'text/csv', filename: `complaints-${Date.now()}.csv`, body: csv };
+    }
+
+    // Lazy require: pdfkit pulls ESM-only fontkit which breaks Jest's CJS loader.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const PDFDocument = require('pdfkit');
+    const doc = new PDFDocument({ margin: 40, size: 'A4', layout: 'landscape' });
+    const chunks: Buffer[] = [];
+    doc.on('data', (c: Buffer) => chunks.push(c));
+    const done = new Promise<Buffer>((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
+
+    doc.fontSize(16).text('Passenger Complaints Report', { align: 'center' });
+    doc.moveDown(0.5);
+    doc.fontSize(9).fillColor('#666')
+      .text(`Generated: ${new Date().toLocaleString()}  |  Total: ${complaints.length} complaints`, { align: 'center' });
+    doc.moveDown(1).fillColor('#000');
+
+    const tableTop = doc.y;
+    const colWidths = [90, 160, 90, 110, 90, 90, 80, 60, 60, 100, 110];
+    let y = tableTop;
+    const drawRow = (cells: string[], bold = false) => {
+      if (y > 520) { doc.addPage(); y = 40; }
+      let x = 40;
+      doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(8);
+      cells.forEach((cell, i) => {
+        doc.text(cell, x, y, { width: colWidths[i] - 4, ellipsis: true });
+        x += colWidths[i];
+      });
+      y += 14;
+      doc.moveTo(40, y - 4).lineTo(40 + colWidths.reduce((a, b) => a + b, 0), y - 4).strokeColor('#ddd').stroke();
+    };
+    drawRow(header, true);
+    rows.forEach(r => drawRow(r.map(v => String(v))));
+    doc.end();
+    const pdf = await done;
+    return { contentType: 'application/pdf', filename: `complaints-${Date.now()}.pdf`, body: pdf };
   }
 }

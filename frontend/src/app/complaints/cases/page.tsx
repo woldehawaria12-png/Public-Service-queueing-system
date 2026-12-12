@@ -8,6 +8,7 @@ import AppShell from '@/components/AppShell';
 type HistoryItem = { toStatus: string; createdAt: string; note: string | null; changedBy?: { fullName: string } | null };
 type Investigation = { id: string; title: string; status: string; findings?: string | null; recommendations?: string | null; conclusion?: string | null };
 type DriverResponse = { id: string; explanation: string; createdAt: string; driver?: { fullName: string } };
+type Attachment = { id: string; fileUrl: string; fileName: string; fileType: string; createdAt: string };
 type Complaint = {
   id: string; complaintNumber: string; subject: string; description: string; status: string;
   severity: string; priority: string; createdAt: string; location?: string | null; route?: string | null;
@@ -19,6 +20,7 @@ type Complaint = {
   assignedTo?: { fullName: string; role: string } | null;
   investigations: Investigation[];
   driverResponses: DriverResponse[];
+  attachments: Attachment[];
   feedback?: { rating: number; comment?: string | null } | null;
   statusHistory: HistoryItem[];
 };
@@ -26,6 +28,7 @@ type StaffUser = { id: string; fullName: string; role: string };
 type Session = { user: { id: string; fullName: string; phone: string; organization: string; role: string; photoUrl?: string | null }; token: string };
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const API_ORIGIN = API.replace(/\/api\/?$/, '');
 const AUTH_KEY = 'busqueue_auth';
 const STAFF_ROLES = ['SUPERVISOR', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ORG_HEAD', 'ADMIN', 'DRIVER'];
 
@@ -66,6 +69,8 @@ export default function ComplaintCasesPage() {
   const [assignForm, setAssignForm] = useState({ assigneeId: '', reason: '' });
   const [driverForm, setDriverForm] = useState({ explanation: '' });
   const [invForm, setInvForm] = useState({ title: '', findings: '', conclusion: '', recommendations: '', submit: false });
+  const [exportFrom, setExportFrom] = useState('');
+  const [exportTo, setExportTo] = useState('');
 
   const router = useRouter();
   const role = session?.user.role ?? '';
@@ -136,6 +141,43 @@ export default function ComplaintCasesPage() {
     } finally { setBusy(false); }
   }
 
+  async function uploadAttachment(file: File) {
+    if (!selected || !session) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch(`${API}/complaints/${selected.id}/attachments`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.token}` },
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'ፋይል መስቀል አልተቻለም።');
+      setMessage('ፋይል ተስቷል።');
+      const res2 = await fetch(`${API}/complaints/${selected.id}`, { headers: { Authorization: `Bearer ${session.token}` } });
+      if (res2.ok) setSelected(await res2.json());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ፋይል መስቀል አልተቻለም።');
+    } finally { setBusy(false); }
+  }
+
+  async function downloadExport(format: 'csv' | 'pdf') {
+    if (!session) return;
+    const params = new URLSearchParams({ format });
+    if (exportFrom) params.set('from', exportFrom);
+    if (exportTo) params.set('to', exportTo);
+    const res = await fetch(`${API}/complaints/reports/export?${params}`, { headers: { Authorization: `Bearer ${session.token}` } });
+    if (!res.ok) { setError('ሪፖርት ማውረድ አልተቻለም።'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `complaints-report.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function logout() {
     localStorage.removeItem(AUTH_KEY);
     router.replace('/login');
@@ -152,10 +194,16 @@ export default function ComplaintCasesPage() {
           <h1 style={{ margin: 0 }}>የቅሬታ ጉዳዮች</h1>
           <p className="muted" style={{ margin: '4px 0 0' }}>አቤቱታዎችን ይመልከቱ፣ ያመድቡ እና ይመርምሩ</p>
         </div>
-        <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); }} style={{ maxWidth: 200 }}>
-          <option value="">ሁሉም ሁኔታዎች</option>
-          {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input type="date" value={exportFrom} onChange={e => setExportFrom(e.target.value)} style={{ maxWidth: 150 }} title="ከ" />
+          <input type="date" value={exportTo} onChange={e => setExportTo(e.target.value)} style={{ maxWidth: 150 }} title="እስከ" />
+          <button type="button" className="light" onClick={() => downloadExport('csv')}>CSV አውርድ</button>
+          <button type="button" className="light" onClick={() => downloadExport('pdf')}>PDF አውርድ</button>
+          <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); }} style={{ maxWidth: 200 }}>
+            <option value="">ሁሉም ሁኔታዎች</option>
+            {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </div>
       </div>
 
       {error && <p className="auth-error">{error}</p>}
@@ -224,6 +272,26 @@ export default function ComplaintCasesPage() {
                 {selected.investigations[0].recommendations && <p><b>ምክሮች:</b> {selected.investigations[0].recommendations}</p>}
               </div>
             )}
+
+            {selected.attachments.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <h3>የደረሰ ፋይሎች ({selected.attachments.length})</h3>
+                <ul className="queue-list">
+                  {selected.attachments.map(a => (
+                    <li key={a.id} style={{ gridTemplateColumns: '1fr auto' }}>
+                      <div>📎 {a.fileName} <span className="muted" style={{ fontSize: 12 }}>({a.fileType})</span></div>
+                      <a href={`${API_ORIGIN}${a.fileUrl}`} target="_blank" rel="noreferrer" className="admin-card-link">ክፈት</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div style={{ marginTop: 14 }}>
+              <h3>ፋይል አያይዝ</h3>
+              <input type="file" accept="image/*,.pdf" disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) void uploadAttachment(f); e.target.value = ''; }} />
+              <p className="muted" style={{ fontSize: 12, margin: '4px 0 0' }}>ምስሎች ወይም PDF፣ ከፍተኛው 10MB</p>
+            </div>
 
             {selected.feedback && (
               <div style={{ marginTop: 14, background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: 10 }}>
