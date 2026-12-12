@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Public } from '../auth/decorators/public.decorator';
 import { ComplaintsService } from './complaints.service';
 import { AssignComplaintDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
 import { evidenceFileFilter, evidenceStorage } from './evidence-upload';
@@ -39,6 +40,8 @@ export class ComplaintsController {
   }
 
   @Get('track/:reference')
+  @Public()
+  @Roles()
   track(@Param('reference') reference: string, @Query('pin') pin: string) {
     return this.complaints.track(reference, pin || '');
   }

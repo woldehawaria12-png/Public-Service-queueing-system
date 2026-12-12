@@ -14,6 +14,7 @@ const COMPLAINT_INCLUDE = {
   investigations: { orderBy: { createdAt: 'desc' as const }, take: 1 },
   driverResponses: { orderBy: { createdAt: 'desc' as const } },
   feedback: true,
+  attachments: { orderBy: { createdAt: 'desc' as const } },
   statusHistory: { orderBy: { createdAt: 'desc' as const }, take: 20, include: { changedBy: { select: { fullName: true } } } }
 } as const;
 

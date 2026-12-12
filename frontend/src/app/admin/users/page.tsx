@@ -40,7 +40,8 @@ export default function AdminUsersPage() {
   const loadUsers = useCallback(async (token: string) => {
     try {
       const res = await fetch(`${API}/admin/users`, { headers: { Authorization: `Bearer ${token}` } });
-      if (res.ok) setUsers(await res.json());
+      if (res.ok) { setUsers(await res.json()); setError(''); }
+      else if (res.status === 403) setError('ይህ ገጽ ለአስተዳዳሪዎች ብቻ ነው — እባክዎ በአስተዳዳሪ መለያ ይግቡ።');
     } catch { /* ignore */ }
   }, []);
 

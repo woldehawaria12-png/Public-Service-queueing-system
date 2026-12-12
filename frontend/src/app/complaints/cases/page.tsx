@@ -273,11 +273,11 @@ export default function ComplaintCasesPage() {
               </div>
             )}
 
-            {selected.attachments.length > 0 && (
+            {(selected.attachments ?? []).length > 0 && (
               <div style={{ marginTop: 14 }}>
-                <h3>የደረሰ ፋይሎች ({selected.attachments.length})</h3>
+                <h3>የደረሰ ፋይሎች ({(selected.attachments ?? []).length})</h3>
                 <ul className="queue-list">
-                  {selected.attachments.map(a => (
+                  {(selected.attachments ?? []).map(a => (
                     <li key={a.id} style={{ gridTemplateColumns: '1fr auto' }}>
                       <div>📎 {a.fileName} <span className="muted" style={{ fontSize: 12 }}>({a.fileType})</span></div>
                       <a href={`${API_ORIGIN}${a.fileUrl}`} target="_blank" rel="noreferrer" className="admin-card-link">ክፈት</a>
