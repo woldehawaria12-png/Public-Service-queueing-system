@@ -7,6 +7,8 @@ using BusQueue.Api.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
 
 namespace BusQueue.Api.Complaints;
 
@@ -40,8 +42,8 @@ public class ComplaintsController : ControllerBase
         _storage = storage;
     }
 
-    private AuthUser User => CurrentUser.From(HttpContext)!;
-    private UserRole Role => Enum.Parse<UserRole>(User.Role);
+    private AuthUser AuthUser => CurrentUser.From(HttpContext)!;
+    private UserRole Role => Enum.Parse<UserRole>(AuthUser.Role);
 
     private IQueryable<Complaint> WithIncludes() => _db.Complaints
         .Include(c => c.Passenger)
@@ -160,7 +162,7 @@ public class ComplaintsController : ControllerBase
             Subject = dto.Subject.Trim(),
             Description = dto.Description.Trim(),
             CategoryId = categoryId,
-            PassengerId = User.Id,
+            PassengerId = AuthUser.Id,
             BusId = dto.BusId,
             DriverId = dto.DriverId,
             Route = dto.Route?.Trim(),
@@ -177,7 +179,7 @@ public class ComplaintsController : ControllerBase
         _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
         {
             Id = Guid.NewGuid(), ComplaintId = complaint.Id, ToStatus = ComplaintStatus.SUBMITTED,
-            ChangedById = User.Id, Note = "Complaint submitted by passenger.", CreatedAt = now
+            ChangedById = AuthUser.Id, Note = "Complaint submitted by passenger.", CreatedAt = now
         });
         await _db.SaveChangesAsync(ct);
 
@@ -205,7 +207,7 @@ public class ComplaintsController : ControllerBase
     public async Task<IActionResult> Mine(CancellationToken ct)
     {
         var rows = await WithIncludes()
-            .Where(c => c.PassengerId == User.Id)
+            .Where(c => c.PassengerId == AuthUser.Id)
             .OrderByDescending(c => c.CreatedAt)
             .Take(100)
             .ToListAsync(ct);
@@ -247,10 +249,10 @@ public class ComplaintsController : ControllerBase
     {
         var role = Role;
         var query = _db.Complaints.AsQueryable();
-        if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == User.Id);
+        if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == AuthUser.Id);
         else if (role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER)
-            query = query.Where(c => c.AssignedToId == User.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
-        else if (role == UserRole.PASSENGER) query = query.Where(c => c.PassengerId == User.Id);
+            query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
+        else if (role == UserRole.PASSENGER) query = query.Where(c => c.PassengerId == AuthUser.Id);
 
         var grouped = await query.GroupBy(c => c.Status).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(ct);
         var byCategory = await query.GroupBy(c => c.CategoryId).Select(g => new { CategoryId = g.Key, Count = g.Count() }).ToListAsync(ct);
@@ -285,9 +287,9 @@ public class ComplaintsController : ControllerBase
         if (Guid.TryParse(categoryId, out var cid)) query = query.Where(c => c.CategoryId == cid);
         if (Guid.TryParse(busId, out var bid)) query = query.Where(c => c.BusId == bid);
 
-        if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == User.Id);
+        if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == AuthUser.Id);
         else if (role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER)
-            query = query.Where(c => c.AssignedToId == User.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
+            query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
 
         var rows = await query.OrderByDescending(c => c.CreatedAt).Take(200).ToListAsync(ct);
         return Ok(rows.Select(Shape));
@@ -307,9 +309,9 @@ public class ComplaintsController : ControllerBase
     private IActionResult? AssertCanView(Complaint c)
     {
         var role = Role;
-        if (role == UserRole.PASSENGER && c.PassengerId != User.Id)
+        if (role == UserRole.PASSENGER && c.PassengerId != AuthUser.Id)
             return StatusCode(403, new { message = "You can only view your own complaints." });
-        if (role == UserRole.DRIVER && c.DriverId != User.Id)
+        if (role == UserRole.DRIVER && c.DriverId != AuthUser.Id)
             return StatusCode(403, new { message = "You can only view complaints concerning you." });
         return null;
     }
@@ -338,7 +340,7 @@ public class ComplaintsController : ControllerBase
         _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
         {
             Id = Guid.NewGuid(), ComplaintId = id, FromStatus = from, ToStatus = target,
-            Note = dto.Note, ChangedById = User.Id, CreatedAt = DateTime.UtcNow
+            Note = dto.Note, ChangedById = AuthUser.Id, CreatedAt = DateTime.UtcNow
         });
         await _db.SaveChangesAsync(ct);
 
@@ -368,7 +370,7 @@ public class ComplaintsController : ControllerBase
         _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
         {
             Id = Guid.NewGuid(), ComplaintId = id, FromStatus = from, ToStatus = ComplaintStatus.ASSIGNED,
-            Note = dto.Reason ?? $"Assigned to {assignee.Role}.", ChangedById = User.Id, CreatedAt = DateTime.UtcNow
+            Note = dto.Reason ?? $"Assigned to {assignee.Role}.", ChangedById = AuthUser.Id, CreatedAt = DateTime.UtcNow
         });
         await _db.SaveChangesAsync(ct);
 
@@ -385,14 +387,14 @@ public class ComplaintsController : ControllerBase
     {
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
-        if (complaint.DriverId != User.Id) return StatusCode(403, new { message = "This complaint is not assigned to you." });
+        if (complaint.DriverId != AuthUser.Id) return StatusCode(403, new { message = "This complaint is not assigned to you." });
         if (complaint.Status is ComplaintStatus.CLOSED or ComplaintStatus.RESOLVED)
             return BadRequest(new { message = "This complaint is already closed." });
 
         var from = complaint.Status;
         _db.DriverResponses.Add(new DriverResponse
         {
-            Id = Guid.NewGuid(), ComplaintId = id, DriverId = User.Id,
+            Id = Guid.NewGuid(), ComplaintId = id, DriverId = AuthUser.Id,
             Explanation = dto.Explanation.Trim(), CreatedAt = DateTime.UtcNow
         });
         complaint.Status = ComplaintStatus.UNDER_INVESTIGATION;
@@ -400,7 +402,7 @@ public class ComplaintsController : ControllerBase
         _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
         {
             Id = Guid.NewGuid(), ComplaintId = id, FromStatus = from, ToStatus = ComplaintStatus.UNDER_INVESTIGATION,
-            Note = "Driver submitted explanation.", ChangedById = User.Id, CreatedAt = DateTime.UtcNow
+            Note = "Driver submitted explanation.", ChangedById = AuthUser.Id, CreatedAt = DateTime.UtcNow
         });
         await _db.SaveChangesAsync(ct);
 
@@ -416,7 +418,7 @@ public class ComplaintsController : ControllerBase
     {
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
-        if (Role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER && complaint.AssignedToId != User.Id)
+        if (Role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER && complaint.AssignedToId != AuthUser.Id)
             return StatusCode(403, new { message = "This complaint is not assigned to you." });
 
         var submit = dto.Submit is bool b ? b : string.Equals(dto.Submit?.ToString(), "SUBMITTED", StringComparison.OrdinalIgnoreCase);
@@ -436,7 +438,7 @@ public class ComplaintsController : ControllerBase
             existing.DriverExplanation = dto.DriverExplanation; existing.WitnessInfo = dto.WitnessInfo;
             existing.EvidenceCollected = dto.EvidenceCollected; existing.Findings = dto.Findings;
             existing.Conclusion = dto.Conclusion; existing.Recommendations = dto.Recommendations;
-            existing.Status = invStatus; existing.InvestigatorId = User.Id; existing.UpdatedAt = DateTime.UtcNow;
+            existing.Status = invStatus; existing.InvestigatorId = AuthUser.Id; existing.UpdatedAt = DateTime.UtcNow;
             inv = existing;
         }
         else
@@ -449,7 +451,7 @@ public class ComplaintsController : ControllerBase
                 DriverExplanation = dto.DriverExplanation, WitnessInfo = dto.WitnessInfo,
                 EvidenceCollected = dto.EvidenceCollected, Findings = dto.Findings,
                 Conclusion = dto.Conclusion, Recommendations = dto.Recommendations,
-                Status = invStatus, InvestigatorId = User.Id,
+                Status = invStatus, InvestigatorId = AuthUser.Id,
                 CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
             };
             _db.ComplaintInvestigations.Add(inv);
@@ -462,7 +464,7 @@ public class ComplaintsController : ControllerBase
             _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
             {
                 Id = Guid.NewGuid(), ComplaintId = id, FromStatus = from, ToStatus = ComplaintStatus.INVESTIGATION_COMPLETED,
-                Note = "Investigation report submitted.", ChangedById = User.Id, CreatedAt = DateTime.UtcNow
+                Note = "Investigation report submitted.", ChangedById = AuthUser.Id, CreatedAt = DateTime.UtcNow
             });
         }
         else if (complaint.Status is ComplaintStatus.ASSIGNED or ComplaintStatus.AWAITING_DRIVER_RESPONSE)
@@ -471,7 +473,7 @@ public class ComplaintsController : ControllerBase
             _db.ComplaintStatusHistories.Add(new ComplaintStatusHistory
             {
                 Id = Guid.NewGuid(), ComplaintId = id, FromStatus = from, ToStatus = ComplaintStatus.UNDER_INVESTIGATION,
-                Note = "Investigation started.", ChangedById = User.Id, CreatedAt = DateTime.UtcNow
+                Note = "Investigation started.", ChangedById = AuthUser.Id, CreatedAt = DateTime.UtcNow
             });
         }
         complaint.UpdatedAt = DateTime.UtcNow;
@@ -493,7 +495,7 @@ public class ComplaintsController : ControllerBase
         if (dto.Rating < 1 || dto.Rating > 5) return BadRequest(new { message = "Rating must be between 1 and 5." });
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
-        if (complaint.PassengerId != User.Id) return StatusCode(403, new { message = "Only the passenger can rate this complaint." });
+        if (complaint.PassengerId != AuthUser.Id) return StatusCode(403, new { message = "Only the passenger can rate this complaint." });
         if (complaint.Status is not (ComplaintStatus.RESOLVED or ComplaintStatus.CLOSED))
             return BadRequest(new { message = "Feedback is allowed only after resolution." });
 
@@ -506,7 +508,7 @@ public class ComplaintsController : ControllerBase
         {
             _db.ComplaintFeedbacks.Add(new ComplaintFeedback
             {
-                Id = Guid.NewGuid(), ComplaintId = id, PassengerId = User.Id,
+                Id = Guid.NewGuid(), ComplaintId = id, PassengerId = AuthUser.Id,
                 Rating = dto.Rating, Comment = dto.Comment, CreatedAt = DateTime.UtcNow
             });
         }
@@ -523,16 +525,16 @@ public class ComplaintsController : ControllerBase
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
         var err = AssertCanView(complaint);
         if (err is not null) return err;
-        if (Role == UserRole.PASSENGER && complaint.PassengerId != User.Id)
+        if (Role == UserRole.PASSENGER && complaint.PassengerId != AuthUser.Id)
             return StatusCode(403, new { message = "You can only attach files to your own complaints." });
-        if (Role == UserRole.DRIVER && complaint.DriverId != User.Id)
+        if (Role == UserRole.DRIVER && complaint.DriverId != AuthUser.Id)
             return StatusCode(403, new { message = "This complaint is not assigned to you." });
 
         var filename = await _storage.SaveAsync(file,
             new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf" }, 10 * 1024 * 1024, ct);
         var att = new ComplaintAttachment
         {
-            Id = Guid.NewGuid(), ComplaintId = id, UploadedById = User.Id,
+            Id = Guid.NewGuid(), ComplaintId = id, UploadedById = AuthUser.Id,
             FileUrl = _storage.PublicUrl(filename), FileName = file.FileName, FileType = file.ContentType ?? "",
             CreatedAt = DateTime.UtcNow
         };

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using BusQueue.Api.Auth;
 using BusQueue.Api.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

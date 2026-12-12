@@ -22,7 +22,7 @@ public class NotificationsService
         _httpFactory = httpFactory;
     }
 
-    public async Task NotifyAsync(Guid userId, string title, string message, string? link = null, CancellationToken ct = default)
+    public virtual async Task NotifyAsync(Guid userId, string title, string message, string? link = null, CancellationToken ct = default)
     {
         _db.Notifications.Add(new Notification
         {
@@ -39,7 +39,7 @@ public class NotificationsService
         await TrySendSmsAsync(userId, message, ct);
     }
 
-    public async Task NotifyManyAsync(IEnumerable<Guid> userIds, string title, string message, string? link = null, CancellationToken ct = default)
+    public virtual async Task NotifyManyAsync(IEnumerable<Guid> userIds, string title, string message, string? link = null, CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
         foreach (var uid in userIds)

@@ -119,7 +119,7 @@ public class AppDbContext : DbContext
             e.HasMany(x => x.StatusHistory).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Investigations).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.DriverResponses).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(x => x.Feedback).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Feedback).WithOne().HasForeignKey<ComplaintFeedback>(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
         });
 
         mb.Entity<ComplaintAttachment>(e =>

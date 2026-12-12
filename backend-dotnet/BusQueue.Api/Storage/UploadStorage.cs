@@ -14,16 +14,16 @@ public class UploadStorage
     private readonly string? _secretKey;
     private IAmazonS3? _s3;
 
-    public UploadStorage(IWebHostEnvironment env, IConfiguration config)
+    public UploadStorage(IWebHostEnvironment? env, IConfiguration? config)
     {
-        _uploadsDir = Path.Combine(env.ContentRootPath, "uploads");
+        _uploadsDir = Path.Combine(env?.ContentRootPath ?? Directory.GetCurrentDirectory(), "uploads");
         Directory.CreateDirectory(_uploadsDir);
-        _bucket = config["S3_BUCKET"] ?? Environment.GetEnvironmentVariable("S3_BUCKET");
-        _endpoint = config["S3_ENDPOINT"] ?? Environment.GetEnvironmentVariable("S3_ENDPOINT");
-        _publicUrl = (config["S3_PUBLIC_URL"] ?? Environment.GetEnvironmentVariable("S3_PUBLIC_URL"))?.TrimEnd('/');
-        _region = config["S3_REGION"] ?? Environment.GetEnvironmentVariable("S3_REGION") ?? "auto";
-        _accessKey = config["S3_ACCESS_KEY_ID"] ?? Environment.GetEnvironmentVariable("S3_ACCESS_KEY_ID");
-        _secretKey = config["S3_SECRET_ACCESS_KEY"] ?? Environment.GetEnvironmentVariable("S3_SECRET_ACCESS_KEY");
+        _bucket = config?["S3_BUCKET"] ?? Environment.GetEnvironmentVariable("S3_BUCKET");
+        _endpoint = config?["S3_ENDPOINT"] ?? Environment.GetEnvironmentVariable("S3_ENDPOINT");
+        _publicUrl = (config?["S3_PUBLIC_URL"] ?? Environment.GetEnvironmentVariable("S3_PUBLIC_URL"))?.TrimEnd('/');
+        _region = config?["S3_REGION"] ?? Environment.GetEnvironmentVariable("S3_REGION") ?? "auto";
+        _accessKey = config?["S3_ACCESS_KEY_ID"] ?? Environment.GetEnvironmentVariable("S3_ACCESS_KEY_ID");
+        _secretKey = config?["S3_SECRET_ACCESS_KEY"] ?? Environment.GetEnvironmentVariable("S3_SECRET_ACCESS_KEY");
     }
 
     public bool IsS3Configured => !string.IsNullOrEmpty(_bucket) && !string.IsNullOrEmpty(_accessKey) && !string.IsNullOrEmpty(_secretKey);
@@ -41,7 +41,7 @@ public class UploadStorage
         return _s3;
     }
 
-    public async Task<string> SaveAsync(IFormFile file, string[] allowedExtensions, long maxBytes, CancellationToken ct = default)
+    public virtual async Task<string> SaveAsync(IFormFile file, string[] allowedExtensions, long maxBytes, CancellationToken ct = default)
     {
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         var mime = file.ContentType ?? "";
@@ -71,7 +71,7 @@ public class UploadStorage
         return filename;
     }
 
-    public string PublicUrl(string filename)
+    public virtual string PublicUrl(string filename)
     {
         if (IsS3Configured)
         {
