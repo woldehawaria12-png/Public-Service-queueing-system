@@ -5,7 +5,6 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { AdminService } from './admin.service';
 import { CreateBusDto } from './dto/create-bus.dto';
-import { CreateComplaintCategoryDto } from './dto/create-complaint-category.dto';
 import { CreateSupervisorDto } from './dto/create-supervisor.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateBusDto } from './dto/update-bus.dto';
@@ -29,16 +28,6 @@ export class AdminController {
   @Post('users/reset-password')
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.admin.resetPassword(dto);
-  }
-
-  @Get('complaint-categories')
-  listComplaintCategories() {
-    return this.admin.listComplaintCategories();
-  }
-
-  @Post('complaint-categories')
-  createComplaintCategory(@Body() dto: CreateComplaintCategoryDto) {
-    return this.admin.createComplaintCategory(dto);
   }
 
   @Post('buses')

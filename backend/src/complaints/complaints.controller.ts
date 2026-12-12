@@ -8,7 +8,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { ComplaintsService } from './complaints.service';
-import { AssignComplaintDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
+import { AssignComplaintDto, CreateComplaintCategoryDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
 import { evidenceFileFilter, evidenceStorage } from './evidence-upload';
 
 const ALL_ROLES = [
@@ -25,6 +25,12 @@ export class ComplaintsController {
   @Get('categories')
   categories() {
     return this.complaints.listCategories();
+  }
+
+  @Post('categories')
+  @Roles(UserRole.COMPLAINTS_MANAGER)
+  createCategory(@Body() dto: CreateComplaintCategoryDto) {
+    return this.complaints.createCategory(dto);
   }
 
   @Post()

@@ -1,4 +1,4 @@
-import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export const COMPLAINT_STATUSES = [
   'SUBMITTED', 'UNDER_REVIEW', 'ACCEPTED', 'REJECTED', 'ASSIGNED', 'UNDER_INVESTIGATION',
@@ -37,6 +37,11 @@ export class AssignComplaintDto {
 
 export class DriverResponseDto {
   @IsString() @MinLength(5) @MaxLength(5000) explanation!: string;
+}
+
+export class CreateComplaintCategoryDto {
+  @IsString() @IsNotEmpty() @MaxLength(120) name!: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) subcategories?: string[];
 }
 
 export class InvestigationDto {

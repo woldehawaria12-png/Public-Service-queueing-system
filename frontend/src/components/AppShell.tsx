@@ -37,6 +37,7 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
   ],
   COMPLAINTS_MANAGER: [
     { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
+    { href: '/complaints/categories', label: 'የአቤቱታ ምድብ', icon: '🏷️' },
     { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
   ],
   ORG_HEAD: [
@@ -48,7 +49,6 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/admin', label: 'ዳሽቦርድ', icon: '📊' },
     { href: '/admin/buses', label: 'አውቶቡሶች', icon: '🚌' },
     { href: '/admin/users', label: 'ተጠቃሚዎች', icon: '👥' },
-    { href: '/admin/categories', label: 'የአቤቱታ ምድብ', icon: '🏷️' },
     { href: '/supervisor', label: 'ወረፋ አስተዳደር', icon: '🛂' },
     { href: '/supervisor/reports', label: 'ሪፖርቶች', icon: '📈' },
     { href: '/', label: 'ዋና ገጽ', icon: '🏠' }

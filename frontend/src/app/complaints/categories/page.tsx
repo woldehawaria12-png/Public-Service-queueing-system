@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
@@ -12,7 +13,7 @@ type Category = { id: string; name: string; subcategories: string; active: boole
 
 const emptyForm = { name: '', subcategories: '' };
 
-export default function AdminCategoriesPage() {
+export default function ComplaintCategoriesPage() {
   const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
   const [checked, setChecked] = useState(false);
@@ -24,7 +25,7 @@ export default function AdminCategoriesPage() {
 
   const load = useCallback(async (token: string) => {
     try {
-      const res = await fetch(`${API}/admin/complaint-categories`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${API}/complaints/categories`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setCategories(await res.json());
     } catch { /* ignore */ }
   }, []);
@@ -34,7 +35,7 @@ export default function AdminCategoriesPage() {
       const raw = localStorage.getItem(AUTH_KEY);
       if (!raw) { router.replace('/login'); return; }
       const data = JSON.parse(raw) as Session;
-      if (data.user.role !== 'ADMIN') { router.replace('/'); return; }
+      if (data.user.role !== 'COMPLAINTS_MANAGER') { router.replace('/complaints/cases'); return; }
       setSession(data);
       void load(data.token);
     } catch {
@@ -50,7 +51,7 @@ export default function AdminCategoriesPage() {
     setLoading(true); setMessage(''); setError('');
     try {
       const subcategories = form.subcategories.split(',').map(s => s.trim()).filter(Boolean);
-      const res = await fetch(`${API}/admin/complaint-categories`, {
+      const res = await fetch(`${API}/complaints/categories`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
         body: JSON.stringify({ name: form.name, subcategories })
@@ -76,10 +77,17 @@ export default function AdminCategoriesPage() {
 
   return (
     <AppShell user={session.user} onLogout={logout}>
+      <div className="section-heading">
+        <div>
+          <h1 style={{ margin: 0 }}>የአቤቱታ ምድብ አስተዳደር</h1>
+          <p className="muted" style={{ margin: '4px 0 0' }}>አዲስ ምድብ ከፈጠሩ በቅሬታ ማቅረቢያ ቅጽ ላይ ወዲያውኑ ይታያል።</p>
+        </div>
+        <Link href="/complaints/cases"><button type="button" className="light">← ተመለስ</button></Link>
+      </div>
+
       <section className="grid">
         <form className="panel" onSubmit={submit}>
           <h2>የአቤቱታ ምድብ ፍጠር</h2>
-          <p className="muted">አዲስ ምድብ ከፈጠሩ በቅሬታ ማቅረቢያ ቅጽ ላይ ወዲያውኑ ይታያል።</p>
           <label>የምድብ ስም<input required maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="ለምሳሌ: የአገልግሎት ጥራት" /></label>
           <label>የንዑስ ምድቦች (በኮማ ይለያዩ)
             <textarea rows={3} value={form.subcategories} onChange={e => setForm({ ...form, subcategories: e.target.value })} placeholder="ለምሳሌ: አስቸኳይ አገልግሎት, ግልጽ መረጃ, አስተማማኝነት" style={{ width: '100%', padding: 12, border: '1px solid #cbd5e1', borderRadius: 9, marginTop: 6, font: 'inherit' }} />

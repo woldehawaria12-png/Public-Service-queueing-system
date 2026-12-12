@@ -3,7 +3,7 @@ import { ComplaintStatus, Prisma, UserRole } from '@prisma/client';
 import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { AssignComplaintDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
+import { AssignComplaintDto, CreateComplaintCategoryDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
 
 const COMPLAINT_INCLUDE = {
   passenger: { select: { id: true, fullName: true, phone: true, organization: true } },
@@ -52,6 +52,18 @@ export class ComplaintsService {
 
   listCategories() {
     return this.prisma.complaintCategory.findMany({ where: { active: true }, orderBy: { name: 'asc' } });
+  }
+
+  async createCategory(dto: CreateComplaintCategoryDto) {
+    const name = dto.name.trim();
+    const existing = await this.prisma.complaintCategory.findUnique({ where: { name } });
+    if (existing) throw new BadRequestException('A category with this name already exists.');
+    return this.prisma.complaintCategory.create({
+      data: {
+        name,
+        subcategories: JSON.stringify((dto.subcategories ?? []).map(s => s.trim()).filter(Boolean))
+      }
+    });
   }
 
   async submit(dto: CreateComplaintDto, passengerId: string) {
