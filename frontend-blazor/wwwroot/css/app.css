@@ -132,7 +132,18 @@ a, .btn-link {
 /* ===== Login page 2x scale ===== */
 .login-card {
     border-radius: 4px !important;
+    max-width: 680px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
 }
+
+    .login-card .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
 
 .login-card .auth-logo {
     width: 190px;
@@ -169,6 +180,13 @@ a, .btn-link {
 
 .login-card p {
     font-size: 1.15rem;
+}
+
+@media (max-width: 700px) {
+    .login-card {
+        aspect-ratio: auto;
+        max-width: 100%;
+    }
 }
 
 code {
