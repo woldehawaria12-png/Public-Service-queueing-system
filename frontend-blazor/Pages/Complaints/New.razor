@@ -1,0 +1,153 @@
+@page "/complaints/new"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>አዲስ አቤቱታ</PageTitle>
+
+@if (!Auth.HasRole("PASSENGER"))
+{
+    <p class="text-muted">ይህ ገጽ ለተሳፋሪዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>➕ አዲስ አቤቱታ</h1>
+
+    @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger">@error</div> }
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">ምድብ *</label>
+                    <input class="form-control" list="category-list" @bind="categoryName" placeholder="ምድብ ይጻፉ ወይም ይምረጡ" />
+                    <datalist id="category-list">
+                        @foreach (var c in categories)
+                        {
+                            <option value="@c.Name"></option>
+                        }
+                    </datalist>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">የክስተት ቀን</label>
+                    <input type="date" class="form-control" @bind="incidentDate" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">ርዕስ *</label>
+                    <input class="form-control" @bind="subject" placeholder="አጭር ርዕስ" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">መረጃ *</label>
+                    <textarea class="form-control" rows="4" @bind="description" placeholder="እባክዎ ዝርዝር መረጃ ይስጡ…"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">አውቶቡስ (አማራጭ)</label>
+                    <select class="form-select" @bind="selectedBusId">
+                        <option value="">— የለም —</option>
+                        @foreach (var b in buses)
+                        {
+                            <option value="@b.Id">@b.SideNumber — @b.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">መንገድ / ቦታ</label>
+                    <input class="form-control" @bind="location" placeholder="ለምሳሌ: አዲስ አበባ — ባህር ዳር" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">ከባድነት</label>
+                    <select class="form-select" @bind="severity">
+                        <option value="LOW">ዝቅተኛ</option>
+                        <option value="MEDIUM" selected>መካከለኛ</option>
+                        <option value="HIGH">ከፍተኛ</option>
+                        <option value="CRITICAL">አስቸኳይ</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">ቅድሚያ</label>
+                    <select class="form-select" @bind="priority">
+                        <option value="LOW">ዝቅተኛ</option>
+                        <option value="NORMAL" selected>መደበኛ</option>
+                        <option value="HIGH">ከፍተኛ</option>
+                        <option value="URGENT">አስቸኳይ</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">የክስተቱ ሰዓት</label>
+                    <input type="time" class="form-control" @bind="incidentTime" />
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(categoryName) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
+                    @(busy ? "…" : "አቤቱታ አስገባ")
+                </button>
+                <a class="btn btn-outline-secondary" href="complaints">ሰርዝ</a>
+            </div>
+        </div>
+    </div>
+
+    @if (created is not null)
+    {
+        <div class="card mt-4 border-success">
+            <div class="card-body">
+                <h5 class="text-success">✅ አቤቱታዎ ተልኳል!</h5>
+                <p>የአቤቱታ ቁጥር: <b>@created.ComplaintNumber</b></p>
+                <p>የመከታተያ ኮድ (PIN): <b class="fs-4">@created.Pin</b></p>
+                <p class="text-muted small">ይህን PIN ይያዙ — አቤቱታዎን ለመከታተል ያስፈልግዎታል።</p>
+                <a class="btn btn-success" href="complaints/track">አቤቱታ ክትትል ያድርጉ</a>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private List<ComplaintCategory> categories = new();
+    private List<Bus> buses = new();
+    private string categoryName = "";
+    private string subject = "";
+    private string description = "";
+    private string selectedBusId = "";
+    private string location = "";
+    private string severity = "MEDIUM";
+    private string priority = "NORMAL";
+    private DateTime? incidentDate;
+    private TimeOnly? incidentTime;
+    private bool busy;
+    private string error = "";
+    private Complaint? created;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            categories = await Api.GetCategoriesAsync();
+            buses = await Api.GetBusesAsync();
+        }
+        catch { }
+    }
+
+    private async Task Submit()
+    {
+        busy = true; error = ""; created = null;
+        try
+        {
+            var payload = new
+            {
+                categoryName = categoryName.Trim(),
+                subject = subject.Trim(),
+                description = description.Trim(),
+                busId = string.IsNullOrEmpty(selectedBusId) ? (string?)null : selectedBusId,
+                location = string.IsNullOrWhiteSpace(location) ? null : location.Trim(),
+                severity,
+                priority,
+                incidentDate = incidentDate?.ToString("yyyy-MM-dd"),
+                incidentTime = incidentTime?.ToString("HH:mm")
+            };
+            var (ok, err, data) = await Api.SubmitComplaintAsync(payload);
+            if (ok && data is not null) created = data;
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+}

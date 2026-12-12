@@ -1,0 +1,55 @@
+@page "/login"
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>ግባ</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card mt-5">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-1">🔑 ይግቡ</h2>
+                <p class="text-center text-muted mb-4">የእርስዎን መለያ ይጠቀሙ</p>
+
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">ስልክ ቁጥር</label>
+                    <input class="form-control" @bind="phone" placeholder="09xxxxxxxx" inputmode="tel" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">የይለፍ ቃል</label>
+                    <input class="form-control" type="password" @bind="password" @bind:event="oninput" />
+                </div>
+                <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(password))" @onclick="Submit">
+                    @(busy ? "…" : "ግባ")
+                </button>
+                <p class="text-center mt-3 mb-0">
+                    መለያ የለዎትም? <a href="register">ይመዝገቡ</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string phone = "";
+    private string password = "";
+    private bool busy;
+    private string error = "";
+
+    private async Task Submit()
+    {
+        busy = true; error = "";
+        try
+        {
+            var (ok, err) = await Auth.LoginAsync(phone.Trim(), password);
+            if (ok) Nav.NavigateTo("/");
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+}

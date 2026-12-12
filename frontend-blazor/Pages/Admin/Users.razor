@@ -1,0 +1,106 @@
+@page "/admin/users"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>ተጠቃሚዎች</PageTitle>
+
+@if (!Auth.HasRole("ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለአስተዳዳሪዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>👥 ተጠቃሚዎች</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>አዲስ ሰራተኛ</h5>
+            <div class="row g-2">
+                <div class="col-md-3"><input class="form-control" @bind="form.fullName" placeholder="ሙሉ ስም" /></div>
+                <div class="col-md-3"><input class="form-control" @bind="form.phone" placeholder="ስልክ" /></div>
+                <div class="col-md-2"><input class="form-control" @bind="form.organization" placeholder="ድርጅት" /></div>
+                <div class="col-md-2">
+                    <select class="form-select" @bind="form.role">
+                        <option value="SUPERVISOR">ተቆጣጣሪ</option>
+                        <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
+                        <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
+                        <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
+                        <option value="DRIVER">ሾፌር</option>
+                        <option value="ADMIN">አስተዳዳሪ</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><input class="form-control" type="password" @bind="form.password" placeholder="የይለፍ ቃል" /></div>
+            </div>
+            <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || string.IsNullOrWhiteSpace(form.fullName) || string.IsNullOrWhiteSpace(form.phone) || form.password.Length < 8)" @onclick="Create">ፍጠር</button>
+            @if (!string.IsNullOrEmpty(error)) { <span class="text-danger ms-2">@error</span> }
+            @if (!string.IsNullOrEmpty(message)) { <span class="text-success ms-2">@message</span> }
+        </div>
+    </div>
+
+    <div class="list-group">
+        @foreach (var u in users)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <b>@u.FullName</b> <span class="text-muted">@u.Phone · @u.Organization</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-secondary">@RoleLabel(u.Role)</span>
+                    <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@u.Status</span>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)">የይለፍ ቃል ዳግም አስጀምር</button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<StaffUser> users = new();
+    private (string fullName, string phone, string organization, string role, string password) form = ("", "", "", "SUPERVISOR", "");
+    private bool busy;
+    private string error = "";
+    private string message = "";
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        try { users = await Api.GetAdminUsersAsync(); } catch { }
+    }
+
+    private async Task Create()
+    {
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new { fullName = form.fullName, phone = form.phone, organization = form.organization, role = form.role, password = form.password };
+            var (ok, err, _) = await Api.CreateStaffAsync(payload);
+            if (ok) { message = "ተፈጥሯል"; form = ("", "", "", "SUPERVISOR", ""); await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task ResetPw(StaffUser u)
+    {
+        var pw = await JSPrompt($"ለ {u.FullName} አዲስ የይለፍ ቃል (ቢያንስ 8 ቁምፊ):");
+        if (string.IsNullOrEmpty(pw) || pw.Length < 8) return;
+        var (ok, err, _) = await Api.ResetPasswordAsync(u.Id, pw);
+        if (ok) message = "የይለፍ ቃል ተዳግሟል"; else error = err;
+    }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private async Task<string?> JSPrompt(string message)
+    {
+        try { return await JS.InvokeAsync<string>("prompt", message); }
+        catch { return null; }
+    }
+
+    private static string RoleLabel(string role) => role switch
+    {
+        "SUPERVISOR" => "ተቆጣጣሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
+        "ORG_HEAD" => "ሀላፊ", "DRIVER" => "ሾፌር", "ADMIN" => "አስተዳዳሪ", "PASSENGER" => "ተሳፋሪ",
+        _ => role
+    };
+}

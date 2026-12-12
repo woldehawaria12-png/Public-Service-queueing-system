@@ -1,0 +1,111 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<div class="page">
+    <div class="sidebar">
+        <div class="top-row">
+            <a class="navbar-brand" href="">🚌 Bus Queue</a>
+            <button class="navbar-toggler" @onclick="ToggleNav" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+
+        <nav class="@(collapsed ? "collapse" : "")" @onclick="ToggleNav">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">🏠 መነሻ</NavLink>
+
+            @if (Auth.IsAuthenticated)
+            {
+                @if (Auth.HasRole("PASSENGER"))
+                {
+                    <NavLink class="nav-link" href="complaints">📋 አቤቱታዎቼ</NavLink>
+                    <NavLink class="nav-link" href="complaints/new">➕ አዲስ አቤቱታ</NavLink>
+                    <NavLink class="nav-link" href="complaints/track">🔍 አቤቱታ ክትትል</NavLink>
+                }
+                @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
+                {
+                    <NavLink class="nav-link" href="notifications">🔔 ማሳወቂያዎች</NavLink>
+                }
+                @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
+                {
+                    <NavLink class="nav-link" href="supervisor">🚌 የወረፋ ሰሌዳ</NavLink>
+                    <NavLink class="nav-link" href="supervisor/reports">📊 ሪፖርት</NavLink>
+                }
+                @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+                {
+                    <NavLink class="nav-link" href="complaints/cases">🗂 የአቤቱታ ጉዳዮች</NavLink>
+                }
+                @if (Auth.HasRole("COMPLAINTS_MANAGER"))
+                {
+                    <NavLink class="nav-link" href="complaints/categories">🏷 ምድቦች</NavLink>
+                }
+                @if (Auth.HasRole("ADMIN"))
+                {
+                    <NavLink class="nav-link" href="admin">⚙ አስተዳደር</NavLink>
+                    <NavLink class="nav-link" href="admin/users">👥 ተጠቃሚዎች</NavLink>
+                    <NavLink class="nav-link" href="admin/buses">🚌 አውቶቡሶች</NavLink>
+                }
+
+                <div class="nav-item px-3 mt-3">
+                    <div class="user-chip">
+                        <div class="user-avatar">@Initials(Auth.Current!.User.FullName)</div>
+                        <div>
+                            <div class="user-name">@Auth.Current!.User.FullName</div>
+                            <div class="user-role">@RoleLabel(Auth.Role)</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-light w-100 mt-2" @onclick="Logout">ውጣ</button>
+                </div>
+            }
+            else
+            {
+                <NavLink class="nav-link" href="login">🔑 ግባ</NavLink>
+                <NavLink class="nav-link" href="register">📝 ተመዝገብ</NavLink>
+            }
+        </nav>
+    </div>
+
+    <main class="content px-4">
+        @Body
+    </main>
+</div>
+
+@code {
+    private bool collapsed = true;
+
+    protected override void OnInitialized()
+    {
+        Auth.Changed += OnAuthChanged;
+    }
+
+    private void OnAuthChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= OnAuthChanged;
+
+    private void ToggleNav() => collapsed = !collapsed;
+
+    private async Task Logout()
+    {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo("/");
+    }
+
+    private static string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? "?" : string.Concat(parts.Take(2).Select(p => char.ToUpper(p[0])));
+    }
+
+    private static string RoleLabel(string role) => role switch
+    {
+        "PASSENGER" => "ተሳፋሪ",
+        "DRIVER" => "ሾፌር",
+        "SUPERVISOR" => "ተቆጣጣሪ",
+        "COMPLAINTS_OFFICER" => "የቅሬታ ኦፊሰር",
+        "COMPLAINTS_MANAGER" => "የቅሬታ ሥራ አስኪያጅ",
+        "ORG_HEAD" => "የድርጅት ሀላፊ",
+        "ADMIN" => "አስተዳዳሪ",
+        _ => role
+    };
+}

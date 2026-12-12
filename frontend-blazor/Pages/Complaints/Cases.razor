@@ -1,0 +1,365 @@
+@page "/complaints/cases"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>የአቤቱታ ጉዳዮች</PageTitle>
+
+@if (!Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+{
+    <p class="text-muted">ይህ ገጽ ለስታፍ ብቻ ነው።</p>
+}
+else
+{
+    <h1>🗂 የአቤቱታ ጉዳዮች</h1>
+
+    <div class="row g-2 mb-3">
+        <div class="col-md-4">
+            <select class="form-select" @bind="filterStatus" @bind:after="Load">
+                <option value="">ሁሉም ሁኔታዎች</option>
+                @foreach (var s in AllStatuses)
+                {
+                    <option value="@s">@StatusLabel(s)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-outline-secondary" @onclick="Load">🔄 አድስ</button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-5">
+            @if (complaints.Count == 0)
+            {
+                <p class="text-muted">ምንም አቤቱታ የለም።</p>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var c in complaints)
+                    {
+                        <button class="list-group-item list-group-item-action @RowClass(c)" @onclick="() => Select(c)">
+                            <div class="d-flex justify-content-between">
+                                <b>@c.ComplaintNumber</b>
+                                <span class="badge @StatusBadge(c.Status)">@StatusLabel(c.Status)</span>
+                            </div>
+                            <div class="small">@c.Subject</div>
+                            <div class="small opacity-75">@c.Passenger?.FullName · @c.Category?.Name</div>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7">
+            @if (selected is null)
+            {
+                <p class="text-muted">ጉዳይ ይምረጡ</p>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4>@selected.ComplaintNumber</h4>
+                                <p class="mb-1"><b>@selected.Subject</b></p>
+                                <p class="text-muted small mb-0">
+                                    @selected.Category?.Name · @selected.Severity · @selected.Priority
+                                    @if (selected.Bus is not null) { <span>· @selected.Bus.SideNumber @selected.Bus.Name</span> }
+                                </p>
+                            </div>
+                            <span class="badge @StatusBadge(selected.Status) fs-6">@StatusLabel(selected.Status)</span>
+                        </div>
+
+                        <p class="mt-3">@selected.Description</p>
+
+                        <div class="row small text-muted">
+                            <div class="col-6">ተሳፋሪ: @selected.Passenger?.FullName (@selected.Passenger?.Phone)</div>
+                            <div class="col-6">ተመድቧልለ: @(selected.AssignedTo?.FullName ?? "—")</div>
+                            @if (selected.Driver is not null) { <div class="col-6">ሾፌር: @selected.Driver.FullName</div> }
+                            @if (!string.IsNullOrEmpty(selected.Location)) { <div class="col-6">ቦታ: @selected.Location</div> }
+                        </div>
+
+                        @if (selected.Attachments.Count > 0)
+                        {
+                            <h6 class="mt-3">አባሪዎች</h6>
+                            <ul class="list-unstyled">
+                                @foreach (var a in selected.Attachments)
+                                {
+                                    <li><a href="@AttachmentUrl(a.FileUrl)" target="_blank">📎 @a.FileName</a></li>
+                                }
+                            </ul>
+                        }
+
+                        @if (selected.DriverResponses.Count > 0)
+                        {
+                            <h6 class="mt-3">የሾፌር መልሶች</h6>
+                            @foreach (var r in selected.DriverResponses)
+                            {
+                                <div class="alert alert-light border small">@r.Explanation <span class="text-muted">(@r.CreatedAt[..Math.Min(10, r.CreatedAt.Length)])</span></div>
+                            }
+                        }
+
+                        @if (selected.Investigations.Count > 0)
+                        {
+                            var inv = selected.Investigations[0];
+                            <h6 class="mt-3">ምርመራ: @inv.Title (@inv.Status)</h6>
+                            @if (!string.IsNullOrEmpty(inv.Findings)) { <p><b>ግኝቶች:</b> @inv.Findings</p> }
+                            @if (!string.IsNullOrEmpty(inv.Conclusion)) { <p><b>መደምደሚያ:</b> @inv.Conclusion</p> }
+                            @if (!string.IsNullOrEmpty(inv.Recommendations)) { <p><b>ምክሮች:</b> @inv.Recommendations</p> }
+                        }
+
+                        @if (selected.Feedback is not null)
+                        {
+                            <div class="alert alert-warning small mt-3">
+                                <b>የተሳፋሪ ግምገማ:</b> ⭐ @selected.Feedback.Rating/5 @selected.Feedback.Comment
+                            </div>
+                        }
+
+                        @if (selected.StatusHistory.Count > 0)
+                        {
+                            <h6 class="mt-3">ታሪክ</h6>
+                            <ul class="list-unstyled small">
+                                @foreach (var h in selected.StatusHistory.Take(10))
+                                {
+                                    <li>@StatusLabel(h.ToStatus) — @h.CreatedAt[..Math.Min(10, h.CreatedAt.Length)] @(h.Note is not null ? $"({h.Note})" : "")</li>
+                                }
+                            </ul>
+                        }
+
+                        @* ---------- Action panels ---------- *@
+
+                        @if (Auth.HasRole("COMPLAINTS_MANAGER", "ORG_HEAD", "SUPERVISOR", "COMPLAINTS_OFFICER") && StatusOptionsForRole().Length > 0)
+                        {
+                            <hr />
+                            <h6>ሁኔታ ዘምን</h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <select class="form-select" @bind="statusForm.status">
+                                        <option value="">— ምረጥ —</option>
+                                        @foreach (var s in StatusOptionsForRole())
+                                        {
+                                            <option value="@s">@StatusLabel(s)</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input class="form-control" @bind="statusForm.note" placeholder="ማስታወሻ" />
+                                </div>
+                                <div class="col-md-4">
+                                    <input class="form-control" @bind="statusForm.resolution" placeholder="መፍትሄ" />
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || string.IsNullOrEmpty(statusForm.status))" @onclick="UpdateStatus">አዘምን</button>
+                        }
+
+                        @if (Auth.HasRole("COMPLAINTS_MANAGER", "ORG_HEAD"))
+                        {
+                            <hr />
+                            <h6>ለሰው ምደብ</h6>
+                            <div class="row g-2">
+                                <div class="col-md-8">
+                                    <select class="form-select" @bind="assignForm.assigneeId">
+                                        <option value="">— ይምረጡ —</option>
+                                        @foreach (var u in investigators)
+                                        {
+                                            <option value="@u.Id">@u.FullName (@RoleLabel(u.Role))</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-outline-primary btn-sm" disabled="@(busy || string.IsNullOrEmpty(assignForm.assigneeId))" @onclick="Assign">ምደብ</button>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Auth.HasRole("DRIVER") && selected.DriverId == Auth.Current?.User.Id)
+                        {
+                            <hr />
+                            <h6>መልስዎን ያስገቡ</h6>
+                            <textarea class="form-control" rows="3" @bind="driverExplanation" placeholder="ስለ ቅሬታው መልስዎን ይጻፉ…"></textarea>
+                            <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || driverExplanation.Length < 5)" @onclick="SubmitDriverResponse">መልስ አስገባ</button>
+                        }
+
+                        @if (Auth.HasRole("SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER"))
+                        {
+                            <hr />
+                            <h6>ምርመራ</h6>
+                            <div class="mb-2">
+                                <input class="form-control" @bind="invForm.title" placeholder="የምርመራ ርዕስ" />
+                            </div>
+                            <textarea class="form-control mb-2" rows="2" @bind="invForm.findings" placeholder="ግኝቶች"></textarea>
+                            <textarea class="form-control mb-2" rows="2" @bind="invForm.conclusion" placeholder="መደምደሚያ"></textarea>
+                            <textarea class="form-control mb-2" rows="2" @bind="invForm.recommendations" placeholder="ምክሮች"></textarea>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-primary btn-sm" disabled="@(busy || invForm.title.Length < 3)" @onclick="SaveDraft">ረቂብ አስቀምጥ</button>
+                                <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(invForm.findings) || string.IsNullOrWhiteSpace(invForm.recommendations))" @onclick="SubmitInvestigation">አስገባ እና አጠናቅቅ</button>
+                            </div>
+                        }
+
+                        <hr />
+                        <h6>አባሪ ጨምር</h6>
+                        <InputFile class="form-control form-control-sm" OnChange="UploadFile" accept="image/*,.pdf" />
+
+                        @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success mt-2 mb-0">@message</div> }
+                        @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private List<Complaint> complaints = new();
+    private List<StaffUser> investigators = new();
+    private Complaint? selected;
+    private string filterStatus = "";
+    private bool busy;
+    private string error = "";
+    private string message = "";
+
+    private (string status, string note, string resolution) statusForm = ("", "", "");
+    private (string assigneeId, string reason) assignForm = ("", "");
+    private string driverExplanation = "";
+    private (string title, string findings, string conclusion, string recommendations) invForm = ("", "", "", "");
+
+    private static readonly string[] AllStatuses = { "SUBMITTED", "UNDER_REVIEW", "ACCEPTED", "REJECTED", "ASSIGNED", "UNDER_INVESTIGATION", "AWAITING_DRIVER_RESPONSE", "AWAITING_PASSENGER_INFORMATION", "INVESTIGATION_COMPLETED", "RETURNED_FOR_REVISION", "ESCALATED", "RESOLVED", "CLOSED", "REOPENED" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        try { investigators = await Api.GetAdminUsersAsync(); investigators = investigators.Where(u => u.Role is "SUPERVISOR" or "COMPLAINTS_OFFICER" or "COMPLAINTS_MANAGER").ToList(); } catch { }
+    }
+
+    private async Task Load()
+    {
+        try { complaints = await Api.GetComplaintsAsync(string.IsNullOrEmpty(filterStatus) ? null : filterStatus); }
+        catch { }
+    }
+
+    private string RowClass(Complaint c) => selected?.Id == c.Id ? "active" : "";
+
+    private async Task Select(Complaint c)
+    {
+        selected = await Api.GetComplaintAsync(c.Id) ?? c;
+        var inv = selected.Investigations.FirstOrDefault();
+        invForm = inv is null ? ("", "", "", "") : (inv.Title, inv.Findings ?? "", inv.Conclusion ?? "", inv.Recommendations ?? "");
+        error = ""; message = "";
+    }
+
+    private string[] StatusOptionsForRole() => Auth.Role switch
+    {
+        "COMPLAINTS_MANAGER" => new[] { "UNDER_REVIEW", "ACCEPTED", "REJECTED", "ESCALATED", "RESOLVED", "CLOSED", "RETURNED_FOR_REVISION", "AWAITING_PASSENGER_INFORMATION" },
+        "ORG_HEAD" => new[] { "ESCALATED", "RESOLVED", "CLOSED", "RETURNED_FOR_REVISION" },
+        "SUPERVISOR" => new[] { "UNDER_INVESTIGATION", "INVESTIGATION_COMPLETED", "AWAITING_DRIVER_RESPONSE" },
+        "COMPLAINTS_OFFICER" => new[] { "UNDER_INVESTIGATION", "INVESTIGATION_COMPLETED", "AWAITING_DRIVER_RESPONSE", "RETURNED_FOR_REVISION" },
+        _ => Array.Empty<string>()
+    };
+
+    private async Task UpdateStatus()
+    {
+        if (selected is null) return;
+        busy = true; error = ""; message = "";
+        try
+        {
+            var (ok, err, data) = await Api.UpdateComplaintStatusAsync(selected.Id, statusForm.status, statusForm.note, statusForm.resolution);
+            if (ok && data is not null) { selected = data; message = "ተሳክቷል"; await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Assign()
+    {
+        if (selected is null) return;
+        busy = true; error = ""; message = "";
+        try
+        {
+            var (ok, err, data) = await Api.AssignComplaintAsync(selected.Id, assignForm.assigneeId, assignForm.reason);
+            if (ok && data is not null) { selected = data; message = "ተመድቧል"; await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task SubmitDriverResponse()
+    {
+        if (selected is null) return;
+        busy = true; error = ""; message = "";
+        try
+        {
+            var (ok, err, _) = await Api.DriverResponseAsync(selected.Id, driverExplanation);
+            if (ok) { message = "መልስ ተልኳል"; selected = await Api.GetComplaintAsync(selected.Id); driverExplanation = ""; }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private Task SaveDraft() => SaveInvestigation(false);
+    private Task SubmitInvestigation() => SaveInvestigation(true);
+
+    private async Task SaveInvestigation(bool submit)
+    {
+        if (selected is null) return;
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new
+            {
+                title = invForm.title,
+                findings = invForm.findings,
+                conclusion = invForm.conclusion,
+                recommendations = invForm.recommendations,
+                submit = submit ? "SUBMITTED" : "DRAFT"
+            };
+            var (ok, err, _) = await Api.SaveInvestigationAsync(selected.Id, payload);
+            if (ok) { message = "ተቀምጧል"; selected = await Api.GetComplaintAsync(selected.Id); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task UploadFile(InputFileChangeEventArgs e)
+    {
+        if (selected is null) return;
+        error = ""; message = "";
+        var (ok, err, _) = await Api.UploadAttachmentAsync(selected.Id, e.File);
+        if (ok) { message = "አባሪ ተጨምሯል"; selected = await Api.GetComplaintAsync(selected.Id); }
+        else error = err;
+    }
+
+    private string AttachmentUrl(string fileUrl)
+    {
+        if (string.IsNullOrEmpty(fileUrl)) return fileUrl;
+        if (fileUrl.StartsWith("http")) return fileUrl;
+        var origin = Api.Origin.TrimEnd('/');
+        return fileUrl.StartsWith("/") ? origin + fileUrl : origin + "/" + fileUrl;
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "SUBMITTED" => "ቀርቧል", "UNDER_REVIEW" => "በግምገማ ላይ", "ACCEPTED" => "ተቀብሏል",
+        "REJECTED" => "ውድቅ", "ASSIGNED" => "ተመድቧል", "UNDER_INVESTIGATION" => "በምርመራ ላይ",
+        "AWAITING_DRIVER_RESPONSE" => "የሾፌር መልስ በመጠባበቅ ላይ", "INVESTIGATION_COMPLETED" => "ምርመራ ተጠናቋል",
+        "RETURNED_FOR_REVISION" => "ለማስተካከያ ተመልሷል", "ESCALATED" => "ከፍ ብሏል",
+        "RESOLVED" => "ተፈትሯል", "CLOSED" => "ተዘግቷል", "REOPENED" => "እንደገና ተከፍቷል",
+        _ => s
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "RESOLVED" or "CLOSED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        "ESCALATED" => "bg-warning text-dark",
+        _ => "bg-primary"
+    };
+
+    private static string RoleLabel(string role) => role switch
+    {
+        "SUPERVISOR" => "ተቆጣጣሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
+        _ => role
+    };
+}

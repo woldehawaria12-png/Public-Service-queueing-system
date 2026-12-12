@@ -1,0 +1,42 @@
+@page "/admin"
+@inject AuthState Auth
+
+<PageTitle>አስተዳደር</PageTitle>
+
+@if (!Auth.HasRole("ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለአስተዳዳሪዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>⚙ አስተዳደር</h1>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a class="card text-decoration-none text-dark" href="admin/users">
+                <div class="card-body text-center p-4">
+                    <div class="fs-1">👥</div>
+                    <h5>ተጠቃሚዎች</h5>
+                    <p class="text-muted small mb-0">ሰራተኞችን አስተዳድር እና የይለፍ ቃል ዳግም አስጀምር</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="card text-decoration-none text-dark" href="admin/buses">
+                <div class="card-body text-center p-4">
+                    <div class="fs-1">🚌</div>
+                    <h5>አውቶቡሶች</h5>
+                    <p class="text-muted small mb-0">አውቶቡሶችን ጨምር እና አስተዳድር</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="card text-decoration-none text-dark" href="complaints/cases">
+                <div class="card-body text-center p-4">
+                    <div class="fs-1">🗂</div>
+                    <h5>አቤቱታዎች</h5>
+                    <p class="text-muted small mb-0">የአቤቱታ ጉዳዮችን ክትትል አድርግ</p>
+                </div>
+            </a>
+        </div>
+    </div>
+}

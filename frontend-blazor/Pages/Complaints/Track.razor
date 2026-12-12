@@ -1,0 +1,98 @@
+@page "/complaints/track"
+@inject Api Api
+
+<PageTitle>አቤቱታ ክትትል</PageTitle>
+
+<h1>🔍 አቤቱታ ክትትል</h1>
+<p class="text-muted">የአቤቱታ ቁጥርዎን እና PIN ይጻፉ</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input class="form-control" @bind="reference" placeholder="CMP-20261212-0001" />
+            </div>
+            <div class="col-md-4">
+                <input class="form-control" @bind="pin" placeholder="PIN (6 ቁምፊ)" maxlength="6" />
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(reference) || string.IsNullOrWhiteSpace(pin))" @onclick="Search">
+                    @(busy ? "…" : "ፈልግ")
+                </button>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
+    </div>
+</div>
+
+@if (result is not null)
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h4>@result.ComplaintNumber</h4>
+                    <p class="mb-1"><b>@result.Subject</b></p>
+                    <p class="text-muted mb-0">@result.Category · @result.Bus?.SideNumber @result.Bus?.Name</p>
+                </div>
+                <span class="badge @StatusBadge(result.Status) fs-6">@StatusLabel(result.Status)</span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(result.Resolution))
+            {
+                <div class="alert alert-success mt-3">
+                    <b>መፍትሄ:</b> @result.Resolution
+                </div>
+            }
+
+            <h6 class="mt-4">የክስተት ታሪክ</h6>
+            <ul class="list-group">
+                @foreach (var h in result.History)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@StatusLabel(h.ToStatus) @(h.Note is not null ? $"— {h.Note}" : "")</span>
+                        <small class="text-muted">@h.CreatedAt[..Math.Min(16, h.CreatedAt.Length)]</small>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@code {
+    private string reference = "";
+    private string pin = "";
+    private bool busy;
+    private string error = "";
+    private TrackedComplaint? result;
+
+    private async Task Search()
+    {
+        busy = true; error = ""; result = null;
+        try
+        {
+            var (ok, err, data) = await Api.TrackComplaintAsync(reference.Trim(), pin.Trim());
+            if (ok && data is not null) result = data;
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "SUBMITTED" => "ቀርቧል", "UNDER_REVIEW" => "በግምገማ ላይ", "ACCEPTED" => "ተቀብሏል",
+        "REJECTED" => "ውድቅ", "ASSIGNED" => "ተመድቧል", "UNDER_INVESTIGATION" => "በምርመራ ላይ",
+        "AWAITING_DRIVER_RESPONSE" => "የሾፌር መልስ በመጠባበቅ ላይ", "INVESTIGATION_COMPLETED" => "ምርመራ ተጠናቋል",
+        "RETURNED_FOR_REVISION" => "ለማስተካከያ ተመልሷል", "ESCALATED" => "ከፍ ብሏል",
+        "RESOLVED" => "ተፈትሯል", "CLOSED" => "ተዘግቷል", "REOPENED" => "እንደገና ተከፍቷል",
+        _ => s
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "RESOLVED" or "CLOSED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        "ESCALATED" => "bg-warning text-dark",
+        _ => "bg-primary"
+    };
+}

@@ -1,0 +1,279 @@
+namespace BusQueue.Client.Models;
+
+public class AuthUser
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Organization { get; set; } = "";
+    public string Role { get; set; } = "";
+    public string? PhotoUrl { get; set; }
+}
+
+public class AuthResponse
+{
+    public AuthUser User { get; set; } = new();
+    public string Token { get; set; } = "";
+}
+
+public class Bus
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+    public string PlateNumber { get; set; } = "";
+    public string BusType { get; set; } = "";
+    public string Route { get; set; } = "";
+    public int Capacity { get; set; }
+    public string? DriverFullName { get; set; }
+    public string? DriverPhone { get; set; }
+    public bool Active { get; set; }
+}
+
+public class QueuePassenger
+{
+    public string FullName { get; set; } = "";
+    public string Organization { get; set; } = "";
+    public string? Phone { get; set; }
+    public string? PhotoUrl { get; set; }
+}
+
+public class QueueBus
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+    public string Route { get; set; } = "";
+}
+
+public class QueueEntry
+{
+    public string Id { get; set; } = "";
+    public int QueueNumber { get; set; }
+    public string ServiceDate { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string? BoardedAt { get; set; }
+    public string? CancelledAt { get; set; }
+    public string PassengerId { get; set; } = "";
+    public string BusId { get; set; } = "";
+    public QueuePassenger? Passenger { get; set; }
+    public QueueBus? Bus { get; set; }
+}
+
+public class ComplaintCategory
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Subcategories { get; set; } = "[]";
+    public bool Active { get; set; }
+    public string CreatedAt { get; set; } = "";
+}
+
+public class ComplaintPerson
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string? Phone { get; set; }
+    public string? Organization { get; set; }
+    public string? Role { get; set; }
+}
+
+public class ComplaintBus
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+    public string? PlateNumber { get; set; }
+    public string? Route { get; set; }
+}
+
+public class ComplaintCategoryRef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
+public class Investigation
+{
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string? Summary { get; set; }
+    public string? Allegations { get; set; }
+    public string? Objectives { get; set; }
+    public string? Activities { get; set; }
+    public string? PassengerInterview { get; set; }
+    public string? DriverExplanation { get; set; }
+    public string? WitnessInfo { get; set; }
+    public string? EvidenceCollected { get; set; }
+    public string? Findings { get; set; }
+    public string? Conclusion { get; set; }
+    public string? Recommendations { get; set; }
+    public string Status { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
+}
+
+public class DriverResponseItem
+{
+    public string Id { get; set; } = "";
+    public string Explanation { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+}
+
+public class ComplaintAttachment
+{
+    public string Id { get; set; } = "";
+    public string FileUrl { get; set; } = "";
+    public string FileName { get; set; } = "";
+    public string FileType { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+}
+
+public class ComplaintFeedback
+{
+    public string Id { get; set; } = "";
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
+    public string CreatedAt { get; set; } = "";
+}
+
+public class StatusHistoryItem
+{
+    public string Id { get; set; } = "";
+    public string? FromStatus { get; set; }
+    public string ToStatus { get; set; } = "";
+    public string? Note { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public object? ChangedBy { get; set; }
+}
+
+public class Complaint
+{
+    public string Id { get; set; } = "";
+    public string ComplaintNumber { get; set; } = "";
+    public string Pin { get; set; } = "";
+    public string Subject { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string? IncidentDate { get; set; }
+    public string? IncidentTime { get; set; }
+    public string? Location { get; set; }
+    public string? Route { get; set; }
+    public string Severity { get; set; } = "";
+    public string Priority { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string? Resolution { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
+    public string PassengerId { get; set; } = "";
+    public string? BusId { get; set; }
+    public string? DriverId { get; set; }
+    public string CategoryId { get; set; } = "";
+    public string? AssignedToId { get; set; }
+    public ComplaintPerson? Passenger { get; set; }
+    public ComplaintBus? Bus { get; set; }
+    public ComplaintPerson? Driver { get; set; }
+    public ComplaintCategoryRef? Category { get; set; }
+    public ComplaintPerson? AssignedTo { get; set; }
+    public List<Investigation> Investigations { get; set; } = new();
+    public List<DriverResponseItem> DriverResponses { get; set; } = new();
+    public ComplaintFeedback? Feedback { get; set; }
+    public List<ComplaintAttachment> Attachments { get; set; } = new();
+    public List<StatusHistoryItem> StatusHistory { get; set; } = new();
+}
+
+public class ComplaintSummary
+{
+    public int Total { get; set; }
+    public int Submitted { get; set; }
+    public int UnderReview { get; set; }
+    public int UnderInvestigation { get; set; }
+    public int Resolved { get; set; }
+    public int Rejected { get; set; }
+    public int Escalated { get; set; }
+    public List<CategoryCount> ByCategory { get; set; } = new();
+}
+
+public class CategoryCount
+{
+    public string Name { get; set; } = "";
+    public int Count { get; set; }
+}
+
+public class TrackedComplaint
+{
+    public string ComplaintNumber { get; set; } = "";
+    public string Subject { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string? Category { get; set; }
+    public TrackBus? Bus { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string? Resolution { get; set; }
+    public List<TrackHistory> History { get; set; } = new();
+}
+
+public class TrackBus
+{
+    public string SideNumber { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Route { get; set; } = "";
+}
+
+public class TrackHistory
+{
+    public string ToStatus { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string? Note { get; set; }
+}
+
+public class AppNotification
+{
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Message { get; set; } = "";
+    public string? Link { get; set; }
+    public bool Read { get; set; }
+    public string CreatedAt { get; set; } = "";
+}
+
+public class StaffUser
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Organization { get; set; } = "";
+    public string Role { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+}
+
+public class StatusCounts
+{
+    public int Total { get; set; }
+    public int Waiting { get; set; }
+    public int Boarding { get; set; }
+    public int Boarded { get; set; }
+    public int Cancelled { get; set; }
+}
+
+public class ReportDay : StatusCounts
+{
+    public string Date { get; set; } = "";
+}
+
+public class ReportBus : StatusCounts
+{
+    public string BusId { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+}
+
+public class QueueReport
+{
+    public string Period { get; set; } = "";
+    public string From { get; set; } = "";
+    public string To { get; set; } = "";
+    public StatusCounts Totals { get; set; } = new();
+    public List<ReportDay> ByDay { get; set; } = new();
+    public List<ReportBus> ByBus { get; set; } = new();
+}

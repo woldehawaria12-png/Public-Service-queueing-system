@@ -1,0 +1,88 @@
+@page "/complaints/categories"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>የአቤቱታ ምድቦች</PageTitle>
+
+@if (!Auth.HasRole("COMPLAINTS_MANAGER"))
+{
+    <p class="text-muted">ይህ ገጽ ለየቅሬታ ሥራ አስኪያጅ ብቻ ነው።</p>
+}
+else
+{
+    <h1>🏷 የአቤቱታ ምድቦች</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>አዲስ ምድብ</h5>
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <input class="form-control" @bind="newName" placeholder="ምድብ ስም" />
+                </div>
+                <div class="col-md-5">
+                    <input class="form-control" @bind="newSubs" placeholder="ንዑስ ምድቦች (በኮማ ይለዩ)" />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(newName))" @onclick="Create">ጨምር</button>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
+            @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success mt-2 mb-0">@message</div> }
+        </div>
+    </div>
+
+    <div class="list-group">
+        @foreach (var c in categories)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <b>@c.Name</b>
+                    @if (!string.IsNullOrEmpty(c.Subcategories) && c.Subcategories != "[]")
+                    {
+                        <div class="small text-muted">@SubNames(c.Subcategories)</div>
+                    }
+                </div>
+                <span class="badge @(c.Active ? "bg-success" : "bg-secondary")">@(c.Active ? "ንቁ" : "ተሰናክሏል")</span>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<ComplaintCategory> categories = new();
+    private string newName = "";
+    private string newSubs = "";
+    private bool busy;
+    private string error = "";
+    private string message = "";
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        try { categories = await Api.GetCategoriesAsync(); } catch { }
+    }
+
+    private async Task Create()
+    {
+        busy = true; error = ""; message = "";
+        try
+        {
+            var subs = newSubs.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            var (ok, err, _) = await Api.CreateCategoryAsync(newName.Trim(), subs);
+            if (ok) { message = "ተፈጥሯል"; newName = ""; newSubs = ""; await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string SubNames(string json)
+    {
+        try
+        {
+            var subs = System.Text.Json.JsonSerializer.Deserialize<List<string>>(json);
+            return subs is null ? "" : string.Join(", ", subs);
+        }
+        catch { return ""; }
+    }
+}

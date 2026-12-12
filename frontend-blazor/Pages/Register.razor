@@ -1,0 +1,99 @@
+@page "/register"
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>ተመዝገብ</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card mt-4">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-1">📝 ይመዝገቡ</h2>
+                <p class="text-center text-muted mb-4">አዲስ መለያ ይፍጠሩ</p>
+
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ሙሉ ስም *</label>
+                        <input class="form-control" @bind="fullName" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">ስልክ ቁጥር *</label>
+                        <input class="form-control" @bind="phone" inputmode="tel" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">የድርጅት ስም</label>
+                        <input class="form-control" @bind="organization" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">የይለፍ ቃል * (ቢያንስ 8 ቁምፊ)</label>
+                        <input class="form-control" type="password" @bind="password" @bind:event="oninput" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">ፎቶ (አማራጭ)</label>
+                        <InputFile class="form-control" OnChange="OnPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
+                        @if (photoPreview is not null)
+                        {
+                            <img src="@photoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="preview" />
+                        }
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100 mt-4" disabled="@(busy || string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(phone) || password.Length < 8)" @onclick="Submit">
+                    @(busy ? "…" : "መለያ ፍጠር")
+                </button>
+                <p class="text-center mt-3 mb-0">
+                    አስቀድመው መለያ አለዎት? <a href="login">ግባ</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string fullName = "";
+    private string phone = "";
+    private string organization = "";
+    private string password = "";
+    private IBrowserFile? photo;
+    private string? photoPreview;
+    private bool busy;
+    private string error = "";
+
+    private void OnPhotoSelected(InputFileChangeEventArgs e)
+    {
+        photo = e.File;
+        photoPreview = $"data:{photo.ContentType};base64,";
+        // Preview via JS-free approach: read as data URL
+        _ = LoadPreview(photo);
+    }
+
+    private async Task LoadPreview(IBrowserFile file)
+    {
+        try
+        {
+            using var stream = file.OpenReadStream(2 * 1024 * 1024);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            photoPreview = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            StateHasChanged();
+        }
+        catch { }
+    }
+
+    private async Task Submit()
+    {
+        busy = true; error = "";
+        try
+        {
+            var (ok, err) = await Auth.RegisterAsync(fullName.Trim(), phone.Trim(), password, organization.Trim(), photo);
+            if (ok) Nav.NavigateTo("/");
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+}

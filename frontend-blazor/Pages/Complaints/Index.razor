@@ -1,0 +1,93 @@
+@page "/complaints"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>አቤቱታዎቼ</PageTitle>
+
+@if (Auth.HasRole("PASSENGER"))
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>📋 አቤቱታዎቼ</h1>
+        <a class="btn btn-primary" href="complaints/new">➕ አዲስ አቤቱታ</a>
+    </div>
+
+    @if (summary is not null)
+    {
+        <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3"><div class="card text-center p-2"><b>@summary.Total</b><div class="small text-muted">ጠቅላላ</div></div></div>
+            <div class="col-6 col-md-3"><div class="card text-center p-2"><b>@summary.Submitted</b><div class="small text-muted">ቀርቧል</div></div></div>
+            <div class="col-6 col-md-3"><div class="card text-center p-2"><b>@summary.UnderReview</b><div class="small text-muted">በግምገማ ላይ</div></div></div>
+            <div class="col-6 col-md-3"><div class="card text-center p-2"><b>@summary.Resolved</b><div class="small text-muted">ተፈትሯል</div></div></div>
+        </div>
+    }
+
+    @if (complaints.Count == 0)
+    {
+        <p class="text-muted">ገና ምንም አቤቱታ አልገቡም። <a href="complaints/new">አንድ ይፍጠሩ</a></p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var c in complaints)
+            {
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <b>@c.ComplaintNumber</b> — @c.Subject
+                            <div class="small text-muted">@c.Category?.Name · @c.CreatedAt[..Math.Min(10, c.CreatedAt.Length)]</div>
+                        </div>
+                        <span class="badge @StatusBadge(c.Status)">@StatusLabel(c.Status)</span>
+                    </div>
+                    @if (c.Status is "RESOLVED" or "CLOSED")
+                    {
+                        <div class="small mt-1">⭐ @c.Feedback?.Rating/5 @(c.Feedback?.Comment is not null ? $"— {c.Feedback.Comment}" : "")</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+}
+else
+{
+    <p class="text-muted">ይህ ገጽ ለተሳፋሪዎች ብቻ ነው።</p>
+}
+
+@code {
+    private List<Complaint> complaints = new();
+    private ComplaintSummary? summary;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.HasRole("PASSENGER")) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            complaints = await Api.GetMyComplaintsAsync();
+            summary = await Api.GetComplaintSummaryAsync();
+        }
+        catch { }
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "SUBMITTED" => "ቀርቧል", "UNDER_REVIEW" => "በግምገማ ላይ", "ACCEPTED" => "ተቀብሏል",
+        "REJECTED" => "ውድቅ", "ASSIGNED" => "ተመድቧል", "UNDER_INVESTIGATION" => "በምርመራ ላይ",
+        "AWAITING_DRIVER_RESPONSE" => "የሾፌር መልስ በመጠባበቅ ላይ", "INVESTIGATION_COMPLETED" => "ምርመራ ተጠናቋል",
+        "RETURNED_FOR_REVISION" => "ለማስተካከያ ተመልሷል", "ESCALATED" => "ከፍ ብሏል",
+        "RESOLVED" => "ተፈትሯል", "CLOSED" => "ተዘግቷል", "REOPENED" => "እንደገና ተከፍቷል",
+        _ => s
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "RESOLVED" or "CLOSED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        "ESCALATED" => "bg-warning text-dark",
+        _ => "bg-primary"
+    };
+}

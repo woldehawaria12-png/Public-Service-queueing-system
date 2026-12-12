@@ -1,0 +1,67 @@
+@page "/notifications"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>ማሳወቂያዎች</PageTitle>
+
+<h1>🔔 ማሳወቂያዎች</h1>
+
+<div class="d-flex justify-content-end mb-2">
+    <button class="btn btn-sm btn-outline-secondary" @onclick="MarkAll">ሁሉንም እንደተነበበ ምልክት አድርግ</button>
+</div>
+
+@if (items.Count == 0)
+{
+    <p class="text-muted">ምንም ማሳወቂያ የለም።</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var n in items)
+        {
+            <div class="list-group-item @(n.Read ? "" : "list-group-item-primary")">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <b>@n.Title</b>
+                        <div>@n.Message</div>
+                        <small class="text-muted">@n.CreatedAt[..Math.Min(16, n.CreatedAt.Length)]</small>
+                    </div>
+                    <div class="d-flex flex-column gap-1 align-items-end">
+                        @if (!n.Read)
+                        {
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => MarkRead(n)">እንደተነበበ</button>
+                        }
+                        @if (!string.IsNullOrEmpty(n.Link))
+                        {
+                            <a class="btn btn-sm btn-link" href="@n.Link">ክፈት</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<AppNotification> items = new();
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        try { items = await Api.GetNotificationsAsync(); } catch { }
+    }
+
+    private async Task MarkRead(AppNotification n)
+    {
+        await Api.MarkNotificationReadAsync(n.Id);
+        n.Read = true;
+    }
+
+    private async Task MarkAll()
+    {
+        await Api.MarkAllNotificationsReadAsync();
+        foreach (var n in items) n.Read = true;
+    }
+}

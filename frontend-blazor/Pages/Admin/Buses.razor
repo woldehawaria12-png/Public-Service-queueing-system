@@ -1,0 +1,99 @@
+@page "/admin/buses"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>አውቶቡሶች</PageTitle>
+
+@if (!Auth.HasRole("ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለአስተዳዳሪዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>🚌 አውቶቡሶች</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>አዲስ አውቶቡስ</h5>
+            <div class="row g-2">
+                <div class="col-md-3"><input class="form-control" @bind="form.name" placeholder="ስም" /></div>
+                <div class="col-md-2"><input class="form-control" @bind="form.sideNumber" placeholder="ጎን ቁጥር" /></div>
+                <div class="col-md-2"><input class="form-control" @bind="form.plateNumber" placeholder="የፕሌት ቁጥር" /></div>
+                <div class="col-md-2"><input class="form-control" @bind="form.route" placeholder="መንገድ" /></div>
+                <div class="col-md-1"><input class="form-control" type="number" @bind="form.capacity" placeholder="አቅም" /></div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.sideNumber) || string.IsNullOrWhiteSpace(form.plateNumber) || string.IsNullOrWhiteSpace(form.route))" @onclick="Create">ጨምር</button>
+                </div>
+            </div>
+            <div class="row g-2 mt-1">
+                <div class="col-md-3"><input class="form-control" @bind="form.driverFullName" placeholder="ሾፌር ስም" /></div>
+                <div class="col-md-3"><input class="form-control" @bind="form.driverPhone" placeholder="ሾፌር ስልክ" /></div>
+            </div>
+            @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
+            @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success mt-2 mb-0">@message</div> }
+        </div>
+    </div>
+
+    <div class="list-group">
+        @foreach (var b in buses)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <b>@b.SideNumber</b> — @b.Name
+                    <span class="text-muted">@b.Route · @b.PlateNumber · አቅም @b.Capacity</span>
+                    @if (!string.IsNullOrEmpty(b.DriverFullName)) { <span class="text-muted">· ሾፌር: @b.DriverFullName</span> }
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge @(b.Active ? "bg-success" : "bg-secondary")">@(b.Active ? "ንቁ" : "ተሰናክሏል")</span>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => Toggle(b)">@(b.Active ? "አሰናክል" : "አንቃ")</button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Bus> buses = new();
+    private (string name, string sideNumber, string plateNumber, string route, int capacity, string driverFullName, string driverPhone) form = ("", "", "", "", 60, "", "");
+    private bool busy;
+    private string error = "";
+    private string message = "";
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        try { buses = await Api.GetAdminBusesAsync(); } catch { }
+    }
+
+    private async Task Create()
+    {
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new
+            {
+                name = form.name, sideNumber = form.sideNumber, plateNumber = form.plateNumber,
+                route = form.route, capacity = form.capacity,
+                driverFullName = string.IsNullOrWhiteSpace(form.driverFullName) ? null : form.driverFullName,
+                driverPhone = string.IsNullOrWhiteSpace(form.driverPhone) ? null : form.driverPhone
+            };
+            var (ok, err, _) = await Api.CreateBusAsync(payload);
+            if (ok) { message = "ተፈጥሯል"; form = ("", "", "", "", 60, "", ""); await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Toggle(Bus b)
+    {
+        var payload = new { active = !b.Active };
+        var (ok, err, data) = await Api.UpdateBusAsync(b.Id, payload);
+        if (ok && data is not null)
+        {
+            var idx = buses.FindIndex(x => x.Id == b.Id);
+            if (idx >= 0) buses[idx] = data;
+        }
+        else error = err;
+    }
+}

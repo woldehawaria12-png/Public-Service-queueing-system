@@ -1,0 +1,85 @@
+using System.Text.Json;
+using BusQueue.Client.Models;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
+
+namespace BusQueue.Client.Services;
+
+public class Session
+{
+    public AuthUser User { get; set; } = new();
+    public string Token { get; set; } = "";
+}
+
+public class AuthState
+{
+    private const string StorageKey = "busqueue_auth";
+    private readonly IJSRuntime _js;
+    private readonly Api _api;
+
+    public Session? Current { get; private set; }
+    public event Action? Changed;
+
+    public AuthState(IJSRuntime js, Api api)
+    {
+        _js = js;
+        _api = api;
+    }
+
+    public bool IsAuthenticated => Current is not null;
+    public string Role => Current?.User.Role ?? "";
+
+    public bool HasRole(params string[] roles) => roles.Contains(Role);
+
+    public async Task InitializeAsync()
+    {
+        try
+        {
+            var json = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            if (!string.IsNullOrEmpty(json))
+            {
+                Current = JsonSerializer.Deserialize<Session>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                if (Current is not null)
+                {
+                    _api.SetToken(Current.Token);
+                    Changed?.Invoke();
+                }
+            }
+        }
+        catch { /* corrupted storage */ }
+    }
+
+    public async Task<(bool Ok, string Error)> LoginAsync(string phone, string password)
+    {
+        var (ok, error, response) = await _api.LoginAsync(phone, password);
+        if (!ok || response is null) return (false, error);
+        await SetSessionAsync(response);
+        return (true, "");
+    }
+
+    public async Task<(bool Ok, string Error)> RegisterAsync(string fullName, string phone, string password, string organization, IBrowserFile? photo)
+    {
+        var (ok, error, response) = await _api.RegisterAsync(fullName, phone, password, organization, photo);
+        if (!ok || response is null) return (false, error);
+        await SetSessionAsync(response);
+        return (true, "");
+    }
+
+    private async Task SetSessionAsync(AuthResponse response)
+    {
+        Current = new Session { User = response.User, Token = response.Token };
+        _api.SetToken(response.Token);
+        var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
+        Changed?.Invoke();
+    }
+
+    public async Task LogoutAsync()
+    {
+        Current = null;
+        _api.SetToken(null);
+        await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey);
+        Changed?.Invoke();
+    }
+}

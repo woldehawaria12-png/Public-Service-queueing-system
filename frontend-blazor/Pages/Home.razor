@@ -1,0 +1,139 @@
+﻿@page "/"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>የወረፋ ሰሌዳ</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+    <div class="card text-center p-5">
+        <h1 class="display-5 fw-bold">🚌 የአውቶቡስ ወረፋ ሰሌዳ</h1>
+        <p class="lead text-muted">ለመቀጠል እባክዎ ይግቡ ወይም ይመዝገቡ</p>
+        <div class="d-flex gap-2 justify-content-center">
+            <a class="btn btn-primary btn-lg" href="login">ግባ</a>
+            <a class="btn btn-outline-primary btn-lg" href="register">ተመዝገብ</a>
+        </div>
+    </div>
+}
+else
+{
+    <h1>🚌 የወረፋ ሰሌዳ</h1>
+
+    @if (Auth.HasRole("PASSENGER"))
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">አዲስ ወረፋ ያስይዙ</h5>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">አውቶቡስ ይምረጡ</label>
+                        <select class="form-select" @bind="selectedBusId">
+                            <option value="">— ይምረጡ —</option>
+                            @foreach (var b in buses)
+                            {
+                                <option value="@b.Id">@b.SideNumber — @b.Name (@b.Route)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrEmpty(selectedBusId))" @onclick="CreateQueue">
+                            @(busy ? "…" : "ወረፋ ያስይዙ")
+                        </button>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
+                @if (created is not null)
+                {
+                    <div class="alert alert-success mt-2 mb-0">
+                        ወረፋ ተፈጥሯል! ቁጥርዎ: <b>@created.QueueNumber</b> — @created.Bus?.SideNumber
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">የዛሬ ወረፋዎች (@queues.Count)</h5>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="Load">🔄 አድስ</button>
+    </div>
+
+    @if (queues.Count == 0)
+    {
+        <p class="text-muted">ምንም ወረፋ የለም።</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var q in queues)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-primary me-2">#@q.QueueNumber</span>
+                        <b>@q.Passenger?.FullName</b>
+                        <span class="text-muted ms-2">@q.Passenger?.Organization</span>
+                    </div>
+                    <div class="text-end">
+                        <div>@q.Bus?.SideNumber — @q.Bus?.Name</div>
+                        <small class="text-muted">@StatusLabel(q.Status)</small>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<Bus> buses = new();
+    private List<QueueEntry> queues = new();
+    private string selectedBusId = "";
+    private bool busy;
+    private string error = "";
+    private QueueEntry? created;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) return;
+        await Load();
+        Auth.Changed += OnAuthChanged;
+    }
+
+    private void OnAuthChanged() => InvokeAsync(async () => { if (Auth.IsAuthenticated) await Load(); else StateHasChanged(); });
+
+    private async Task Load()
+    {
+        try
+        {
+            buses = await Api.GetBusesAsync();
+            queues = await Api.GetQueuesAsync();
+        }
+        catch { }
+    }
+
+    private async Task CreateQueue()
+    {
+        if (Auth.Current is null || string.IsNullOrEmpty(selectedBusId)) return;
+        busy = true; error = ""; created = null;
+        try
+        {
+            var (ok, err, data) = await Api.CreateQueueAsync(selectedBusId, Auth.Current.User.Id);
+            if (ok && data is not null)
+            {
+                created = data;
+                await Load();
+            }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "WAITING" => "በመጠባበቅ ላይ",
+        "BOARDING" => "በመሳፈር ላይ",
+        "BOARDED" => "ተሳፍሯል",
+        "CANCELLED" => "ተሰርዟል",
+        _ => s
+    };
+}

@@ -1,0 +1,107 @@
+@page "/supervisor"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>የወረፋ ሰሌዳ</PageTitle>
+
+@if (!Auth.HasRole("SUPERVISOR", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለተቆጣጣሪዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>🚌 የወረፋ ሰሌዳ</h1>
+
+    <div class="row g-2 mb-3">
+        <div class="col-md-5">
+            <select class="form-select" @bind="selectedBusId" @bind:after="Load">
+                <option value="">— አውቶቡስ ይምረጡ —</option>
+                @foreach (var b in buses)
+                {
+                    <option value="@b.Id">@b.SideNumber — @b.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="date" class="form-control" @bind="selectedDate" @bind:after="Load" />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-secondary" @onclick="Load">🔄</button>
+        </div>
+    </div>
+
+    @if (string.IsNullOrEmpty(selectedBusId))
+    {
+        <p class="text-muted">አውቶቡስ ይምረጡ</p>
+    }
+    else if (queues.Count == 0)
+    {
+        <p class="text-muted">በዚህ ቀን ምንም ወረፋ የለም።</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var q in queues)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-primary me-2">#@q.QueueNumber</span>
+                        <b>@q.Passenger?.FullName</b>
+                        <span class="text-muted ms-2">@q.Passenger?.Organization · @q.Passenger?.Phone</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span>
+                        @if (q.Status is not ("BOARDED" or "CANCELLED"))
+                        {
+                            <button class="btn btn-sm btn-outline-success" @onclick="() => Board(q)">ሳፍር</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Cancel(q)">ሰርዝ</button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<Bus> buses = new();
+    private List<QueueEntry> queues = new();
+    private string selectedBusId = "";
+    private DateTime? selectedDate;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { buses = await Api.GetBusesAsync(); } catch { }
+    }
+
+    private async Task Load()
+    {
+        if (string.IsNullOrEmpty(selectedBusId)) { queues = new(); return; }
+        try { queues = await Api.GetSupervisorQueuesAsync(selectedBusId, selectedDate?.ToString("yyyy-MM-dd")); }
+        catch { queues = new(); }
+    }
+
+    private Task Board(QueueEntry q) => SetStatus(q, "BOARDED");
+    private Task Cancel(QueueEntry q) => SetStatus(q, "CANCELLED");
+
+    private async Task SetStatus(QueueEntry q, string status)
+    {
+        var (ok, _, data) = await Api.UpdateQueueStatusAsync(q.Id, status);
+        if (ok && data is not null)
+        {
+            var idx = queues.FindIndex(x => x.Id == q.Id);
+            if (idx >= 0) queues[idx] = data;
+        }
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "WAITING" => "በመጠባበቅ ላይ", "BOARDING" => "በመሳፈር ላይ", "BOARDED" => "ተሳፍሯል", "CANCELLED" => "ተሰርዟል",
+        _ => s
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "BOARDED" => "bg-success", "CANCELLED" => "bg-danger", "BOARDING" => "bg-warning text-dark", _ => "bg-primary"
+    };
+}

@@ -1,0 +1,94 @@
+@page "/supervisor/reports"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>ሪፖርት</PageTitle>
+
+@if (!Auth.HasRole("SUPERVISOR", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለተቆጣጣሪዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>📊 ሪፖርት</h1>
+
+    <div class="row g-2 mb-3">
+        <div class="col-md-3">
+            <select class="form-select" @bind="period" @bind:after="Load">
+                <option value="daily">ዕለታዊ</option>
+                <option value="weekly">ሳምንታዊ</option>
+                <option value="monthly">ወርሃዊ</option>
+                <option value="yearly">ዓመታዊ</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" @bind="selectedBusId" @bind:after="Load">
+                <option value="">ሁሉም አውቶቡሶች</option>
+                @foreach (var b in buses)
+                {
+                    <option value="@b.Id">@b.SideNumber — @b.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (report is not null)
+    {
+        <div class="row g-2 mb-4">
+            <div class="col-6 col-md"><div class="card text-center p-2"><b>@report.Totals.Total</b><div class="small text-muted">ጠቅላላ</div></div></div>
+            <div class="col-6 col-md"><div class="card text-center p-2"><b>@report.Totals.Waiting</b><div class="small text-muted">በመጠባበቅ</div></div></div>
+            <div class="col-6 col-md"><div class="card text-center p-2"><b>@report.Totals.Boarding</b><div class="small text-muted">በመሳፈር</div></div></div>
+            <div class="col-6 col-md"><div class="card text-center p-2"><b>@report.Totals.Boarded</b><div class="small text-muted">ተሳፍረዋል</div></div></div>
+            <div class="col-6 col-md"><div class="card text-center p-2"><b>@report.Totals.Cancelled</b><div class="small text-muted">ተሰርዘዋል</div></div></div>
+        </div>
+
+        <h5>@(period == "yearly" ? "በወር" : "በቀን")</h5>
+        @if (report.ByDay.Count == 0) { <p class="text-muted">ውሂብ የለም</p> }
+        else
+        {
+            <div class="list-group mb-4">
+                @foreach (var d in report.ByDay)
+                {
+                    <div class="list-group-item d-flex justify-content-between">
+                        <b>@d.Date</b>
+                        <span>@d.Total ወረፋዎች — @d.Boarded ተሳፍረዋል, @d.Waiting በመጠባበቅ, @d.Boarding በመሳፈር, @d.Cancelled ተሰርዘዋል</span>
+                    </div>
+                }
+            </div>
+        }
+
+        <h5>በአውቶቡስ</h5>
+        @if (report.ByBus.Count == 0) { <p class="text-muted">ውሂብ የለም</p> }
+        else
+        {
+            <div class="list-group">
+                @foreach (var b in report.ByBus)
+                {
+                    <div class="list-group-item d-flex justify-content-between">
+                        <div><b>@b.SideNumber</b> @b.Name</div>
+                        <span>@b.Total ወረፋዎች · @b.Boarded ተሳፍረዋል · @b.Cancelled ተሰርዘዋል</span>
+                    </div>
+                }
+            </div>
+        }
+    }
+}
+
+@code {
+    private List<Bus> buses = new();
+    private QueueReport? report;
+    private string period = "daily";
+    private string selectedBusId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { buses = await Api.GetBusesAsync(); } catch { }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try { report = await Api.GetReportAsync(period, string.IsNullOrEmpty(selectedBusId) ? null : selectedBusId); }
+        catch { report = null; }
+    }
+}
