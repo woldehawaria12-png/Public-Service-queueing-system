@@ -6,18 +6,7 @@
 
 <PageTitle>የወረፋ ሰሌዳ</PageTitle>
 
-@if (!Auth.IsAuthenticated)
-{
-    <div class="card text-center p-4">
-        <div class="d-flex gap-2 justify-content-center">
-            <a class="btn btn-primary btn-lg" href="login">ግባ</a>
-            <a class="btn btn-outline-primary btn-lg" href="register">ተመዝገብ</a>
-        </div>
-    </div>
-}
-else
-{
-    <h1>🚌 የወረፋ ሰሌዳ</h1>
+<h1>🚌 የወረፋ ሰሌዳ</h1>
 
     @if (Auth.HasRole("PASSENGER"))
     {
@@ -115,7 +104,6 @@ else
             }
         </div>
     }
-}
 
 @code {
     private List<Bus> buses = new();
@@ -127,12 +115,20 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        if (!Auth.IsAuthenticated) return;
+        if (!Auth.IsAuthenticated)
+        {
+            Nav.NavigateTo("login");
+            return;
+        }
         await Load();
         Auth.Changed += OnAuthChanged;
     }
 
-    private void OnAuthChanged() => InvokeAsync(async () => { if (Auth.IsAuthenticated) await Load(); else StateHasChanged(); });
+    private void OnAuthChanged() => InvokeAsync(async () =>
+    {
+        if (Auth.IsAuthenticated) await Load();
+        else Nav.NavigateTo("login");
+    });
 
     private async Task Load()
     {
