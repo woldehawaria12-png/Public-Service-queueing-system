@@ -7,9 +7,15 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-    ?? throw new InvalidOperationException("DATABASE_URL is not configured.");
+var connectionString = builder.Configuration.GetConnectionString("Default");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    connectionString = Environment.GetEnvironmentVariable("DATABASE_URL");
+}
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("DATABASE_URL is not configured.");
+}
 
 // Railway/Heroku-style postgres URLs need conversion to Npgsql format.
 if (connectionString.StartsWith("postgres://") || connectionString.StartsWith("postgresql://"))
@@ -20,9 +26,15 @@ if (connectionString.StartsWith("postgres://") || connectionString.StartsWith("p
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-var jwtSecret = builder.Configuration["JWT_SECRET"]
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-    ?? throw new InvalidOperationException("JWT_SECRET is not configured.");
+var jwtSecret = builder.Configuration["JWT_SECRET"];
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
+}
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException("JWT_SECRET is not configured.");
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -63,8 +75,8 @@ app.Use(async (ctx, next) =>
     }
 });
 
-var frontendOrigin = builder.Configuration["FRONTEND_ORIGIN"]
-    ?? Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
+var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
+    ?? builder.Configuration["FRONTEND_ORIGIN"]
     ?? "http://localhost:3000";
 
 app.UseCors(policy => policy

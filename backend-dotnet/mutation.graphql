@@ -1,0 +1,14 @@
+mutation {
+  serviceInstanceUpdate(
+    serviceId: "053b5a9e-c9c0-41f2-b530-29bd21c2db0a",
+    environmentId: "df9e4d57-2205-400e-a63a-f295931985a0",
+    input: {
+      rootDirectory: "backend-dotnet"
+      watchPatterns: []
+      builder: RAILPACK
+      dockerfilePath: "Dockerfile"
+      startCommand: null
+      healthcheckPath: "/api/buses"
+    }
+  )
+}

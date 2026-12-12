@@ -1,0 +1,685 @@
+﻿{
+  "buckets": {
+    "edges": []
+  },
+  "deletedAt": null,
+  "environments": {
+    "edges": [
+      {
+        "node": {
+          "canAccess": true,
+          "deletedAt": null,
+          "id": "df9e4d57-2205-400e-a63a-f295931985a0",
+          "name": "production",
+          "serviceInstances": {
+            "edges": [
+              {
+                "node": {
+                  "activeDeployments": [
+                    {
+                      "createdAt": "2026-12-12T09:20:23.136Z",
+                      "deploymentStopped": false,
+                      "id": "2fddcf8e-6b6e-4342-8125-44b20bf2c09a",
+                      "instances": [
+                        {
+                          "id": "08bd1af8-ac16-5ea0-a690-a5d9b30dd304",
+                          "status": "RUNNING"
+                        }
+                      ],
+                      "meta": {
+                        "branch": "main",
+                        "buildOnly": false,
+                        "commitAuthor": "woldehawaria12-png",
+                        "commitHash": "f76253dafc19c60d1b147783b35998ac095ce63f",
+                        "commitMessage": "Allow free-text complaint category on submission form\n\n- Category field is now a text input with created categories as datalist suggestions\n- Backend accepts categoryId or categoryName; unknown names are auto-created\n- Subcategory dropdown still appears when a known category is matched",
+                        "deployRuntime": "vm",
+                        "fileServiceManifest": {},
+                        "healthcheckCommand": null,
+                        "healthcheckPort": null,
+                        "healthcheckType": null,
+                        "livenessMaxRestartRetries": 10,
+                        "logsV2": true,
+                        "nixpacksProviders": [],
+                        "plan": "trial",
+                        "propertyFileMapping": {},
+                        "railpackInfo": {
+                          "detectedProviders": [
+                            "node"
+                          ],
+                          "metadata": {
+                            "nodePackageManager": "npm",
+                            "nodeRuntime": "node",
+                            "providers": "node"
+                          },
+                          "railpackVersion": "0.46.1",
+                          "resolvedPackages": {
+                            "node": {
+                              "requestedVersion": "lts",
+                              "resolvedVersion": "26.13.1"
+                            }
+                          }
+                        },
+                        "reason": "deploy",
+                        "repo": "woldehawaria12-png/Public-Service-queueing-system",
+                        "rootDirectory": null,
+                        "runtime": "V2",
+                        "serviceManifest": {
+                          "build": {
+                            "buildCommand": "npm run build --workspace=bus-queue-frontend",
+                            "buildEnvironment": "V3",
+                            "builder": "RAILPACK",
+                            "dockerfilePath": null,
+                            "nixpacksConfigPath": null,
+                            "nixpacksPlan": null,
+                            "watchPatterns": [
+                              "/frontend/**"
+                            ]
+                          },
+                          "deploy": {
+                            "cronSchedule": null,
+                            "drainingSeconds": null,
+                            "healthcheckPath": null,
+                            "healthcheckTimeout": null,
+                            "ipv6EgressEnabled": false,
+                            "limitOverride": null,
+                            "multiRegionConfig": {
+                              "iad": {
+                                "numReplicas": 1
+                              }
+                            },
+                            "numReplicas": 1,
+                            "overlapSeconds": null,
+                            "preDeployCommand": null,
+                            "preDeployTimeoutSeconds": null,
+                            "region": null,
+                            "registryCredentials": null,
+                            "requiredMountPath": null,
+                            "restartPolicyMaxRetries": 10,
+                            "restartPolicyType": "ON_FAILURE",
+                            "runtime": "V2",
+                            "sleepApplication": false,
+                            "startCommand": "npm run start --workspace=bus-queue-frontend",
+                            "useLegacyStacker": false
+                          }
+                        },
+                        "vmHealthcheck": false,
+                        "vmImageDeploy": true,
+                        "vmLimits": {
+                          "cpuLimit": 2,
+                          "memoryLimitBytes": 1000000000,
+                          "volumeBpsLimit": 70000000,
+                          "volumeIopsLimit": 3000
+                        },
+                        "volumeMounts": []
+                      },
+                      "status": "SUCCESS"
+                    }
+                  ],
+                  "autoInstrumentationEnabled": false,
+                  "cronSchedule": null,
+                  "domains": {
+                    "customDomains": [],
+                    "serviceDomains": [
+                      {
+                        "domain": "bus-queue-frontend-production.up.railway.app",
+                        "id": "0e3ccbb4-ab11-447c-8235-7c9af4425946",
+                        "targetPort": null
+                      }
+                    ]
+                  },
+                  "environmentId": "df9e4d57-2205-400e-a63a-f295931985a0",
+                  "id": "39b29fa1-a6b9-4837-8907-7d114d7649b7",
+                  "latestDeployment": {
+                    "canRedeploy": false,
+                    "createdAt": "2026-12-12T10:51:13.416Z",
+                    "deploymentStopped": true,
+                    "id": "f6f03e1f-d66d-427a-88e1-e2adc10e94c5",
+                    "instances": [],
+                    "meta": {
+                      "branch": "main",
+                      "buildOnly": false,
+                      "commitAuthor": "woldehawaria12-png",
+                      "commitHash": "97c1bc8e77d84568239ba86ad49e876526e65904",
+                      "commitMessage": "Remove Next.js frontend, Blazor WASM is now the only frontend",
+                      "deployRuntime": "vm",
+                      "fileServiceManifest": {},
+                      "healthcheckCommand": null,
+                      "healthcheckPort": null,
+                      "healthcheckType": null,
+                      "ignoreWatchPatterns": true,
+                      "livenessMaxRestartRetries": 10,
+                      "logsV2": true,
+                      "nixpacksProviders": [],
+                      "plan": "trial",
+                      "propertyFileMapping": {},
+                      "reason": "redeploy",
+                      "repo": "woldehawaria12-png/Public-Service-queueing-system",
+                      "rootDirectory": null,
+                      "runtime": "V2",
+                      "serviceManifest": {
+                        "build": {
+                          "buildCommand": "npm run build --workspace=bus-queue-frontend",
+                          "buildEnvironment": "V3",
+                          "builder": "RAILPACK",
+                          "dockerfilePath": null,
+                          "nixpacksConfigPath": null,
+                          "nixpacksPlan": null,
+                          "watchPatterns": [
+                            "/frontend/**"
+                          ]
+                        },
+                        "deploy": {
+                          "cronSchedule": null,
+                          "drainingSeconds": null,
+                          "healthcheckPath": null,
+                          "healthcheckTimeout": null,
+                          "ipv6EgressEnabled": false,
+                          "limitOverride": null,
+                          "multiRegionConfig": {
+                            "iad": {
+                              "numReplicas": 1
+                            }
+                          },
+                          "numReplicas": 1,
+                          "overlapSeconds": null,
+                          "preDeployCommand": null,
+                          "preDeployTimeoutSeconds": null,
+                          "region": null,
+                          "registryCredentials": null,
+                          "requiredMountPath": null,
+                          "restartPolicyMaxRetries": 10,
+                          "restartPolicyType": "ON_FAILURE",
+                          "runtime": "V2",
+                          "sleepApplication": false,
+                          "startCommand": "npm run start --workspace=bus-queue-frontend",
+                          "useLegacyStacker": false
+                        }
+                      },
+                      "skipBuildCache": true,
+                      "volumeMounts": []
+                    },
+                    "status": "FAILED"
+                  },
+                  "nextCronRunAt": null,
+                  "numReplicas": null,
+                  "serviceId": "2a7dc3b5-27ce-4b71-b522-1df433bf117b",
+                  "serviceName": "bus-queue-frontend",
+                  "source": {
+                    "image": null,
+                    "repo": "woldehawaria12-png/Public-Service-queueing-system"
+                  },
+                  "startCommand": "npm run start --workspace=bus-queue-frontend",
+                  "tracingEnabled": false
+                }
+              },
+              {
+                "node": {
+                  "activeDeployments": [
+                    {
+                      "createdAt": "2026-12-12T09:20:23.135Z",
+                      "deploymentStopped": false,
+                      "id": "e53a6aa9-89c2-49b3-a1ae-e23b705670dd",
+                      "instances": [
+                        {
+                          "id": "76bcfe79-c7d7-532f-92cd-632b0f9378a0",
+                          "status": "RUNNING"
+                        }
+                      ],
+                      "meta": {
+                        "branch": "main",
+                        "buildOnly": false,
+                        "commitAuthor": "woldehawaria12-png",
+                        "commitHash": "f76253dafc19c60d1b147783b35998ac095ce63f",
+                        "commitMessage": "Allow free-text complaint category on submission form\n\n- Category field is now a text input with created categories as datalist suggestions\n- Backend accepts categoryId or categoryName; unknown names are auto-created\n- Subcategory dropdown still appears when a known category is matched",
+                        "deployRuntime": "vm",
+                        "fileServiceManifest": {},
+                        "healthcheckCommand": null,
+                        "healthcheckPort": null,
+                        "healthcheckType": null,
+                        "livenessMaxRestartRetries": 10,
+                        "logsV2": true,
+                        "nixpacksProviders": [],
+                        "plan": "trial",
+                        "propertyFileMapping": {},
+                        "railpackInfo": {
+                          "detectedProviders": [
+                            "node"
+                          ],
+                          "metadata": {
+                            "nodePackageManager": "npm",
+                            "nodeRuntime": "node",
+                            "providers": "node"
+                          },
+                          "railpackVersion": "0.46.1",
+                          "resolvedPackages": {
+                            "node": {
+                              "requestedVersion": "lts",
+                              "resolvedVersion": "26.13.1"
+                            }
+                          }
+                        },
+                        "reason": "deploy",
+                        "repo": "woldehawaria12-png/Public-Service-queueing-system",
+                        "rootDirectory": null,
+                        "runtime": "V2",
+                        "serviceManifest": {
+                          "build": {
+                            "buildCommand": "npm run build --workspace=bus-queue-backend",
+                            "buildEnvironment": "V3",
+                            "builder": "RAILPACK",
+                            "dockerfilePath": null,
+                            "nixpacksConfigPath": null,
+                            "nixpacksPlan": null,
+                            "watchPatterns": [
+                              "/backend/**"
+                            ]
+                          },
+                          "deploy": {
+                            "cronSchedule": null,
+                            "drainingSeconds": null,
+                            "healthcheckPath": null,
+                            "healthcheckTimeout": null,
+                            "ipv6EgressEnabled": false,
+                            "limitOverride": null,
+                            "multiRegionConfig": {
+                              "iad": {
+                                "numReplicas": 1
+                              }
+                            },
+                            "numReplicas": 1,
+                            "overlapSeconds": null,
+                            "preDeployCommand": null,
+                            "preDeployTimeoutSeconds": null,
+                            "region": null,
+                            "registryCredentials": null,
+                            "requiredMountPath": null,
+                            "restartPolicyMaxRetries": 10,
+                            "restartPolicyType": "ON_FAILURE",
+                            "runtime": "V2",
+                            "sleepApplication": false,
+                            "startCommand": "npm run start --workspace=bus-queue-backend",
+                            "useLegacyStacker": false
+                          }
+                        },
+                        "vmHealthcheck": false,
+                        "vmImageDeploy": true,
+                        "vmLimits": {
+                          "cpuLimit": 2,
+                          "memoryLimitBytes": 1000000000,
+                          "volumeBpsLimit": 70000000,
+                          "volumeIopsLimit": 3000
+                        },
+                        "volumeMounts": []
+                      },
+                      "status": "SUCCESS"
+                    }
+                  ],
+                  "autoInstrumentationEnabled": false,
+                  "cronSchedule": null,
+                  "domains": {
+                    "customDomains": [],
+                    "serviceDomains": [
+                      {
+                        "domain": "bus-queue-backend-production.up.railway.app",
+                        "id": "8a19f98a-820d-4aa0-a1e3-ff729c118460",
+                        "targetPort": null
+                      }
+                    ]
+                  },
+                  "environmentId": "df9e4d57-2205-400e-a63a-f295931985a0",
+                  "id": "b884e1e9-82a7-48c9-b84c-a68000e6fea5",
+                  "latestDeployment": {
+                    "canRedeploy": true,
+                    "createdAt": "2026-12-12T12:02:04.372Z",
+                    "deploymentStopped": true,
+                    "id": "d39c5111-5499-4a94-80ca-b98e1a4dda5e",
+                    "instances": [],
+                    "meta": {
+                      "branch": "main",
+                      "buildOnly": false,
+                      "commitAuthor": "woldehawaria12-png",
+                      "commitHash": "3830767e4b7152796a5e8547bee5e3801b43cdc3",
+                      "commitMessage": "Remove old backend folder (Prisma schema no longer needed)",
+                      "deployRuntime": "vm",
+                      "fileServiceManifest": {},
+                      "healthcheckCommand": null,
+                      "healthcheckPort": null,
+                      "healthcheckType": null,
+                      "ignoreWatchPatterns": true,
+                      "livenessMaxRestartRetries": 10,
+                      "logsV2": true,
+                      "nixpacksProviders": [],
+                      "plan": "trial",
+                      "propertyFileMapping": {},
+                      "reason": "redeploy",
+                      "repo": "woldehawaria12-png/Public-Service-queueing-system",
+                      "rootDirectory": null,
+                      "runtime": "V2",
+                      "serviceManifest": {
+                        "build": {
+                          "buildCommand": "npm run build --workspace=bus-queue-backend",
+                          "buildEnvironment": "V3",
+                          "builder": "RAILPACK",
+                          "dockerfilePath": null,
+                          "nixpacksConfigPath": null,
+                          "nixpacksPlan": null,
+                          "watchPatterns": [
+                            "/backend/**"
+                          ]
+                        },
+                        "deploy": {
+                          "cronSchedule": null,
+                          "drainingSeconds": null,
+                          "healthcheckPath": null,
+                          "healthcheckTimeout": null,
+                          "ipv6EgressEnabled": false,
+                          "limitOverride": null,
+                          "multiRegionConfig": {
+                            "iad": {
+                              "numReplicas": 1
+                            }
+                          },
+                          "numReplicas": 1,
+                          "overlapSeconds": null,
+                          "preDeployCommand": null,
+                          "preDeployTimeoutSeconds": null,
+                          "region": null,
+                          "registryCredentials": null,
+                          "requiredMountPath": null,
+                          "restartPolicyMaxRetries": 10,
+                          "restartPolicyType": "ON_FAILURE",
+                          "runtime": "V2",
+                          "sleepApplication": false,
+                          "startCommand": "npm run start --workspace=bus-queue-backend",
+                          "useLegacyStacker": false
+                        }
+                      },
+                      "skipBuildCache": true,
+                      "volumeMounts": []
+                    },
+                    "status": "FAILED"
+                  },
+                  "nextCronRunAt": null,
+                  "numReplicas": null,
+                  "serviceId": "053b5a9e-c9c0-41f2-b530-29bd21c2db0a",
+                  "serviceName": "bus-queue-backend",
+                  "source": {
+                    "image": null,
+                    "repo": "woldehawaria12-png/Public-Service-queueing-system"
+                  },
+                  "startCommand": "npm run start --workspace=bus-queue-backend",
+                  "tracingEnabled": false
+                }
+              },
+              {
+                "node": {
+                  "activeDeployments": [
+                    {
+                      "createdAt": "2026-12-08T20:39:05.030Z",
+                      "deploymentStopped": false,
+                      "id": "499503a0-b752-4ea3-93ae-6d7d9f1c78b8",
+                      "instances": [
+                        {
+                          "id": "68b8af9f-d7ed-48e0-a237-f5c9e67a5e22",
+                          "status": "RUNNING"
+                        }
+                      ],
+                      "meta": {
+                        "healthcheckCommand": null,
+                        "healthcheckPort": null,
+                        "healthcheckType": null,
+                        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+                        "imageDigest": "sha256:58db2cf85929b832458a19d6b6f2cde349726cc4bcddc04fcef529cca9de5d63",
+                        "livenessMaxRestartRetries": 10,
+                        "logsV2": true,
+                        "patchId": "eb351a04-26d7-498e-a3ec-eaf0e6f10a45",
+                        "plan": "trial",
+                        "reason": "deploy",
+                        "runtime": "V2",
+                        "runtimePick": {
+                          "policy": {
+                            "bucket": 9709,
+                            "eff": 0,
+                            "facts": {
+                              "cohort": "new",
+                              "features": [
+                                "volume"
+                              ],
+                              "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+                              "optIn": false,
+                              "plan": "trial",
+                              "projectId": "59d5b1b9-6aa5-4157-8a69-d73a07b828e1",
+                              "regions": [
+                                "iad"
+                              ],
+                              "repo": null,
+                              "source": "image",
+                              "templateCode": "postgres",
+                              "workspaceId": "52144453-b17c-48ab-965d-61ca09106d22"
+                            },
+                            "reason": "feature_rejected",
+                            "ruleId": "trial-stateless",
+                            "version": 54,
+                            "vm": false
+                          },
+                          "reason": "feature_rejected",
+                          "runtime": "podman",
+                          "succeededAt": "2026-12-08T20:39:09.969Z"
+                        },
+                        "serviceManifest": {
+                          "build": {
+                            "buildCommand": null,
+                            "buildEnvironment": "V3",
+                            "builder": "RAILPACK",
+                            "dockerfilePath": null,
+                            "nixpacksConfigPath": null,
+                            "nixpacksPlan": null,
+                            "watchPatterns": []
+                          },
+                          "deploy": {
+                            "cronSchedule": null,
+                            "drainingSeconds": null,
+                            "healthcheckPath": null,
+                            "healthcheckTimeout": null,
+                            "ipv6EgressEnabled": false,
+                            "limitOverride": null,
+                            "multiRegionConfig": {
+                              "iad": {
+                                "numReplicas": 1
+                              }
+                            },
+                            "numReplicas": 1,
+                            "overlapSeconds": null,
+                            "preDeployCommand": null,
+                            "preDeployTimeoutSeconds": null,
+                            "region": null,
+                            "registryCredentials": null,
+                            "requiredMountPath": "/var/lib/postgresql/data",
+                            "restartPolicyMaxRetries": 10,
+                            "restartPolicyType": "ON_FAILURE",
+                            "runtime": "V2",
+                            "sleepApplication": false,
+                            "startCommand": null,
+                            "useLegacyStacker": false
+                          }
+                        },
+                        "volumeMounts": [
+                          "/var/lib/postgresql/data"
+                        ]
+                      },
+                      "status": "SUCCESS"
+                    }
+                  ],
+                  "autoInstrumentationEnabled": false,
+                  "cronSchedule": null,
+                  "domains": {
+                    "customDomains": [],
+                    "serviceDomains": []
+                  },
+                  "environmentId": "df9e4d57-2205-400e-a63a-f295931985a0",
+                  "id": "fe50845d-993e-46ce-95a5-b4d229e68bc0",
+                  "latestDeployment": {
+                    "canRedeploy": true,
+                    "createdAt": "2026-12-08T20:39:05.030Z",
+                    "deploymentStopped": false,
+                    "id": "499503a0-b752-4ea3-93ae-6d7d9f1c78b8",
+                    "instances": [
+                      {
+                        "id": "68b8af9f-d7ed-48e0-a237-f5c9e67a5e22",
+                        "status": "RUNNING"
+                      }
+                    ],
+                    "meta": {
+                      "healthcheckCommand": null,
+                      "healthcheckPort": null,
+                      "healthcheckType": null,
+                      "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+                      "imageDigest": "sha256:58db2cf85929b832458a19d6b6f2cde349726cc4bcddc04fcef529cca9de5d63",
+                      "livenessMaxRestartRetries": 10,
+                      "logsV2": true,
+                      "patchId": "eb351a04-26d7-498e-a3ec-eaf0e6f10a45",
+                      "plan": "trial",
+                      "reason": "deploy",
+                      "runtime": "V2",
+                      "runtimePick": {
+                        "policy": {
+                          "bucket": 9709,
+                          "eff": 0,
+                          "facts": {
+                            "cohort": "new",
+                            "features": [
+                              "volume"
+                            ],
+                            "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+                            "optIn": false,
+                            "plan": "trial",
+                            "projectId": "59d5b1b9-6aa5-4157-8a69-d73a07b828e1",
+                            "regions": [
+                              "iad"
+                            ],
+                            "repo": null,
+                            "source": "image",
+                            "templateCode": "postgres",
+                            "workspaceId": "52144453-b17c-48ab-965d-61ca09106d22"
+                          },
+                          "reason": "feature_rejected",
+                          "ruleId": "trial-stateless",
+                          "version": 54,
+                          "vm": false
+                        },
+                        "reason": "feature_rejected",
+                        "runtime": "podman",
+                        "succeededAt": "2026-12-08T20:39:09.969Z"
+                      },
+                      "serviceManifest": {
+                        "build": {
+                          "buildCommand": null,
+                          "buildEnvironment": "V3",
+                          "builder": "RAILPACK",
+                          "dockerfilePath": null,
+                          "nixpacksConfigPath": null,
+                          "nixpacksPlan": null,
+                          "watchPatterns": []
+                        },
+                        "deploy": {
+                          "cronSchedule": null,
+                          "drainingSeconds": null,
+                          "healthcheckPath": null,
+                          "healthcheckTimeout": null,
+                          "ipv6EgressEnabled": false,
+                          "limitOverride": null,
+                          "multiRegionConfig": {
+                            "iad": {
+                              "numReplicas": 1
+                            }
+                          },
+                          "numReplicas": 1,
+                          "overlapSeconds": null,
+                          "preDeployCommand": null,
+                          "preDeployTimeoutSeconds": null,
+                          "region": null,
+                          "registryCredentials": null,
+                          "requiredMountPath": "/var/lib/postgresql/data",
+                          "restartPolicyMaxRetries": 10,
+                          "restartPolicyType": "ON_FAILURE",
+                          "runtime": "V2",
+                          "sleepApplication": false,
+                          "startCommand": null,
+                          "useLegacyStacker": false
+                        }
+                      },
+                      "volumeMounts": [
+                        "/var/lib/postgresql/data"
+                      ]
+                    },
+                    "status": "SUCCESS"
+                  },
+                  "nextCronRunAt": null,
+                  "numReplicas": 1,
+                  "serviceId": "09583e62-56de-4818-9993-55bdcd2c3a3e",
+                  "serviceName": "Postgres",
+                  "source": {
+                    "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+                    "repo": null
+                  },
+                  "startCommand": null,
+                  "tracingEnabled": false
+                }
+              }
+            ]
+          },
+          "unmergedChangesCount": null,
+          "volumeInstances": {
+            "edges": [
+              {
+                "node": {
+                  "currentSizeMB": 106.33216,
+                  "deletedAt": null,
+                  "environmentId": "df9e4d57-2205-400e-a63a-f295931985a0",
+                  "id": "34ff904a-012a-42d8-b46d-968941a14865",
+                  "isPendingDeletion": false,
+                  "mountPath": "/var/lib/postgresql/data",
+                  "serviceId": "09583e62-56de-4818-9993-55bdcd2c3a3e",
+                  "sizeMB": 500,
+                  "state": "READY",
+                  "volume": {
+                    "id": "541cb352-e091-4b77-9aeb-40ea4eeced16",
+                    "name": "postgres-volume"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "id": "59d5b1b9-6aa5-4157-8a69-d73a07b828e1",
+  "name": "earnest-cooperation",
+  "services": {
+    "edges": [
+      {
+        "node": {
+          "id": "053b5a9e-c9c0-41f2-b530-29bd21c2db0a",
+          "name": "bus-queue-backend"
+        }
+      },
+      {
+        "node": {
+          "id": "09583e62-56de-4818-9993-55bdcd2c3a3e",
+          "name": "Postgres"
+        }
+      },
+      {
+        "node": {
+          "id": "2a7dc3b5-27ce-4b71-b522-1df433bf117b",
+          "name": "bus-queue-frontend"
+        }
+      }
+    ]
+  },
+  "workspace": {
+    "name": "woldehawaria12-png's Projects"
+  },
+  "workspaceId": "52144453-b17c-48ab-965d-61ca09106d22"
+}

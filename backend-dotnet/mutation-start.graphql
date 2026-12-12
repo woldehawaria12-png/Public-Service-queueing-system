@@ -1,0 +1,12 @@
+mutation {
+  frontend: serviceInstanceUpdate(
+    serviceId: "2a7dc3b5-27ce-4b71-b522-1df433bf117b",
+    environmentId: "df9e4d57-2205-400e-a63a-f295931985a0",
+    input: { startCommand: "" }
+  )
+  backend: serviceInstanceUpdate(
+    serviceId: "053b5a9e-c9c0-41f2-b530-29bd21c2db0a",
+    environmentId: "df9e4d57-2205-400e-a63a-f295931985a0",
+    input: { startCommand: "" }
+  )
+}
