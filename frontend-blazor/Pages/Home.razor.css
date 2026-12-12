@@ -1,3 +1,77 @@
+/* ===== Dashboard ===== */
+.dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.dash-greeting {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin: 0 0 6px;
+    color: #050505;
+}
+
+.dash-date {
+    color: #65676b;
+    font-size: 0.95rem;
+}
+
+.dash-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.dash-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid #e4e6eb;
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .dash-stat:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        color: inherit;
+    }
+
+.dash-stat-icon {
+    font-size: 1.8rem;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: #e7f3ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1877f2;
+    line-height: 1.1;
+}
+
+.dash-stat-label {
+    font-size: 0.85rem;
+    color: #65676b;
+    font-weight: 600;
+}
+
 /* ===== Queue ticket card ===== */
 .ticket-card {
     max-width: 420px;

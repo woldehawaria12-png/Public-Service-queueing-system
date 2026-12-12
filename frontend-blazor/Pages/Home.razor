@@ -4,7 +4,48 @@
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 
-<PageTitle>የወረፋ ሰሌዳ</PageTitle>
+<PageTitle>ዳሽቦርድ</PageTitle>
+
+<!-- Dashboard header -->
+<div class="dash-header">
+    <div>
+        <h1 class="dash-greeting">ሰላም, @Auth.Current!.User.FullName 👋</h1>
+        <span class="badge bg-primary">@RoleLabel(Auth.Role)</span>
+    </div>
+    <div class="dash-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</div>
+</div>
+
+<!-- Stat cards -->
+<div class="dash-stats">
+    <a class="dash-stat" href="">
+        <div class="dash-stat-icon">🚌</div>
+        <div>
+            <div class="dash-stat-value">@queues.Count</div>
+            <div class="dash-stat-label">የዛሬ ወረፋዎች</div>
+        </div>
+    </a>
+    <a class="dash-stat" href="complaints">
+        <div class="dash-stat-icon">📋</div>
+        <div>
+            <div class="dash-stat-value">@myComplaints.Count</div>
+            <div class="dash-stat-label">የእኔ አቤቱታዎች</div>
+        </div>
+    </a>
+    <a class="dash-stat" href="notifications">
+        <div class="dash-stat-icon">🔔</div>
+        <div>
+            <div class="dash-stat-value">@unreadCount</div>
+            <div class="dash-stat-label">ያልተነበቡ ማስታወቂያዎች</div>
+        </div>
+    </a>
+    <a class="dash-stat" href="complaints/new">
+        <div class="dash-stat-icon">➕</div>
+        <div>
+            <div class="dash-stat-value">@myActiveQueue</div>
+            <div class="dash-stat-label">ንቁ ወረፋዎቼ</div>
+        </div>
+    </a>
+</div>
 
 <h1>🚌 የወረፋ ሰሌዳ</h1>
 
@@ -108,10 +149,15 @@
 @code {
     private List<Bus> buses = new();
     private List<QueueEntry> queues = new();
+    private List<Complaint> myComplaints = new();
+    private int unreadCount;
     private string selectedBusId = "";
     private bool busy;
     private string error = "";
     private QueueEntry? created;
+
+    private int myActiveQueue => queues.Count(q =>
+        q.PassengerId == Auth.Current?.User.Id && (q.Status == "WAITING" || q.Status == "BOARDING"));
 
     protected override async Task OnInitializedAsync()
     {
@@ -136,9 +182,23 @@
         {
             buses = await Api.GetBusesAsync();
             queues = await Api.GetQueuesAsync();
+            myComplaints = await Api.GetMyComplaintsAsync();
+            unreadCount = await Api.GetUnreadCountAsync();
         }
         catch { }
     }
+
+    private static string RoleLabel(string? role) => role switch
+    {
+        "ADMIN" => "አስተዳዳሪ",
+        "SUPERVISOR" => "ተቆጣጣሪ",
+        "PASSENGER" => "ተሳፋሪ",
+        "DRIVER" => "ሾፌር",
+        "COMPLAINTS_OFFICER" => "የአቤቱታ ኦፊሰር",
+        "COMPLAINTS_MANAGER" => "የአቤቱታ ሥራ አስኪያጅ",
+        "ORG_HEAD" => "የተቋም ሃላፊ",
+        _ => role ?? ""
+    };
 
     private async Task CreateQueue()
     {
