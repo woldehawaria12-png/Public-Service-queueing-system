@@ -3,6 +3,7 @@ import * as bcrypt from 'bcryptjs';
 import { Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBusDto } from './dto/create-bus.dto';
+import { CreateComplaintCategoryDto } from './dto/create-complaint-category.dto';
 import { CreateSupervisorDto } from './dto/create-supervisor.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateBusDto } from './dto/update-bus.dto';
@@ -43,6 +44,22 @@ export class AdminService {
     const passwordHash = await bcrypt.hash(dto.newPassword, 12);
     await this.prisma.user.update({ where: { id: dto.userId }, data: { passwordHash } });
     return { message: 'Password reset successfully.' };
+  }
+
+  listComplaintCategories() {
+    return this.prisma.complaintCategory.findMany({ orderBy: { name: 'asc' } });
+  }
+
+  async createComplaintCategory(dto: CreateComplaintCategoryDto) {
+    const name = dto.name.trim();
+    const existing = await this.prisma.complaintCategory.findUnique({ where: { name } });
+    if (existing) throw new ConflictException('A category with this name already exists.');
+    return this.prisma.complaintCategory.create({
+      data: {
+        name,
+        subcategories: JSON.stringify((dto.subcategories ?? []).map(s => s.trim()).filter(Boolean))
+      }
+    });
   }
 
   async createBus(dto: CreateBusDto) {

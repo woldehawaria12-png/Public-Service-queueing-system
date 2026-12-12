@@ -48,6 +48,7 @@ const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]>
     { href: '/admin', label: 'ዳሽቦርድ', icon: '📊' },
     { href: '/admin/buses', label: 'አውቶቡሶች', icon: '🚌' },
     { href: '/admin/users', label: 'ተጠቃሚዎች', icon: '👥' },
+    { href: '/admin/categories', label: 'የአቤቱታ ምድብ', icon: '🏷️' },
     { href: '/supervisor', label: 'ወረፋ አስተዳደር', icon: '🛂' },
     { href: '/supervisor/reports', label: 'ሪፖርቶች', icon: '📈' },
     { href: '/', label: 'ዋና ገጽ', icon: '🏠' }

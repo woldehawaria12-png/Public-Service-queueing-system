@@ -49,6 +49,11 @@ export default function AdminPage() {
           <p className="muted">ሁሉንም መለያዎች ይመልከቱ፣ ተቆጣጣሪዎችን ይፍጠሩ እና የይለፍ ቃሎችን ያድስቱ።</p>
           <span className="admin-card-link">የተጠቃሚ አስተዳደር ክፈት →</span>
         </Link>
+        <Link href="/admin/categories" className="panel admin-card">
+          <h2>🏷️ የአቤቱታ ምድብ</h2>
+          <p className="muted">አዲስ የአቤቱታ ምድቦችን ይፍጠሩ — በቅሬታ ማቅረቢያ ቅጽ ላይ ወዲያውኑ ይታያሉ።</p>
+          <span className="admin-card-link">የምድብ አስተዳደር ክፈት →</span>
+        </Link>
       </section>
     </AppShell>
   );
