@@ -1,8 +1,7 @@
-﻿@page "/"
+@page "/"
 @inject Api Api
 @inject AuthState Auth
 @inject NavigationManager Nav
-@inject IJSRuntime JS
 
 <PageTitle>ዳሽቦርድ</PageTitle>
 
@@ -17,7 +16,7 @@
 
 <!-- Stat cards -->
 <div class="dash-stats">
-    <a class="dash-stat" href="">
+    <a class="dash-stat" href="queues">
         <div class="dash-stat-icon">🚌</div>
         <div>
             <div class="dash-stat-value">@queues.Count</div>
@@ -38,7 +37,7 @@
             <div class="dash-stat-label">ያልተነበቡ ማስታወቂያዎች</div>
         </div>
     </a>
-    <a class="dash-stat" href="complaints/new">
+    <a class="dash-stat" href="queues">
         <div class="dash-stat-icon">➕</div>
         <div>
             <div class="dash-stat-value">@myActiveQueue</div>
@@ -47,114 +46,31 @@
     </a>
 </div>
 
-<h1>🚌 የወረፋ ሰሌዳ</h1>
-
-    @if (Auth.HasRole("PASSENGER"))
-    {
-        <div class="card mb-4">
-            <div class="card-body">
-                <h5 class="card-title">አዲስ ወረፋ ያስይዙ</h5>
-                <div class="row g-2 align-items-end">
-                    <div class="col-md-6">
-                        <label class="form-label">አውቶቡስ ይምረጡ</label>
-                        <select class="form-select" @bind="selectedBusId">
-                            <option value="">— ይምረጡ —</option>
-                            @foreach (var b in buses)
-                            {
-                                <option value="@b.Id">@b.SideNumber — @b.Name (@b.Route)</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrEmpty(selectedBusId))" @onclick="CreateQueue">
-                            @(busy ? "…" : "ወረፋ ያስይዙ")
-                        </button>
-                    </div>
-                </div>
-                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
-                @if (created is not null)
-                {
-                    <div class="ticket-card">
-                        <div class="ticket-header">
-                            <span>🎫</span> የእርስዎ ወረፋ ተፈጥሯል!
-                        </div>
-                        <div class="ticket-body">
-                            <div class="ticket-photo-wrap">
-                                @if (!string.IsNullOrEmpty(PhotoUrl(created.Passenger?.PhotoUrl)))
-                                {
-                                    <img src="@PhotoUrl(created.Passenger?.PhotoUrl)" class="ticket-photo" alt="@created.Passenger?.FullName" />
-                                }
-                                else
-                                {
-                                    <div class="ticket-photo ticket-photo-initials">@Initials(created.Passenger?.FullName)</div>
-                                }
-                            </div>
-                            <div class="ticket-number">@created.QueueNumber</div>
-                            <div class="ticket-name">@created.Passenger?.FullName</div>
-                            <div class="ticket-org text-muted">@created.Passenger?.Organization</div>
-                            <div class="ticket-bus">
-                                🚌 @created.Bus?.SideNumber — @created.Bus?.Name<br />
-                                <small class="text-muted">@created.Bus?.Route</small>
-                            </div>
-                            <span class="badge bg-success mt-2">@StatusLabel(created.Status)</span>
-                        </div>
-                        <div class="ticket-footer">ይህን ቁጥር ይዘው ይጠብቁ — ሲደርስዎ ይጠራሉ</div>
-                    </div>
-                }
-            </div>
-        </div>
-    }
-
-    <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="mb-0">የዛሬ ወረፋዎች (@queues.Count)</h5>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="Load">🔄 አድስ</button>
-    </div>
-
-    @if (queues.Count == 0)
-    {
-        <p class="text-muted">ምንም ወረፋ የለም።</p>
-    }
-    else
-    {
-        <div class="list-group">
-            @foreach (var q in queues)
-            {
-                <div class="queue-card">
-                    <div class="queue-card-photo">
-                        @if (!string.IsNullOrEmpty(PhotoUrl(q.Passenger?.PhotoUrl)))
-                        {
-                            <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" />
-                        }
-                        else
-                        {
-                            <span>@Initials(q.Passenger?.FullName)</span>
-                        }
-                    </div>
-                    <div class="queue-card-info">
-                        <div class="queue-card-top">
-                            <span class="badge bg-primary">#@q.QueueNumber</span>
-                            <b>@q.Passenger?.FullName</b>
-                            <span class="text-muted">@q.Passenger?.Organization</span>
-                        </div>
-                        <div class="queue-card-bus">🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted">(@q.Bus?.Route)</small></div>
-                    </div>
-                    <div class="queue-card-status">
-                        <span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span>
-                    </div>
-                </div>
-            }
-        </div>
-    }
+<!-- Quick actions -->
+<h5 class="mb-3">አገልግሎቶች</h5>
+<div class="dash-actions">
+    <a class="dash-action" href="queues">
+        <span class="dash-action-icon">🎫</span>
+        <span class="dash-action-text">ወረፋ ያስይዙ / ይመልከቱ</span>
+    </a>
+    <a class="dash-action" href="complaints/new">
+        <span class="dash-action-icon">📋</span>
+        <span class="dash-action-text">አዲስ አቤቱታ ያቅርቡ</span>
+    </a>
+    <a class="dash-action" href="complaints">
+        <span class="dash-action-icon">🗂</span>
+        <span class="dash-action-text">የእኔ አቤቱታዎች</span>
+    </a>
+    <a class="dash-action" href="notifications">
+        <span class="dash-action-icon">🔔</span>
+        <span class="dash-action-text">ማስታወቂያዎች</span>
+    </a>
+</div>
 
 @code {
-    private List<Bus> buses = new();
     private List<QueueEntry> queues = new();
     private List<Complaint> myComplaints = new();
     private int unreadCount;
-    private string selectedBusId = "";
-    private bool busy;
-    private string error = "";
-    private QueueEntry? created;
 
     private int myActiveQueue => queues.Count(q =>
         q.PassengerId == Auth.Current?.User.Id && (q.Status == "WAITING" || q.Status == "BOARDING"));
@@ -180,7 +96,6 @@
     {
         try
         {
-            buses = await Api.GetBusesAsync();
             queues = await Api.GetQueuesAsync();
             myComplaints = await Api.GetMyComplaintsAsync();
             unreadCount = await Api.GetUnreadCountAsync();
@@ -198,54 +113,5 @@
         "COMPLAINTS_MANAGER" => "የአቤቱታ ሥራ አስኪያጅ",
         "ORG_HEAD" => "የተቋም ሃላፊ",
         _ => role ?? ""
-    };
-
-    private async Task CreateQueue()
-    {
-        if (Auth.Current is null || string.IsNullOrEmpty(selectedBusId)) return;
-        busy = true; error = ""; created = null;
-        try
-        {
-            var (ok, err, data) = await Api.CreateQueueAsync(selectedBusId, Auth.Current.User.Id);
-            if (ok && data is not null)
-            {
-                created = data;
-                await Load();
-            }
-            else error = err;
-        }
-        finally { busy = false; }
-    }
-
-    private string? PhotoUrl(string? url)
-    {
-        if (string.IsNullOrEmpty(url)) return null;
-        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
-        return $"{Api.Origin}{url}";
-    }
-
-    private static string Initials(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name)) return "?";
-        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length == 1 ? parts[0][..1].ToUpper() : $"{parts[0][0]}{parts[^1][0]}".ToUpper();
-    }
-
-    private static string StatusBadge(string s) => s switch
-    {
-        "WAITING" => "bg-warning text-dark",
-        "BOARDING" => "bg-info text-dark",
-        "BOARDED" => "bg-success",
-        "CANCELLED" => "bg-danger",
-        _ => "bg-secondary"
-    };
-
-    private static string StatusLabel(string s) => s switch
-    {
-        "WAITING" => "በመጠባበቅ ላይ",
-        "BOARDING" => "በመሳፈር ላይ",
-        "BOARDED" => "ተሳፍሯል",
-        "CANCELLED" => "ተሰርዟል",
-        _ => s
     };
 }
