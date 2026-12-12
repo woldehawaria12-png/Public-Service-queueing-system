@@ -1,78 +1,138 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @implements IDisposable
 @inject AuthState Auth
 @inject NavigationManager Nav
 
-<div class="page">
-    <div class="sidebar">
-        <div class="top-row">
-            <a class="navbar-brand" href="">🚌 Bus Queue</a>
-            <button class="navbar-toggler" @onclick="ToggleNav" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+<div class="fb-app">
+    <!-- Facebook-style top navbar -->
+    <header class="fb-topbar">
+        <div class="fb-topbar-left">
+            <a class="fb-logo" href="/">🚌</a>
+            <div class="fb-search">
+                <span class="fb-search-icon">🔍</span>
+                <input type="text" placeholder="ይፈልጉ…" @bind="searchText" @bind:event="oninput" />
+            </div>
         </div>
-
-        <nav class="@(collapsed ? "collapse" : "")" @onclick="ToggleNav">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">🏠 መነሻ</NavLink>
-
+        <nav class="fb-topnav">
+            <NavLink class="fb-topnav-item" href="" Match="NavLinkMatch.All" title="መነሻ">🏠</NavLink>
+            @if (Auth.IsAuthenticated && Auth.HasRole("PASSENGER"))
+            {
+                <NavLink class="fb-topnav-item" href="complaints" title="አቤቱታዎቼ">📋</NavLink>
+            }
+            @if (Auth.IsAuthenticated && Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
+            {
+                <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
+            }
             @if (Auth.IsAuthenticated)
             {
-                @if (Auth.HasRole("PASSENGER"))
-                {
-                    <NavLink class="nav-link" href="complaints">📋 አቤቱታዎቼ</NavLink>
-                    <NavLink class="nav-link" href="complaints/new">➕ አዲስ አቤቱታ</NavLink>
-                    <NavLink class="nav-link" href="complaints/track">🔍 አቤቱታ ክትትል</NavLink>
-                }
-                @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
-                {
-                    <NavLink class="nav-link" href="notifications">🔔 ማሳወቂያዎች</NavLink>
-                }
-                @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
-                {
-                    <NavLink class="nav-link" href="supervisor">🚌 የወረፋ ሰሌዳ</NavLink>
-                    <NavLink class="nav-link" href="supervisor/reports">📊 ሪፖርት</NavLink>
-                }
-                @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
-                {
-                    <NavLink class="nav-link" href="complaints/cases">🗂 የአቤቱታ ጉዳዮች</NavLink>
-                }
-                @if (Auth.HasRole("COMPLAINTS_MANAGER"))
-                {
-                    <NavLink class="nav-link" href="complaints/categories">🏷 ምድቦች</NavLink>
-                }
-                @if (Auth.HasRole("ADMIN"))
-                {
-                    <NavLink class="nav-link" href="admin">⚙ አስተዳደር</NavLink>
-                    <NavLink class="nav-link" href="admin/users">👥 ተጠቃሚዎች</NavLink>
-                    <NavLink class="nav-link" href="admin/buses">🚌 አውቶቡሶች</NavLink>
-                }
-
-                <div class="nav-item px-3 mt-3">
-                    <div class="user-chip">
-                        <div class="user-avatar">@Initials(Auth.Current!.User.FullName)</div>
-                        <div>
-                            <div class="user-name">@Auth.Current!.User.FullName</div>
-                            <div class="user-role">@RoleLabel(Auth.Role)</div>
-                        </div>
-                    </div>
-                    <button class="btn btn-sm btn-outline-light w-100 mt-2" @onclick="Logout">ውጣ</button>
+                <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
+                    <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
                 </div>
+                @if (userMenuOpen)
+                {
+                    <div class="fb-usermenu">
+                        <div class="fb-usermenu-header">
+                            <div class="fb-avatar fb-avatar-lg">@Initials(Auth.Current!.User.FullName)</div>
+                            <div>
+                                <div class="fb-usermenu-name">@Auth.Current!.User.FullName</div>
+                                <div class="fb-usermenu-role">@RoleLabel(Auth.Role)</div>
+                            </div>
+                        </div>
+                        <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
+                    </div>
+                }
             }
             else
             {
-                <NavLink class="nav-link" href="login">🔑 ግባ</NavLink>
-                <NavLink class="nav-link" href="register">📝 ተመዝገብ</NavLink>
+                <NavLink class="fb-topnav-item" href="login" title="ግባ">🔑</NavLink>
             }
         </nav>
-    </div>
+    </header>
 
-    <main class="content px-4">
-        @Body
-    </main>
+    <div class="fb-body">
+        <!-- Left sidebar -->
+        <aside class="fb-sidebar">
+            <nav class="fb-side-nav">
+                <NavLink class="fb-side-item" href="" Match="NavLinkMatch.All">
+                    <span class="fb-side-icon">🏠</span><span>መነሻ</span>
+                </NavLink>
+
+                @if (Auth.IsAuthenticated)
+                {
+                    @if (Auth.HasRole("PASSENGER"))
+                    {
+                        <NavLink class="fb-side-item" href="complaints">
+                            <span class="fb-side-icon">📋</span><span>አቤቱታዎቼ</span>
+                        </NavLink>
+                        <NavLink class="fb-side-item" href="complaints/new">
+                            <span class="fb-side-icon">➕</span><span>አዲስ አቤቱታ</span>
+                        </NavLink>
+                        <NavLink class="fb-side-item" href="complaints/track">
+                            <span class="fb-side-icon">🔍</span><span>አቤቱታ ክትትል</span>
+                        </NavLink>
+                    }
+                    @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
+                    {
+                        <NavLink class="fb-side-item" href="notifications">
+                            <span class="fb-side-icon">🔔</span><span>ማሳወቂያዎች</span>
+                        </NavLink>
+                    }
+                    @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
+                    {
+                        <NavLink class="fb-side-item" href="supervisor">
+                            <span class="fb-side-icon">🚌</span><span>የወረፋ ሰሌዳ</span>
+                        </NavLink>
+                        <NavLink class="fb-side-item" href="supervisor/reports">
+                            <span class="fb-side-icon">📊</span><span>ሪፖርት</span>
+                        </NavLink>
+                    }
+                    @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+                    {
+                        <NavLink class="fb-side-item" href="complaints/cases">
+                            <span class="fb-side-icon">🗂</span><span>የአቤቱታ ጉዳዮች</span>
+                        </NavLink>
+                    }
+                    @if (Auth.HasRole("COMPLAINTS_MANAGER"))
+                    {
+                        <NavLink class="fb-side-item" href="complaints/categories">
+                            <span class="fb-side-icon">🏷</span><span>ምድቦች</span>
+                        </NavLink>
+                    }
+                    @if (Auth.HasRole("ADMIN"))
+                    {
+                        <NavLink class="fb-side-item" href="admin">
+                            <span class="fb-side-icon">⚙</span><span>አስተዳደር</span>
+                        </NavLink>
+                        <NavLink class="fb-side-item" href="admin/users">
+                            <span class="fb-side-icon">👥</span><span>ተጠቃሚዎች</span>
+                        </NavLink>
+                        <NavLink class="fb-side-item" href="admin/buses">
+                            <span class="fb-side-icon">🚌</span><span>አውቶቡሶች</span>
+                        </NavLink>
+                    }
+                }
+                else
+                {
+                    <NavLink class="fb-side-item" href="login">
+                        <span class="fb-side-icon">🔑</span><span>ግባ</span>
+                    </NavLink>
+                    <NavLink class="fb-side-item" href="register">
+                        <span class="fb-side-icon">📝</span><span>ተመዝገብ</span>
+                    </NavLink>
+                }
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="fb-main">
+            @Body
+        </main>
+    </div>
 </div>
 
 @code {
-    private bool collapsed = true;
+    private string searchText = "";
+    private bool userMenuOpen;
 
     protected override void OnInitialized()
     {
@@ -83,10 +143,11 @@
 
     public void Dispose() => Auth.Changed -= OnAuthChanged;
 
-    private void ToggleNav() => collapsed = !collapsed;
+    private void ToggleUserMenu() => userMenuOpen = !userMenuOpen;
 
     private async Task Logout()
     {
+        userMenuOpen = false;
         await Auth.LogoutAsync();
         Nav.NavigateTo("/");
     }
