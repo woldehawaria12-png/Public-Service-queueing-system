@@ -10,7 +10,18 @@ const AUTH_KEY = 'busqueue_auth';
 type Session = { user: { id: string; fullName: string; phone: string; organization: string; role: string }; token: string };
 type AdminUser = { id: string; fullName: string; phone: string; organization: string; role: string; status: string; createdAt: string };
 
-const emptySupervisor = { fullName: '', phone: '', password: '', organization: '' };
+const emptySupervisor = { fullName: '', phone: '', password: '', organization: '', role: 'SUPERVISOR' };
+const STAFF_ROLE_OPTIONS = [
+  { value: 'SUPERVISOR', label: 'ተቆጣጣሪ' },
+  { value: 'DRIVER', label: 'ሾፌር' },
+  { value: 'COMPLAINTS_OFFICER', label: 'የቅሬታ ኦፊሰር' },
+  { value: 'COMPLAINTS_MANAGER', label: 'የቅሬታ ሥራ አስኪያጅ' },
+  { value: 'ORG_HEAD', label: 'የተቋም ሀላፊ' }
+];
+const ROLE_LABEL: Record<string, string> = {
+  ADMIN: 'አስተዳዳሪ', SUPERVISOR: 'ተቆጣጣሪ', PASSENGER: 'ተሳፋሪ', DRIVER: 'ሾፌር',
+  COMPLAINTS_OFFICER: 'የቅሬታ ኦፊሰር', COMPLAINTS_MANAGER: 'የቅሬታ ሥራ አስኪያጅ', ORG_HEAD: 'የተቋም ሀላፊ'
+};
 const emptyReset = { userId: '', newPassword: '' };
 
 export default function AdminUsersPage() {
@@ -85,14 +96,19 @@ export default function AdminUsersPage() {
   return (
     <AppShell user={session.user} onLogout={logout}>
       <section className="grid">
-        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users', supervisor, 'supervisor', 'የተቆጣጣሪ መለያ ተፈጥሯል።', async () => { setSupervisor(emptySupervisor); await loadUsers(session.token); }); }}>
-          <h2>ተቆጣጣሪ ፍጠር</h2>
-          <p className="muted">ተቆጣጣሪዎች ወረፋዎችን ማስተዳደር ይችላሉ።</p>
+        <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users', supervisor, 'supervisor', 'የሰራተኛ መለያ ተፈጥሯል።', async () => { setSupervisor(emptySupervisor); await loadUsers(session.token); }); }}>
+          <h2>ሰራተኛ ፍጠር</h2>
+          <p className="muted">ተቆጣጣሪዎች፣ ሾፈሮች እና የቅሬታ ሰራተኞችን ይፍጠሩ።</p>
           <label>ሙሉ ስም<input required value={supervisor.fullName} onChange={e => setSupervisor({ ...supervisor, fullName: e.target.value })} /></label>
           <label>ስልክ<input required type="tel" value={supervisor.phone} onChange={e => setSupervisor({ ...supervisor, phone: e.target.value })} /></label>
           <label>ድርጅት<input value={supervisor.organization} onChange={e => setSupervisor({ ...supervisor, organization: e.target.value })} /></label>
+          <label>ሚና
+            <select value={supervisor.role} onChange={e => setSupervisor({ ...supervisor, role: e.target.value })}>
+              {STAFF_ROLE_OPTIONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+            </select>
+          </label>
           <label>የይለፍ ቃል<input required type="password" minLength={8} value={supervisor.password} onChange={e => setSupervisor({ ...supervisor, password: e.target.value })} /></label>
-          <button disabled={loading === 'supervisor'}>{loading === 'supervisor' ? 'በመፍጠር ላይ…' : 'ተቆጣጣሪ ፍጠር'}</button>
+          <button disabled={loading === 'supervisor'}>{loading === 'supervisor' ? 'በመፍጠር ላይ…' : 'ሰራተኛ ፍጠር'}</button>
         </form>
 
         <form className="panel" onSubmit={e => { e.preventDefault(); void submit('/admin/users/reset-password', reset, 'reset', 'የይለፍ ቃሉ በተሳካ ሁኔታ ተዘምኗል።', async () => { setReset(emptyReset); await loadUsers(session.token); }); }}>
@@ -119,7 +135,7 @@ export default function AdminUsersPage() {
           <ol className="queue-list users-list">
             {users.map(u => (
               <li key={u.id}>
-                <b>{u.role}</b>
+                <b>{ROLE_LABEL[u.role] ?? u.role}</b>
                 <span>{u.fullName} — {u.phone}{u.organization ? ` (${u.organization})` : ''}</span>
                 <small>{u.status}</small>
                 <button className="light" type="button" style={{ padding: '4px 10px', fontSize: 12 }} disabled={loading === `reset-${u.id}`} onClick={() => void resetUserPassword(u)}>{loading === `reset-${u.id}` ? '…' : 'የይለፍ ቃል አድስ'}</button>

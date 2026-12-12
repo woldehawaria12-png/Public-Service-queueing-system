@@ -15,14 +15,33 @@ function avatarSrc(url?: string | null) {
 
 const NAV_ITEMS: Record<string, { href: string; label: string; icon: string }[]> = {
   PASSENGER: [
-    { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
+    { href: '/', label: 'ዋና ገጽ', icon: '🏠' },
+    { href: '/complaints', label: 'አቤቱታዎቼ', icon: '📋' }
   ],
   SUPERVISOR: [
+    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
     { href: '/supervisor', label: 'ወረፋ አስተዳደር', icon: '🛂' },
     { href: '/supervisor/reports', label: 'ሪፖርቶች', icon: '📊' },
     { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
   ],
+  DRIVER: [
+    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
+    { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
+  ],
+  COMPLAINTS_OFFICER: [
+    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
+    { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
+  ],
+  COMPLAINTS_MANAGER: [
+    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
+    { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
+  ],
+  ORG_HEAD: [
+    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
+    { href: '/', label: 'ዋና ገጽ', icon: '🏠' }
+  ],
   ADMIN: [
+    { href: '/complaints/cases', label: 'የቅሬታ ጉዳዮች', icon: '📋' },
     { href: '/admin', label: 'ዳሽቦርድ', icon: '📊' },
     { href: '/admin/buses', label: 'አውቶቡሶች', icon: '🚌' },
     { href: '/admin/users', label: 'ተጠቃሚዎች', icon: '👥' },

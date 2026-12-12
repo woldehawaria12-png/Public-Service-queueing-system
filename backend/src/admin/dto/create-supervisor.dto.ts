@@ -1,4 +1,6 @@
-import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+
+const STAFF_ROLES = ['SUPERVISOR', 'DRIVER', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ORG_HEAD'];
 
 export class CreateSupervisorDto {
   @IsString()
@@ -20,4 +22,8 @@ export class CreateSupervisorDto {
   @IsString()
   @MaxLength(120)
   organization?: string;
+
+  @IsOptional()
+  @IsIn(STAFF_ROLES)
+  role?: string;
 }

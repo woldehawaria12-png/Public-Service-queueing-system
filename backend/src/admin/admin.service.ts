@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
-import { Prisma } from '@prisma/client';
+import { Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBusDto } from './dto/create-bus.dto';
 import { CreateSupervisorDto } from './dto/create-supervisor.dto';
@@ -15,7 +15,7 @@ export class AdminService {
 
   listUsers(role?: string) {
     const where: Prisma.UserWhereInput = {};
-    if (role === 'ADMIN' || role === 'SUPERVISOR' || role === 'PASSENGER') where.role = role;
+    if (['ADMIN', 'SUPERVISOR', 'PASSENGER', 'DRIVER', 'COMPLAINTS_OFFICER', 'COMPLAINTS_MANAGER', 'ORG_HEAD'].includes(role ?? '')) where.role = role as UserRole;
     return this.prisma.user.findMany({ where, select: USER_SELECT, orderBy: { createdAt: 'desc' } });
   }
 
@@ -31,7 +31,7 @@ export class AdminService {
         phone,
         organization: dto.organization?.trim() ?? '',
         passwordHash,
-        role: 'SUPERVISOR'
+        role: (dto.role as never) || 'SUPERVISOR'
       },
       select: USER_SELECT
     });
