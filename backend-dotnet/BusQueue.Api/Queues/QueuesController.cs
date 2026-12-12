@@ -1,0 +1,174 @@
+using BusQueue.Api.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BusQueue.Api.Queues;
+
+[ApiController]
+[Route("api/queues")]
+public class QueuesController : ControllerBase
+{
+    private const int MaxQueuePerBusPerDay = 60;
+    private const int PassengerCooldownHours = 11;
+    private static readonly TimeSpan PublicVisibility = TimeSpan.FromHours(1);
+
+    private readonly AppDbContext _db;
+
+    public QueuesController(AppDbContext db) => _db = db;
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateQueueRequest dto, CancellationToken ct)
+    {
+        if (!Guid.TryParse(dto.BusId, out var busId) || !Guid.TryParse(dto.PassengerId, out var passengerId))
+            return BadRequest(new { message = "Invalid busId or passengerId." });
+
+        try
+        {
+            var result = await _db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            {
+                await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted, ct);
+
+                // Lock the bus row to serialize queue creation for this bus.
+                var busRows = await _db.Database.SqlQuery<BusLock>($"""
+                    SELECT id, active FROM "Bus" WHERE id = {busId}::uuid FOR UPDATE
+                    """).ToListAsync(ct);
+                if (busRows.Count == 0 || !busRows[0].Active)
+                    throw new QueueException(404, new { message = "Bus not found or inactive." });
+
+                var passenger = await _db.Users.FirstOrDefaultAsync(u => u.Id == passengerId, ct);
+                if (passenger is null || passenger.Role != UserRole.PASSENGER)
+                    throw new QueueException(404, new { message = "Passenger account not found." });
+
+                var cooldownSince = DateTime.UtcNow.AddHours(-PassengerCooldownHours);
+                var recent = await _db.Queues
+                    .Where(q => q.PassengerId == passengerId && q.CreatedAt > cooldownSince)
+                    .OrderByDescending(q => q.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+                if (recent is not null)
+                {
+                    var nextAllowed = recent.CreatedAt.AddHours(PassengerCooldownHours);
+                    throw new QueueException(409, new { message = "You can create another queue only after 11 hours.", nextAllowedAt = nextAllowed });
+                }
+
+                var now = DateTime.UtcNow;
+                var serviceDate = new DateOnly(now.Year, now.Month, now.Day);
+                var count = await _db.Queues.CountAsync(q => q.BusId == busId && q.ServiceDate == serviceDate, ct);
+                if (count >= MaxQueuePerBusPerDay)
+                    throw new QueueException(409, new { message = "This bus queue has reached its limit of 60 passengers for today." });
+
+                var last = await _db.Queues
+                    .Where(q => q.BusId == busId && q.ServiceDate == serviceDate)
+                    .OrderByDescending(q => q.QueueNumber)
+                    .Select(q => (int?)q.QueueNumber)
+                    .FirstOrDefaultAsync(ct);
+                var queueNumber = (last ?? 0) + 1;
+
+                var entry = new QueueEntry
+                {
+                    Id = Guid.NewGuid(),
+                    BusId = busId,
+                    PassengerId = passengerId,
+                    ServiceDate = serviceDate,
+                    QueueNumber = queueNumber,
+                    Status = QueueStatus.WAITING,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
+                _db.Queues.Add(entry);
+                await _db.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+
+                var passengerInfo = await _db.Users.Where(u => u.Id == passengerId)
+                    .Select(u => new { u.FullName, u.Organization, u.PhotoUrl }).FirstAsync(ct);
+                var busInfo = await _db.Buses.Where(b => b.Id == busId).FirstAsync(ct);
+
+                return (object)new
+                {
+                    entry.Id,
+                    entry.QueueNumber,
+                    entry.ServiceDate,
+                    entry.Status,
+                    entry.CreatedAt,
+                    passenger = passengerInfo,
+                    bus = busInfo
+                };
+            });
+            return Ok(result);
+        }
+        catch (QueueException ex)
+        {
+            return StatusCode(ex.Status, ex.Response);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("23505") == true)
+        {
+            return Conflict(new { message = "Queue number conflict. Please retry." });
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> List([FromQuery] string? busId, CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var serviceDate = new DateOnly(now.Year, now.Month, now.Day);
+        var visibleSince = now - PublicVisibility;
+
+        var query = _db.Queues
+            .Where(q => q.ServiceDate == serviceDate && q.CreatedAt >= visibleSince);
+        if (!string.IsNullOrEmpty(busId) && Guid.TryParse(busId, out var bid))
+            query = query.Where(q => q.BusId == bid);
+
+        var rows = await query
+            .OrderBy(q => q.BusId).ThenBy(q => q.QueueNumber)
+            .Select(q => new
+            {
+                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.PhotoUrl },
+                bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
+            })
+            .ToListAsync(ct);
+        return Ok(rows);
+    }
+
+    [HttpGet("mine")]
+    public async Task<IActionResult> Mine([FromQuery] string passengerId, CancellationToken ct)
+    {
+        if (!Guid.TryParse(passengerId, out var pid))
+            return BadRequest(new { message = "passengerId query parameter is required." });
+
+        var rows = await _db.Queues
+            .Where(q => q.PassengerId == pid)
+            .OrderByDescending(q => q.CreatedAt)
+            .Take(50)
+            .Select(q => new
+            {
+                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.PhotoUrl },
+                bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
+            })
+            .ToListAsync(ct);
+        return Ok(rows);
+    }
+
+    private class BusLock
+    {
+        public Guid Id { get; set; }
+        public bool Active { get; set; }
+    }
+
+    private class QueueException : Exception
+    {
+        public int Status { get; }
+        public object Response { get; }
+        public QueueException(int status, object response) : base("queue error")
+        {
+            Status = status;
+            Response = response;
+        }
+    }
+}
+
+public class CreateQueueRequest
+{
+    public string? BusId { get; set; }
+    public string? PassengerId { get; set; }
+}

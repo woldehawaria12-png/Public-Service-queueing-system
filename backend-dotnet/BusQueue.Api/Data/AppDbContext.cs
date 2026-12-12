@@ -1,0 +1,216 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace BusQueue.Api.Data;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Bus> Buses => Set<Bus>();
+    public DbSet<QueueEntry> Queues => Set<QueueEntry>();
+    public DbSet<ComplaintCategory> ComplaintCategories => Set<ComplaintCategory>();
+    public DbSet<Complaint> Complaints => Set<Complaint>();
+    public DbSet<ComplaintAttachment> ComplaintAttachments => Set<ComplaintAttachment>();
+    public DbSet<ComplaintStatusHistory> ComplaintStatusHistories => Set<ComplaintStatusHistory>();
+    public DbSet<ComplaintInvestigation> ComplaintInvestigations => Set<ComplaintInvestigation>();
+    public DbSet<DriverResponse> DriverResponses => Set<DriverResponse>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<ComplaintFeedback> ComplaintFeedbacks => Set<ComplaintFeedback>();
+
+    protected override void OnModelCreating(ModelBuilder mb)
+    {
+        // Map to the existing Prisma-managed tables (same database, no migrations).
+        mb.Entity<User>(e =>
+        {
+            e.ToTable("User");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.FullName).HasColumnName("fullName");
+            e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(20);
+            e.Property(x => x.Organization).HasColumnName("organization");
+            e.Property(x => x.PhotoUrl).HasColumnName("photoUrl");
+            e.Property(x => x.PasswordHash).HasColumnName("passwordHash");
+            e.Property(x => x.Role).HasColumnName("role").HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+        });
+
+        mb.Entity<Bus>(e =>
+        {
+            e.ToTable("Bus");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.SideNumber).HasColumnName("sideNumber").HasMaxLength(4);
+            e.Property(x => x.PlateNumber).HasColumnName("plateNumber");
+            e.Property(x => x.BusType).HasColumnName("busType").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Route).HasColumnName("route");
+            e.Property(x => x.Capacity).HasColumnName("capacity");
+            e.Property(x => x.DriverFullName).HasColumnName("driverFullName");
+            e.Property(x => x.DriverPhone).HasColumnName("driverPhone").HasMaxLength(20);
+            e.Property(x => x.Active).HasColumnName("active");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+        });
+
+        mb.Entity<QueueEntry>(e =>
+        {
+            e.ToTable("Queue");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.QueueNumber).HasColumnName("queueNumber");
+            e.Property(x => x.ServiceDate).HasColumnName("serviceDate").HasColumnType("date");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.Property(x => x.BoardedAt).HasColumnName("boardedAt");
+            e.Property(x => x.CancelledAt).HasColumnName("cancelledAt");
+            e.Property(x => x.PassengerId).HasColumnName("passengerId").HasColumnType("uuid");
+            e.Property(x => x.BusId).HasColumnName("busId").HasColumnType("uuid");
+            e.Property(x => x.CreatedById).HasColumnName("createdById").HasColumnType("uuid");
+            e.HasOne(x => x.Passenger).WithMany().HasForeignKey(x => x.PassengerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.BusId, x.ServiceDate, x.QueueNumber }).IsUnique();
+        });
+
+        mb.Entity<ComplaintCategory>(e =>
+        {
+            e.ToTable("ComplaintCategory");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.Subcategories).HasColumnName("subcategories");
+            e.Property(x => x.Active).HasColumnName("active");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+        });
+
+        mb.Entity<Complaint>(e =>
+        {
+            e.ToTable("Complaint");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.ComplaintNumber).HasColumnName("complaintNumber");
+            e.Property(x => x.Pin).HasColumnName("pin").HasMaxLength(6);
+            e.Property(x => x.Subject).HasColumnName("subject");
+            e.Property(x => x.Description).HasColumnName("description");
+            e.Property(x => x.IncidentDate).HasColumnName("incidentDate");
+            e.Property(x => x.IncidentTime).HasColumnName("incidentTime");
+            e.Property(x => x.Location).HasColumnName("location");
+            e.Property(x => x.Route).HasColumnName("route");
+            e.Property(x => x.Severity).HasColumnName("severity").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Priority).HasColumnName("priority").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(40);
+            e.Property(x => x.Resolution).HasColumnName("resolution");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.Property(x => x.PassengerId).HasColumnName("passengerId").HasColumnType("uuid");
+            e.Property(x => x.BusId).HasColumnName("busId").HasColumnType("uuid");
+            e.Property(x => x.DriverId).HasColumnName("driverId").HasColumnType("uuid");
+            e.Property(x => x.CategoryId).HasColumnName("categoryId").HasColumnType("uuid");
+            e.Property(x => x.AssignedToId).HasColumnName("assignedToId").HasColumnType("uuid");
+            e.HasOne(x => x.Passenger).WithMany().HasForeignKey(x => x.PassengerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Driver).WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.AssignedTo).WithMany().HasForeignKey(x => x.AssignedToId).OnDelete(DeleteBehavior.SetNull);
+            e.HasMany(x => x.Attachments).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.StatusHistory).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Investigations).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.DriverResponses).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Feedback).WithOne(x => x.Complaint).HasForeignKey(x => x.ComplaintId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<ComplaintAttachment>(e =>
+        {
+            e.ToTable("ComplaintAttachment");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.FileUrl).HasColumnName("fileUrl");
+            e.Property(x => x.FileName).HasColumnName("fileName");
+            e.Property(x => x.FileType).HasColumnName("fileType");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.ComplaintId).HasColumnName("complaintId").HasColumnType("uuid");
+            e.Property(x => x.UploadedById).HasColumnName("uploadedById").HasColumnType("uuid");
+        });
+
+        mb.Entity<ComplaintStatusHistory>(e =>
+        {
+            e.ToTable("ComplaintStatusHistory");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.FromStatus).HasColumnName("fromStatus").HasConversion<string>().HasMaxLength(40);
+            e.Property(x => x.ToStatus).HasColumnName("toStatus").HasConversion<string>().HasMaxLength(40);
+            e.Property(x => x.Note).HasColumnName("note");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.ComplaintId).HasColumnName("complaintId").HasColumnType("uuid");
+            e.Property(x => x.ChangedById).HasColumnName("changedById").HasColumnType("uuid");
+            e.HasOne(x => x.ChangedBy).WithMany().HasForeignKey(x => x.ChangedById).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        mb.Entity<ComplaintInvestigation>(e =>
+        {
+            e.ToTable("ComplaintInvestigation");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.Summary).HasColumnName("summary");
+            e.Property(x => x.Allegations).HasColumnName("allegations");
+            e.Property(x => x.Objectives).HasColumnName("objectives");
+            e.Property(x => x.Activities).HasColumnName("activities");
+            e.Property(x => x.PassengerInterview).HasColumnName("passengerInterview");
+            e.Property(x => x.DriverExplanation).HasColumnName("driverExplanation");
+            e.Property(x => x.WitnessInfo).HasColumnName("witnessInfo");
+            e.Property(x => x.EvidenceCollected).HasColumnName("evidenceCollected");
+            e.Property(x => x.Findings).HasColumnName("findings");
+            e.Property(x => x.Conclusion).HasColumnName("conclusion");
+            e.Property(x => x.Recommendations).HasColumnName("recommendations");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.Property(x => x.ComplaintId).HasColumnName("complaintId").HasColumnType("uuid");
+            e.Property(x => x.InvestigatorId).HasColumnName("investigatorId").HasColumnType("uuid");
+            e.HasOne(x => x.Investigator).WithMany().HasForeignKey(x => x.InvestigatorId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        mb.Entity<DriverResponse>(e =>
+        {
+            e.ToTable("DriverResponse");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Explanation).HasColumnName("explanation");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.ComplaintId).HasColumnName("complaintId").HasColumnType("uuid");
+            e.Property(x => x.DriverId).HasColumnName("driverId").HasColumnType("uuid");
+            e.HasOne(x => x.Driver).WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Notification>(e =>
+        {
+            e.ToTable("Notification");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.Message).HasColumnName("message");
+            e.Property(x => x.Link).HasColumnName("link");
+            e.Property(x => x.Read).HasColumnName("read");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UserId).HasColumnName("userId").HasColumnType("uuid");
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<ComplaintFeedback>(e =>
+        {
+            e.ToTable("ComplaintFeedback");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Rating).HasColumnName("rating");
+            e.Property(x => x.Comment).HasColumnName("comment");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.ComplaintId).HasColumnName("complaintId").HasColumnType("uuid");
+            e.Property(x => x.PassengerId).HasColumnName("passengerId").HasColumnType("uuid");
+            e.HasOne(x => x.Passenger).WithMany().HasForeignKey(x => x.PassengerId).OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+}

@@ -1,0 +1,159 @@
+using System.ComponentModel.DataAnnotations;
+using BusQueue.Api.Auth;
+using BusQueue.Api.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BusQueue.Api.Admin;
+
+[ApiController]
+[Route("api/admin")]
+[Authorize]
+[RequireRoles("ADMIN")]
+public class AdminController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    public AdminController(AppDbContext db) => _db = db;
+
+    [HttpGet("users")]
+    public async Task<IActionResult> ListUsers([FromQuery] string? role, CancellationToken ct)
+    {
+        var query = _db.Users.AsQueryable();
+        if (!string.IsNullOrEmpty(role) && Enum.TryParse<UserRole>(role, ignoreCase: true, out var r))
+            query = query.Where(u => u.Role == r);
+        var users = await query
+            .OrderByDescending(u => u.CreatedAt)
+            .Select(u => new { u.Id, u.FullName, u.Phone, u.Organization, Role = u.Role.ToString(), Status = u.Status.ToString(), u.CreatedAt })
+            .ToListAsync(ct);
+        return Ok(users);
+    }
+
+    [HttpPost("users")]
+    public async Task<IActionResult> CreateUser([FromBody] CreateStaffRequest dto, CancellationToken ct)
+    {
+        if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role) || role == UserRole.PASSENGER)
+            return BadRequest(new { message = "Invalid role." });
+        var phone = dto.Phone?.Trim() ?? "";
+        if (await _db.Users.AnyAsync(u => u.Phone == phone, ct))
+            return Conflict(new { message = "An account with this phone number already exists." });
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            FullName = dto.FullName.Trim(),
+            Phone = phone,
+            Organization = dto.Organization?.Trim() ?? "",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 12),
+            Role = role,
+            Status = UserStatus.ACTIVE,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), Status = user.Status.ToString() });
+    }
+
+    [HttpPost("users/reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest dto, CancellationToken ct)
+    {
+        if (!Guid.TryParse(dto.UserId, out var userId)) return BadRequest(new { message = "Invalid userId." });
+        var user = await _db.Users.FindAsync(new object[] { userId }, ct);
+        if (user is null) return NotFound(new { message = "User not found." });
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, 12);
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { message = "Password reset successfully." });
+    }
+
+    [HttpPost("buses")]
+    public async Task<IActionResult> CreateBus([FromBody] CreateBusRequest dto, CancellationToken ct)
+    {
+        if (!Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var busType))
+            busType = BusType.STANDARD;
+        var bus = new Bus
+        {
+            Id = Guid.NewGuid(),
+            Name = dto.Name.Trim(),
+            SideNumber = dto.SideNumber.Trim(),
+            PlateNumber = dto.PlateNumber.Trim(),
+            BusType = busType,
+            Route = dto.Route.Trim(),
+            Capacity = dto.Capacity,
+            DriverFullName = dto.DriverFullName?.Trim(),
+            DriverPhone = dto.DriverPhone?.Trim(),
+            Active = true,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        _db.Buses.Add(bus);
+        await _db.SaveChangesAsync(ct);
+        return Ok(bus);
+    }
+
+    [HttpGet("buses")]
+    public async Task<IActionResult> ListBuses(CancellationToken ct)
+    {
+        var buses = await _db.Buses.OrderBy(b => b.SideNumber).ToListAsync(ct);
+        return Ok(buses);
+    }
+
+    [HttpPatch("buses/{id}")]
+    public async Task<IActionResult> UpdateBus(Guid id, [FromBody] UpdateBusRequest dto, CancellationToken ct)
+    {
+        var bus = await _db.Buses.FindAsync(new object[] { id }, ct);
+        if (bus is null) return NotFound(new { message = "Bus not found." });
+        if (dto.Name is not null) bus.Name = dto.Name.Trim();
+        if (dto.SideNumber is not null) bus.SideNumber = dto.SideNumber.Trim();
+        if (dto.PlateNumber is not null) bus.PlateNumber = dto.PlateNumber.Trim();
+        if (dto.BusType is not null && Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var bt)) bus.BusType = bt;
+        if (dto.Route is not null) bus.Route = dto.Route.Trim();
+        if (dto.Capacity.HasValue) bus.Capacity = dto.Capacity.Value;
+        if (dto.DriverFullName is not null) bus.DriverFullName = dto.DriverFullName.Trim();
+        if (dto.DriverPhone is not null) bus.DriverPhone = dto.DriverPhone.Trim();
+        if (dto.Active.HasValue) bus.Active = dto.Active.Value;
+        bus.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(bus);
+    }
+}
+
+public class CreateStaffRequest
+{
+    [Required] public string? FullName { get; set; }
+    [Required] public string? Phone { get; set; }
+    public string? Organization { get; set; }
+    [Required, MinLength(8)] public string? Password { get; set; }
+    [Required] public string? Role { get; set; }
+}
+
+public class ResetPasswordRequest
+{
+    [Required] public string? UserId { get; set; }
+    [Required, MinLength(8)] public string? NewPassword { get; set; }
+}
+
+public class CreateBusRequest
+{
+    [Required] public string? Name { get; set; }
+    [Required] public string? SideNumber { get; set; }
+    [Required] public string? PlateNumber { get; set; }
+    public string? BusType { get; set; }
+    [Required] public string? Route { get; set; }
+    public int Capacity { get; set; } = 60;
+    public string? DriverFullName { get; set; }
+    public string? DriverPhone { get; set; }
+}
+
+public class UpdateBusRequest
+{
+    public string? Name { get; set; }
+    public string? SideNumber { get; set; }
+    public string? PlateNumber { get; set; }
+    public string? BusType { get; set; }
+    public string? Route { get; set; }
+    public int? Capacity { get; set; }
+    public string? DriverFullName { get; set; }
+    public string? DriverPhone { get; set; }
+    public bool? Active { get; set; }
+}

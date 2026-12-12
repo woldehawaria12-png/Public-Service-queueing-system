@@ -1,0 +1,100 @@
+using System.ComponentModel.DataAnnotations;
+using BusQueue.Api.Auth;
+using BusQueue.Api.Data;
+using BusQueue.Api.Storage;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BusQueue.Api.Auth;
+
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    private readonly JwtTokenService _jwt;
+    private readonly UploadStorage _storage;
+
+    public AuthController(AppDbContext db, JwtTokenService jwt, UploadStorage storage)
+    {
+        _db = db;
+        _jwt = jwt;
+        _storage = storage;
+    }
+
+    [HttpPost("register")]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> Register([FromForm] RegisterRequest dto, IFormFile? photo, CancellationToken ct)
+    {
+        var phone = dto.Phone?.Trim() ?? "";
+        if (await _db.Users.AnyAsync(u => u.Phone == phone, ct))
+            return Conflict(new { message = "An account with this phone number already exists." });
+
+        string? photoUrl = null;
+        if (photo is not null && photo.Length > 0)
+        {
+            var filename = await _storage.SaveAsync(photo, new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }, 2 * 1024 * 1024, ct);
+            photoUrl = _storage.PublicUrl(filename);
+        }
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            FullName = dto.FullName.Trim(),
+            Phone = phone,
+            Organization = dto.Organization?.Trim() ?? "",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 12),
+            PhotoUrl = photoUrl,
+            Role = UserRole.PASSENGER,
+            Status = UserStatus.ACTIVE,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync(ct);
+
+        return Ok(new
+        {
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString() },
+            token = _jwt.Sign(user.Id, user.Role.ToString())
+        });
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest dto, CancellationToken ct)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == dto.Phone.Trim(), ct);
+        if (user is null || user.Status != UserStatus.ACTIVE || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+            return Unauthorized(new { message = "Invalid phone number or password." });
+
+        return Ok(new
+        {
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl },
+            token = _jwt.Sign(user.Id, user.Role.ToString())
+        });
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    public IActionResult Me()
+    {
+        var user = CurrentUser.From(HttpContext);
+        if (user is null) return Unauthorized();
+        return Ok(new { id = user.Id, role = user.Role });
+    }
+}
+
+public class RegisterRequest
+{
+    [Required] public string? FullName { get; set; }
+    [Required] public string? Phone { get; set; }
+    public string? Organization { get; set; }
+    [Required, MinLength(8)] public string? Password { get; set; }
+}
+
+public class LoginRequest
+{
+    [Required] public string? Phone { get; set; }
+    [Required] public string? Password { get; set; }
+}

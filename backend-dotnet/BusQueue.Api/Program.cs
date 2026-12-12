@@ -1,0 +1,120 @@
+using System.Text.Json.Serialization;
+using System.Text;
+using BusQueue.Api.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? Environment.GetEnvironmentVariable("DATABASE_URL")
+    ?? throw new InvalidOperationException("DATABASE_URL is not configured.");
+
+// Railway/Heroku-style postgres URLs need conversion to Npgsql format.
+if (connectionString.StartsWith("postgres://") || connectionString.StartsWith("postgresql://"))
+{
+    connectionString = ToNpgsqlConnectionString(connectionString);
+}
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+var jwtSecret = builder.Configuration["JWT_SECRET"]
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? throw new InvalidOperationException("JWT_SECRET is not configured.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+        };
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<BusQueue.Api.Auth.JwtTokenService>();
+builder.Services.AddSingleton<BusQueue.Api.Storage.UploadStorage>();
+builder.Services.AddScoped<BusQueue.Api.Notifications.NotificationsService>();
+
+var app = builder.Build();
+
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (BusQueue.Api.Storage.BadRequestException ex)
+    {
+        ctx.Response.StatusCode = 400;
+        await ctx.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (Microsoft.EntityFrameworkCore.DbUpdateException ex) when (ex.InnerException?.Message.Contains("duplicate key") == true || ex.InnerException?.Message.Contains("23505") == true)
+    {
+        ctx.Response.StatusCode = 409;
+        await ctx.Response.WriteAsJsonAsync(new { message = "A record with this value already exists." });
+    }
+});
+
+var frontendOrigin = builder.Configuration["FRONTEND_ORIGIN"]
+    ?? Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
+    ?? "http://localhost:3000";
+
+app.UseCors(policy => policy
+    .WithOrigins(frontendOrigin.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    .AllowAnyHeader()
+    .AllowAnyMethod());
+
+// Serve locally stored uploads (used when S3 is not configured).
+var uploadsDir = Path.Combine(app.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploadsDir);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsDir),
+    RequestPath = "/uploads"
+});
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
+
+static string ToNpgsqlConnectionString(string url)
+{
+    var uri = new Uri(url);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var user = Uri.UnescapeDataString(userInfo[0]);
+    var pass = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
+    var host = uri.Host;
+    var port = uri.Port > 0 ? uri.Port : 5432;
+    var db = uri.AbsolutePath.TrimStart('/');
+    var query = uri.Query.TrimStart('?');
+    var builder = new Npgsql.NpgsqlConnectionStringBuilder
+    {
+        Host = host,
+        Port = port,
+        Username = user,
+        Password = pass,
+        Database = db,
+        SslMode = Npgsql.SslMode.Require
+    };
+    if (!string.IsNullOrEmpty(query))
+    {
+        foreach (var pair in query.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = pair.Split('=', 2);
+            if (kv.Length == 2 && kv[0] == "sslmode")
+                builder.SslMode = Enum.Parse<Npgsql.SslMode>(kv[1], ignoreCase: true);
+        }
+    }
+    return builder.ConnectionString;
+}
