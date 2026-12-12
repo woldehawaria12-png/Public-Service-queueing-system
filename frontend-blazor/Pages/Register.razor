@@ -34,7 +34,25 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">የይለፍ ቃል * (ቢያንስ 8 ቁምፊ)</label>
-                        <input class="form-control" type="password" @bind="password" @bind:event="oninput" />
+                        <div class="input-group">
+                            <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" />
+                            <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
+                                @(showPassword ? "🙈" : "👁")
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">የይለፍ ቃል አረጋግጥ *</label>
+                        <div class="input-group">
+                            <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="confirmPassword" @bind:event="oninput" />
+                            <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
+                                @(showPassword ? "🙈" : "👁")
+                            </button>
+                        </div>
+                        @if (!string.IsNullOrEmpty(confirmPassword) && confirmPassword != password)
+                        {
+                            <div class="text-danger small mt-1">የይለፍ ቃሎች አይዛመዱም</div>
+                        }
                     </div>
                     <div class="col-12">
                         <label class="form-label">ፎቶ (አማራጭ)</label>
@@ -46,7 +64,7 @@
                     </div>
                 </div>
 
-                <button class="btn btn-primary w-100 mt-4" disabled="@(busy || string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(phone) || password.Length < 8)" @onclick="Submit">
+                <button class="btn btn-primary w-100 mt-4" disabled="@(busy || string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(phone) || password.Length < 8 || confirmPassword != password)" @onclick="Submit">
                     @(busy ? "…" : "መለያ ፍጠር")
                 </button>
                 <p class="text-center mt-3 mb-0">
@@ -62,6 +80,8 @@
     private string phone = "";
     private string organization = "";
     private string password = "";
+    private string confirmPassword = "";
+    private bool showPassword;
     private IBrowserFile? photo;
     private string? photoPreview;
     private bool busy;
@@ -91,6 +111,12 @@
     private async Task Submit()
     {
         busy = true; error = "";
+        if (password != confirmPassword)
+        {
+            error = "የይለፍ ቃሎች አይዛመዱም።";
+            busy = false;
+            return;
+        }
         try
         {
             var (ok, err) = await Auth.RegisterAsync(fullName.Trim(), phone.Trim(), password, organization.Trim(), photo);
