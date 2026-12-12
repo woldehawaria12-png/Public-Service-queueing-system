@@ -7,7 +7,10 @@
 {
     <!-- Bare page before login: no topbar, no sidebar -->
     <div class="fb-guest">
-        @Body
+        <div class="fb-guest-inner">
+            <img src="logo.jpg" alt="Bus Queue" class="fb-guest-logo" />
+            @Body
+        </div>
     </div>
 }
 else
@@ -16,7 +19,7 @@ else
     <!-- Facebook-style top navbar -->
     <header class="fb-topbar">
         <div class="fb-topbar-left">
-            <a class="fb-logo" href="/">🚌</a>
+            <a class="fb-logo" href="/"><img src="logo.jpg" alt="Bus Queue" /></a>
             <div class="fb-search">
                 <span class="fb-search-icon">🔍</span>
                 <input type="text" placeholder="ይፈልጉ…" @bind="searchText" @bind:event="oninput" />
