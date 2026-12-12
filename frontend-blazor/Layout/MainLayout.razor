@@ -63,22 +63,19 @@ else
 
                 @if (Auth.IsAuthenticated)
                 {
+                    <NavLink class="fb-side-item" href="complaints">
+                        <span class="fb-side-icon">📋</span><span>አቤቱታዎች</span>
+                    </NavLink>
+                    <NavLink class="fb-side-item" href="notifications">
+                        <span class="fb-side-icon">📢</span><span>ማስታወቂያዎች</span>
+                    </NavLink>
                     @if (Auth.HasRole("PASSENGER"))
                     {
-                        <NavLink class="fb-side-item" href="complaints">
-                            <span class="fb-side-icon">📋</span><span>አቤቱታዎቼ</span>
-                        </NavLink>
                         <NavLink class="fb-side-item" href="complaints/new">
                             <span class="fb-side-icon">➕</span><span>አዲስ አቤቱታ</span>
                         </NavLink>
                         <NavLink class="fb-side-item" href="complaints/track">
-                            <span class="fb-side-icon">🔍</span><span>አቤቱታ ክትትል</span>
-                        </NavLink>
-                    }
-                    @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
-                    {
-                        <NavLink class="fb-side-item" href="notifications">
-                            <span class="fb-side-icon">🔔</span><span>ማሳወቂያዎች</span>
+                            <span class="fb-side-icon">�</span><span>አቤቱታ ክትትል</span>
                         </NavLink>
                     }
                     @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
