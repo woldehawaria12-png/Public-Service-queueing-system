@@ -132,8 +132,6 @@ a, .btn-link {
 /* ===== Login page 2x scale ===== */
 .login-card {
     border-radius: 4px !important;
-    max-width: 640px;
-    margin: 0 auto;
 }
 
 .login-card .auth-logo {
