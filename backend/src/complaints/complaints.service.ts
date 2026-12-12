@@ -67,8 +67,24 @@ export class ComplaintsService {
   }
 
   async submit(dto: CreateComplaintDto, passengerId: string) {
-    const category = await this.prisma.complaintCategory.findUnique({ where: { id: dto.categoryId } });
-    if (!category || !category.active) throw new BadRequestException('Invalid complaint category.');
+    let categoryId = dto.categoryId;
+    if (!categoryId) {
+      const name = dto.categoryName?.trim();
+      if (!name) throw new BadRequestException('Please select or enter a complaint category.');
+      const existing = await this.prisma.complaintCategory.findFirst({ where: { name: { equals: name, mode: 'insensitive' } } });
+      if (existing) {
+        if (!existing.active) throw new BadRequestException('Invalid complaint category.');
+        categoryId = existing.id;
+      } else {
+        const created = await this.prisma.complaintCategory.create({ data: { name, subcategories: '[]' } });
+        categoryId = created.id;
+      }
+    } else {
+      const category = await this.prisma.complaintCategory.findUnique({ where: { id: categoryId } });
+      if (!category || !category.active) throw new BadRequestException('Invalid complaint category.');
+    }
+    if (!categoryId) throw new BadRequestException('Please select or enter a complaint category.');
+    const resolvedCategoryId = categoryId;
     if (dto.busId) {
       const bus = await this.prisma.bus.findUnique({ where: { id: dto.busId }, select: { id: true } });
       if (!bus) throw new BadRequestException('Selected bus does not exist.');
@@ -88,7 +104,7 @@ export class ComplaintsService {
           pin,
           subject: dto.subject.trim(),
           description: dto.description.trim(),
-          categoryId: dto.categoryId,
+          categoryId: resolvedCategoryId,
           passengerId,
           busId: dto.busId || null,
           driverId: dto.driverId || null,

@@ -18,7 +18,7 @@ export default function NewComplaintPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [buses, setBuses] = useState<Bus[]>([]);
   const [form, setForm] = useState({
-    categoryId: '', subcategory: '', subject: '', description: '', busId: '',
+    category: '', subcategory: '', subject: '', description: '', busId: '',
     route: '', incidentDate: '', incidentTime: '', location: '', severity: 'MEDIUM', priority: 'NORMAL'
   });
   const [created, setCreated] = useState<Created | null>(null);
@@ -48,7 +48,7 @@ export default function NewComplaintPage() {
     } catch { setError('ውሂብ መጫን አልተቻለም።'); }
   }
 
-  const selectedCategory = categories.find(c => c.id === form.categoryId);
+  const selectedCategory = categories.find(c => c.name.trim().toLowerCase() === form.category.trim().toLowerCase());
   const subcategories: string[] = selectedCategory ? JSON.parse(selectedCategory.subcategories || '[]') : [];
 
   async function submit(e: React.FormEvent) {
@@ -61,6 +61,9 @@ export default function NewComplaintPage() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session!.token}` },
         body: JSON.stringify({
           ...form,
+          categoryId: selectedCategory?.id,
+          categoryName: selectedCategory ? undefined : form.category.trim(),
+          category: undefined,
           busId: form.busId || undefined,
           subcategory: form.subcategory || undefined,
           route: form.route || undefined,
@@ -120,10 +123,10 @@ export default function NewComplaintPage() {
           {error && <p className="auth-error">{error}</p>}
 
           <label>የአቤቱታ ምድብ *
-            <select required value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value, subcategory: '' })}>
-              <option value="">ይምረጡ…</option>
-              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <input required maxLength={120} list="complaint-categories" value={form.category} onChange={e => setForm({ ...form, category: e.target.value, subcategory: '' })} placeholder="ምድብ ይምረጡ ወይም ይጻፉ…" />
+            <datalist id="complaint-categories">
+              {categories.map(c => <option key={c.id} value={c.name} />)}
+            </datalist>
           </label>
 
           {subcategories.length > 0 && (
@@ -164,7 +167,7 @@ export default function NewComplaintPage() {
             </label>
           </div>
 
-          <button type="submit" disabled={loading || !form.categoryId || !form.subject || form.description.length < 10} style={{ marginTop: 18, width: '100%' }}>
+          <button type="submit" disabled={loading || !form.category.trim() || !form.subject || form.description.length < 10} style={{ marginTop: 18, width: '100%' }}>
             {loading ? 'በመላክ ላይ…' : 'አቤቱታ አስገባ'}
           </button>
         </form>

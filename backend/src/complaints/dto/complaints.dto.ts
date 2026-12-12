@@ -10,7 +10,8 @@ export const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
 export const PRIORITIES = ['URGENT', 'HIGH', 'NORMAL', 'LOW'] as const;
 
 export class CreateComplaintDto {
-  @IsUUID() categoryId!: string;
+  @IsOptional() @IsUUID() categoryId?: string;
+  @IsOptional() @IsString() @MaxLength(120) categoryName?: string;
   @IsOptional() @IsString() @MaxLength(120) subcategory?: string;
   @IsString() @MinLength(3) @MaxLength(200) subject!: string;
   @IsString() @MinLength(10) @MaxLength(5000) description!: string;
