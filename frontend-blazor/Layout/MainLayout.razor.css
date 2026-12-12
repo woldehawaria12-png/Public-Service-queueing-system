@@ -129,6 +129,13 @@
     font-size: 1.2rem;
 }
 
+.fb-topbar-right {
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin-left: auto;
+}
+
 .fb-usermenu {
     position: absolute;
     top: 56px;

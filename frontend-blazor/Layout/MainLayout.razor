@@ -27,30 +27,25 @@ else
             {
                 <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
             }
-            @if (Auth.IsAuthenticated)
-            {
-                <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
-                    <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
-                </div>
-                @if (userMenuOpen)
-                {
-                    <div class="fb-usermenu">
-                        <div class="fb-usermenu-header">
-                            <div class="fb-avatar fb-avatar-lg">@Initials(Auth.Current!.User.FullName)</div>
-                            <div>
-                                <div class="fb-usermenu-name">@Auth.Current!.User.FullName</div>
-                                <div class="fb-usermenu-role">@RoleLabel(Auth.Role)</div>
-                            </div>
-                        </div>
-                        <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
-                    </div>
-                }
-            }
-            else
-            {
-                <NavLink class="fb-topnav-item" href="login" title="ግባ">🔑</NavLink>
-            }
         </nav>
+        <div class="fb-topbar-right">
+            <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
+                <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
+            </div>
+            @if (userMenuOpen)
+            {
+                <div class="fb-usermenu">
+                    <div class="fb-usermenu-header">
+                        <div class="fb-avatar fb-avatar-lg">@Initials(Auth.Current!.User.FullName)</div>
+                        <div>
+                            <div class="fb-usermenu-name">@Auth.Current!.User.FullName</div>
+                            <div class="fb-usermenu-role">@RoleLabel(Auth.Role)</div>
+                        </div>
+                    </div>
+                    <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
+                </div>
+            }
+        </div>
     </header>
 
     <div class="fb-body">
