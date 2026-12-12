@@ -23,12 +23,12 @@ else
             {
                 <NavLink class="fb-topnav-item" href="complaints" title="አቤቱታዎቼ">📋</NavLink>
             }
+        </nav>
+        <div class="fb-topbar-right">
             @if (Auth.IsAuthenticated && Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
             {
                 <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
             }
-        </nav>
-        <div class="fb-topbar-right">
             <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
                 <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
             </div>
