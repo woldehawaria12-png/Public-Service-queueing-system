@@ -1,20 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
-import { randomUUID } from 'crypto';
-import { UPLOADS_DIR, ensureUploadsDir } from '../auth/photo-upload';
+import { uploadStorage } from '../storage/upload-storage';
 
 const EVIDENCE_MIME = /^image\/(jpeg|jpg|png|webp|gif)$|^application\/pdf$/;
 
-export const evidenceStorage = diskStorage({
-  destination: (_req, _file, cb) => {
-    ensureUploadsDir();
-    cb(null, UPLOADS_DIR);
-  },
-  filename: (_req, file, cb) => {
-    cb(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`);
-  }
-});
+export const evidenceStorage = uploadStorage;
 
 type UploadedFile = { mimetype: string; originalname: string };
 

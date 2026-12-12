@@ -1,26 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
-import { diskStorage } from 'multer';
-import { extname, join } from 'path';
-import { randomUUID } from 'crypto';
-import { mkdirSync } from 'fs';
+import { uploadStorage } from '../storage/upload-storage';
 
-export const UPLOADS_DIR = join(process.cwd(), 'uploads');
+export { UPLOADS_DIR, ensureUploadsDir } from '../storage/upload-storage';
 
 const IMAGE_MIME = /^image\/(jpeg|jpg|png|webp|gif)$/;
 
-export function ensureUploadsDir() {
-  mkdirSync(UPLOADS_DIR, { recursive: true });
-}
-
-export const photoStorage = diskStorage({
-  destination: (_req, _file, cb) => {
-    ensureUploadsDir();
-    cb(null, UPLOADS_DIR);
-  },
-  filename: (_req, file, cb) => {
-    cb(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`);
-  }
-});
+export const photoStorage = uploadStorage;
 
 type UploadedFile = { mimetype: string; originalname: string };
 

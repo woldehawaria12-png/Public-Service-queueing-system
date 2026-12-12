@@ -3,6 +3,7 @@ import { ComplaintStatus, Prisma, UserRole } from '@prisma/client';
 import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { publicFileUrl } from '../storage/upload-storage';
 import { AssignComplaintDto, CreateComplaintCategoryDto, CreateComplaintDto, DriverResponseDto, FeedbackDto, InvestigationDto, UpdateComplaintStatusDto } from './dto/complaints.dto';
 
 const COMPLAINT_INCLUDE = {
@@ -424,7 +425,7 @@ export class ComplaintsService {
       data: {
         complaintId: id,
         uploadedById: user.id,
-        fileUrl: `/uploads/${file.filename}`,
+        fileUrl: publicFileUrl(file.filename),
         fileName: file.originalname,
         fileType: file.mimetype
       }

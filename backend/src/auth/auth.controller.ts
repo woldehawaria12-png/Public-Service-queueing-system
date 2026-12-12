@@ -6,6 +6,7 @@ import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { imageFileFilter, photoStorage } from './photo-upload';
+import { publicFileUrl } from '../storage/upload-storage';
 
 @Controller('auth')
 export class AuthController {
@@ -19,7 +20,7 @@ export class AuthController {
   }))
   register(@Body() dto: RegisterDto, @UploadedFile() photo?: { filename: string }) {
     if (photo && !photo.filename) throw new BadRequestException('Invalid photo upload.');
-    return this.auth.register(dto, photo ? `/uploads/${photo.filename}` : undefined);
+    return this.auth.register(dto, photo ? publicFileUrl(photo.filename) : undefined);
   }
 
   @Post('login')

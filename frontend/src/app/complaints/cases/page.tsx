@@ -280,7 +280,7 @@ export default function ComplaintCasesPage() {
                   {(selected.attachments ?? []).map(a => (
                     <li key={a.id} style={{ gridTemplateColumns: '1fr auto' }}>
                       <div>📎 {a.fileName} <span className="muted" style={{ fontSize: 12 }}>({a.fileType})</span></div>
-                      <a href={`${API_ORIGIN}${a.fileUrl}`} target="_blank" rel="noreferrer" className="admin-card-link">ክፈት</a>
+                      <a href={a.fileUrl.startsWith('http') ? a.fileUrl : `${API_ORIGIN}${a.fileUrl}`} target="_blank" rel="noreferrer" className="admin-card-link">ክፈት</a>
                     </li>
                   ))}
                 </ul>

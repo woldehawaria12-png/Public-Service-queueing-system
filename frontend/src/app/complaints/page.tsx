@@ -144,7 +144,7 @@ export default function ComplaintsPage() {
                           {(c.attachments ?? []).length === 0 ? <span className="muted"> የሉም</span> : (
                             <ul style={{ margin: '6px 0', paddingLeft: 18 }}>
                               {(c.attachments ?? []).map(a => (
-                                <li key={a.id}><a href={`${API_ORIGIN}${a.fileUrl}`} target="_blank" rel="noreferrer">📎 {a.fileName}</a></li>
+                                <li key={a.id}><a href={a.fileUrl.startsWith('http') ? a.fileUrl : `${API_ORIGIN}${a.fileUrl}`} target="_blank" rel="noreferrer">📎 {a.fileName}</a></li>
                               ))}
                             </ul>
                           )}
