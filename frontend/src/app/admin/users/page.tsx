@@ -51,8 +51,20 @@ export default function AdminUsersPage() {
       if (!raw) { router.replace('/login'); return; }
       const data = JSON.parse(raw) as Session;
       if (data.user.role !== 'ADMIN') { router.replace('/'); return; }
-      setSession(data);
-      void loadUsers(data.token);
+      // Verify the role against the server — localStorage sessions can be stale.
+      fetch(`${API}/auth/me`, { headers: { Authorization: `Bearer ${data.token}` } })
+        .then(res => res.ok ? res.json() : null)
+        .then(me => {
+          if (!me || me.role !== 'ADMIN') {
+            const fresh = { ...data, user: { ...data.user, role: me?.role ?? data.user.role } };
+            localStorage.setItem(AUTH_KEY, JSON.stringify(fresh));
+            router.replace('/');
+            return;
+          }
+          setSession(data);
+          void loadUsers(data.token);
+        })
+        .catch(() => { setSession(data); void loadUsers(data.token); });
     } catch {
       router.replace('/login');
     } finally {
