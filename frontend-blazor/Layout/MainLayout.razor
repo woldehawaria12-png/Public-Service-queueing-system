@@ -1,7 +1,6 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject AuthState Auth
-@inject NavigationManager Nav
 
 @if (!Auth.IsAuthenticated)
 {
@@ -13,114 +12,12 @@
 else
 {
 <div class="fb-app">
-    <!-- Facebook-style top navbar -->
-    <header class="fb-topbar">
-        <div class="fb-topbar-left">
-            <a class="fb-logo" href="/"><img src="logo.jpg" alt="የአውቶቡስ ወረፋ መቁረጫ" /></a>
-        </div>
-        <nav class="fb-topnav">
-            @if (Auth.IsAuthenticated && Auth.HasRole("PASSENGER"))
-            {
-                <NavLink class="fb-topnav-item" href="complaints" title="አቤቱታዎቼ">📋</NavLink>
-            }
-        </nav>
-        <div class="fb-topbar-right">
-            @if (Auth.IsAuthenticated && Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
-            {
-                <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
-            }
-            <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
-                <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
-            </div>
-            @if (userMenuOpen)
-            {
-                <div class="fb-usermenu">
-                    <div class="fb-usermenu-header">
-                        <div class="fb-avatar fb-avatar-lg">@Initials(Auth.Current!.User.FullName)</div>
-                        <div>
-                            <div class="fb-usermenu-name">@Auth.Current!.User.FullName</div>
-                            <div class="fb-usermenu-role">@RoleLabel(Auth.Role)</div>
-                        </div>
-                    </div>
-                    <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
-                </div>
-            }
-        </div>
-    </header>
+    <!-- Dashboard header (top navbar) -->
+    <DashboardHeader />
 
     <div class="fb-body">
-        <!-- Left sidebar -->
-        <aside class="fb-sidebar">
-            <nav class="fb-side-nav">
-                <NavLink class="fb-side-item" href="" Match="NavLinkMatch.All">
-                    <span class="fb-side-icon">🏠</span><span>መነሻ</span>
-                </NavLink>
-
-                @if (Auth.IsAuthenticated)
-                {
-                    <NavLink class="fb-side-item" href="queues">
-                        <span class="fb-side-icon">🎫</span><span>ወረፋ ሰሌዳ</span>
-                    </NavLink>
-                    <NavLink class="fb-side-item" href="complaints">
-                        <span class="fb-side-icon">📋</span><span>አቤቱታዎች</span>
-                    </NavLink>
-                    <NavLink class="fb-side-item" href="notifications">
-                        <span class="fb-side-icon">📢</span><span>ማስታወቂያዎች</span>
-                    </NavLink>
-                    @if (Auth.HasRole("PASSENGER"))
-                    {
-                        <NavLink class="fb-side-item" href="complaints/new">
-                            <span class="fb-side-icon">➕</span><span>አዲስ አቤቱታ</span>
-                        </NavLink>
-                        <NavLink class="fb-side-item" href="complaints/track">
-                            <span class="fb-side-icon">�</span><span>አቤቱታ ክትትል</span>
-                        </NavLink>
-                    }
-                    @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
-                    {
-                        <NavLink class="fb-side-item" href="supervisor">
-                            <span class="fb-side-icon">🚌</span><span>የወረፋ ሰሌዳ</span>
-                        </NavLink>
-                        <NavLink class="fb-side-item" href="supervisor/reports">
-                            <span class="fb-side-icon">📊</span><span>ሪፖርት</span>
-                        </NavLink>
-                    }
-                    @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
-                    {
-                        <NavLink class="fb-side-item" href="complaints/cases">
-                            <span class="fb-side-icon">🗂</span><span>የአቤቱታ ጉዳዮች</span>
-                        </NavLink>
-                    }
-                    @if (Auth.HasRole("COMPLAINTS_MANAGER"))
-                    {
-                        <NavLink class="fb-side-item" href="complaints/categories">
-                            <span class="fb-side-icon">🏷</span><span>ምድቦች</span>
-                        </NavLink>
-                    }
-                    @if (Auth.HasRole("ADMIN"))
-                    {
-                        <NavLink class="fb-side-item" href="admin">
-                            <span class="fb-side-icon">⚙</span><span>አስተዳደር</span>
-                        </NavLink>
-                        <NavLink class="fb-side-item" href="admin/users">
-                            <span class="fb-side-icon">👥</span><span>ተጠቃሚዎች</span>
-                        </NavLink>
-                        <NavLink class="fb-side-item" href="admin/buses">
-                            <span class="fb-side-icon">🚌</span><span>አውቶቡሶች</span>
-                        </NavLink>
-                    }
-                }
-                else
-                {
-                    <NavLink class="fb-side-item" href="login">
-                        <span class="fb-side-icon">🔑</span><span>ግባ</span>
-                    </NavLink>
-                    <NavLink class="fb-side-item" href="register">
-                        <span class="fb-side-icon">📝</span><span>ተመዝገብ</span>
-                    </NavLink>
-                }
-            </nav>
-        </aside>
+        <!-- Dashboard sidebar -->
+        <DashboardSidebar />
 
         <!-- Main content -->
         <main class="fb-main">
@@ -147,8 +44,6 @@ else
 }
 
 @code {
-    private bool userMenuOpen;
-
     protected override void OnInitialized()
     {
         Auth.Changed += OnAuthChanged;
@@ -157,31 +52,4 @@ else
     private void OnAuthChanged() => InvokeAsync(StateHasChanged);
 
     public void Dispose() => Auth.Changed -= OnAuthChanged;
-
-    private void ToggleUserMenu() => userMenuOpen = !userMenuOpen;
-
-    private async Task Logout()
-    {
-        userMenuOpen = false;
-        await Auth.LogoutAsync();
-        Nav.NavigateTo("/");
-    }
-
-    private static string Initials(string name)
-    {
-        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length == 0 ? "?" : string.Concat(parts.Take(2).Select(p => char.ToUpper(p[0])));
-    }
-
-    private static string RoleLabel(string role) => role switch
-    {
-        "PASSENGER" => "ተሳፋሪ",
-        "DRIVER" => "ሾፌር",
-        "SUPERVISOR" => "ተቆጣጣሪ",
-        "COMPLAINTS_OFFICER" => "የቅሬታ ኦፊሰር",
-        "COMPLAINTS_MANAGER" => "የቅሬታ ሥራ አስኪያጅ",
-        "ORG_HEAD" => "የድርጅት ሀላፊ",
-        "ADMIN" => "አስተዳዳሪ",
-        _ => role
-    };
 }

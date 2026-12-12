@@ -1,0 +1,73 @@
+@inject AuthState Auth
+
+<aside class="fb-sidebar">
+    <nav class="fb-side-nav">
+        <NavLink class="fb-side-item" href="" Match="NavLinkMatch.All">
+            <span class="fb-side-icon">🏠</span><span>መነሻ</span>
+        </NavLink>
+
+        @if (Auth.IsAuthenticated)
+        {
+            <NavLink class="fb-side-item" href="queues">
+                <span class="fb-side-icon">🎫</span><span>ወረፋ ሰሌዳ</span>
+            </NavLink>
+            <NavLink class="fb-side-item" href="complaints">
+                <span class="fb-side-icon">📋</span><span>አቤቱታዎች</span>
+            </NavLink>
+            <NavLink class="fb-side-item" href="notifications">
+                <span class="fb-side-icon">📢</span><span>ማስታወቂያዎች</span>
+            </NavLink>
+            @if (Auth.HasRole("PASSENGER"))
+            {
+                <NavLink class="fb-side-item" href="complaints/new">
+                    <span class="fb-side-icon">➕</span><span>አዲስ አቤቱታ</span>
+                </NavLink>
+                <NavLink class="fb-side-item" href="complaints/track">
+                    <span class="fb-side-icon">🔍</span><span>አቤቱታ ክትትል</span>
+                </NavLink>
+            }
+            @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
+            {
+                <NavLink class="fb-side-item" href="supervisor">
+                    <span class="fb-side-icon">🚌</span><span>የወረፋ ሰሌዳ</span>
+                </NavLink>
+                <NavLink class="fb-side-item" href="supervisor/reports">
+                    <span class="fb-side-icon">📊</span><span>ሪፖርት</span>
+                </NavLink>
+            }
+            @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+            {
+                <NavLink class="fb-side-item" href="complaints/cases">
+                    <span class="fb-side-icon">🗂</span><span>የአቤቱታ ጉዳዮች</span>
+                </NavLink>
+            }
+            @if (Auth.HasRole("COMPLAINTS_MANAGER"))
+            {
+                <NavLink class="fb-side-item" href="complaints/categories">
+                    <span class="fb-side-icon">🏷</span><span>ምድቦች</span>
+                </NavLink>
+            }
+            @if (Auth.HasRole("ADMIN"))
+            {
+                <NavLink class="fb-side-item" href="admin">
+                    <span class="fb-side-icon">⚙</span><span>አስተዳደር</span>
+                </NavLink>
+                <NavLink class="fb-side-item" href="admin/users">
+                    <span class="fb-side-icon">👥</span><span>ተጠቃሚዎች</span>
+                </NavLink>
+                <NavLink class="fb-side-item" href="admin/buses">
+                    <span class="fb-side-icon">🚌</span><span>አውቶቡሶች</span>
+                </NavLink>
+            }
+        }
+        else
+        {
+            <NavLink class="fb-side-item" href="login">
+                <span class="fb-side-icon">🔑</span><span>ግባ</span>
+            </NavLink>
+            <NavLink class="fb-side-item" href="register">
+                <span class="fb-side-icon">📝</span><span>ተመዝገብ</span>
+            </NavLink>
+        }
+    </nav>
+</aside>
