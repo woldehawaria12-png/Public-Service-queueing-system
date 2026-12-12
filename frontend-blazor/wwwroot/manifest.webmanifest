@@ -1,6 +1,6 @@
 {
-  "name": "Bus Queue — የአውቶቡስ ወረፋ ሰሌዳ",
-  "short_name": "Bus Queue",
+  "name": "የአውቶቡስ ወረፋ መቁረጫ",
+  "short_name": "ወረፋ መቁረጫ",
   "id": "./",
   "start_url": "./",
   "display": "standalone",
