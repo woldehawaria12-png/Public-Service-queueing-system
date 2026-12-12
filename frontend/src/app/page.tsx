@@ -116,7 +116,7 @@ export default function HomePage() {
       <section className="ticket-card">
         <div className="ticket-number">{String(activeTicket.queueNumber).padStart(4, '0')}</div>
         <div className="ticket-photo">
-          {photoSrc(activeTicket.passenger?.photoUrl) ? <img src={photoSrc(activeTicket.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
+          {photoSrc(activeTicket.passenger?.photoUrl) ? <img src={photoSrc(activeTicket.passenger?.photoUrl) ?? ''} alt="" onError={e => { e.currentTarget.outerHTML = '<span>👤</span>'; }} /> : <span>👤</span>}
         </div>
         <div className="ticket-info">
           <h2>{activeTicket.passenger?.fullName || session.user.fullName}</h2>
@@ -148,7 +148,7 @@ export default function HomePage() {
                   <td>
                     <span className="queue-row-passenger">
                       <span className="queue-row-photo">
-                        {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" /> : <span>👤</span>}
+                        {photoSrc(q.passenger?.photoUrl) ? <img src={photoSrc(q.passenger?.photoUrl) ?? ''} alt="" onError={e => { e.currentTarget.outerHTML = '<span>👤</span>'; }} /> : <span>👤</span>}
                       </span>
                       <span>{q.passenger?.fullName || 'ተሳፋሪ'}<br /><small className="muted">{q.passenger?.organization || '—'}</small></span>
                     </span>

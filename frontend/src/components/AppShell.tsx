@@ -114,7 +114,7 @@ export default function AppShell({ user, onLogout, children }: { user: ShellUser
               {unread > 0 && <span style={{ position: 'absolute', top: -6, right: -8, background: '#e11d48', color: '#fff', borderRadius: 999, fontSize: 10, fontWeight: 800, padding: '1px 5px', minWidth: 16, textAlign: 'center' }}>{unread > 99 ? '99+' : unread}</span>}
             </Link>
             {avatarSrc(user.photoUrl)
-              ? <img src={avatarSrc(user.photoUrl) ?? ''} alt="" className="topbar-avatar" />
+              ? <img src={avatarSrc(user.photoUrl) ?? ''} alt="" className="topbar-avatar" onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.insertAdjacentHTML('afterend', '<span class="topbar-avatar topbar-avatar-fallback">👤</span>'); }} />
               : <span className="topbar-avatar topbar-avatar-fallback">👤</span>}
             <span className="user-name">{user.fullName}</span>
             <button className="link-btn" type="button" onClick={onLogout}>ውጣ</button>

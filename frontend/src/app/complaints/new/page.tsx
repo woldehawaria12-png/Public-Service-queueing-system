@@ -40,7 +40,7 @@ export default function NewComplaintPage() {
   async function load(token: string) {
     try {
       const [cRes, bRes] = await Promise.all([
-        fetch(`${API}/complaints/categories`),
+        fetch(`${API}/complaints/categories`, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`${API}/buses`, { headers: { Authorization: `Bearer ${token}` } })
       ]);
       if (cRes.ok) setCategories(await cRes.json());

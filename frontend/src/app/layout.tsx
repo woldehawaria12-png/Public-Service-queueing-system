@@ -13,6 +13,9 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'default',
     title: 'ወረፋ'
+  },
+  other: {
+    'mobile-web-app-capable': 'yes'
   }
 };
 
