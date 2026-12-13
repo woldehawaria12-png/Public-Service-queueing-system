@@ -11,6 +11,8 @@
 }
 else
 {
+    @if (created is null)
+    {
     <div class="cn-header">
         <div class="cn-header-icon">📋</div>
         <div>
@@ -94,6 +96,7 @@ else
             <a class="cn-cancel" href="complaints">ሰርዝ</a>
         </div>
     </div>
+    }
 
     @if (created is not null)
     {
