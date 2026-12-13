@@ -60,21 +60,6 @@ builder.Services.AddScoped<BusQueue.Api.Notifications.NotificationsService>();
 
 var app = builder.Build();
 
-app.Use(async (ctx, next) =>
-{
-    try { await next(); }
-    catch (BusQueue.Api.Storage.BadRequestException ex)
-    {
-        ctx.Response.StatusCode = 400;
-        await ctx.Response.WriteAsJsonAsync(new { message = ex.Message });
-    }
-    catch (Microsoft.EntityFrameworkCore.DbUpdateException ex) when (ex.InnerException?.Message.Contains("duplicate key") == true || ex.InnerException?.Message.Contains("23505") == true)
-    {
-        ctx.Response.StatusCode = 409;
-        await ctx.Response.WriteAsJsonAsync(new { message = "A record with this value already exists." });
-    }
-});
-
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
     ?? builder.Configuration["FRONTEND_ORIGIN"]
     ?? "";
@@ -88,6 +73,26 @@ app.UseCors(policy =>
     var p = policy.AllowAnyHeader().AllowAnyMethod();
     if (allowedOrigins.Length > 0) p.WithOrigins(allowedOrigins);
     else p.AllowAnyOrigin();
+});
+
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (BusQueue.Api.Storage.BadRequestException ex)
+    {
+        ctx.Response.StatusCode = 400;
+        await ctx.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
+    catch (Microsoft.EntityFrameworkCore.DbUpdateException ex) when (ex.InnerException?.Message.Contains("duplicate key") == true || ex.InnerException?.Message.Contains("23505") == true)
+    {
+        ctx.Response.StatusCode = 409;
+        await ctx.Response.WriteAsJsonAsync(new { message = "A record with this value already exists." });
+    }
+    catch (Exception ex)
+    {
+        ctx.Response.StatusCode = 500;
+        await ctx.Response.WriteAsJsonAsync(new { message = ex.Message });
+    }
 });
 
 // Serve locally stored uploads (used when S3 is not configured).
