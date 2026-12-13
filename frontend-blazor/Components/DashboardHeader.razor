@@ -67,7 +67,8 @@
             <NavLink class="fb-drawer-item" href="" Match="NavLinkMatch.All" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> መነሻ</NavLink>
             <NavLink class="fb-drawer-item" href="queues" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ወረፋ ሰሌዳ</NavLink>
             <NavLink class="fb-drawer-item" href="complaints" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታዎች</NavLink>
-            <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማስታወቂያዎች</NavLink>
+            <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማሳወቂያዎች</NavLink>
+            <NavLink class="fb-drawer-item" href="announcements" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማስታወቂያዎች</NavLink>
             @if (Auth.HasRole("PASSENGER"))
             {
                 <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አዲስ አቤቱታ</NavLink>

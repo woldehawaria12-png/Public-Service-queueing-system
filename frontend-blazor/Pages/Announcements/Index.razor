@@ -1,0 +1,87 @@
+@page "/announcements"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>ማስታወቂያዎች</PageTitle>
+
+<div class="ann-page">
+    <div class="ann-page-header">
+        <h1>📢 ማስታወቂያዎች</h1>
+        @if (CanCreate)
+        {
+            <button class="btn btn-primary btn-sm" @onclick="() => formOpen = !formOpen">
+                @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ማስታወቂያ")
+            </button>
+        }
+    </div>
+
+    @if (CanCreate && formOpen)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+                @if (!string.IsNullOrEmpty(success)) { <div class="alert alert-success py-2">@success</div> }
+                <div class="mb-2">
+                    <input class="form-control" @bind="title" placeholder="ርዕስ *" maxlength="200" />
+                </div>
+                <div class="mb-2">
+                    <textarea class="form-control" rows="3" @bind="message" placeholder="መልዕክት *" maxlength="1000"></textarea>
+                </div>
+                <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(message))" @onclick="Create">
+                    @(busy ? "…" : "ላክ")
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="ann-list-page">
+        @foreach (var a in announcements)
+        {
+            <div class="ann-item">
+                <div class="ann-item-head">
+                    <b>@a.Title</b>
+                    <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
+                </div>
+                <div class="ann-item-body">@a.Message</div>
+            </div>
+        }
+        @if (announcements.Count == 0)
+        {
+            <div class="ent-empty">ምንም ማስታወቂያ የለም</div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<Announcement> announcements = new();
+    private string title = "";
+    private string message = "";
+    private bool busy;
+    private bool formOpen;
+    private string error = "";
+    private string success = "";
+
+    private bool CanCreate => Auth.HasRole("ORG_HEAD", "SUPERVISOR", "DRIVER");
+
+    protected override async Task OnInitializedAsync()
+    {
+        announcements = await Api.GetAnnouncementsAsync();
+    }
+
+    private async Task Create()
+    {
+        busy = true; error = ""; success = "";
+        try
+        {
+            var (ok, err) = await Api.CreateAnnouncementAsync(title.Trim(), message.Trim());
+            if (ok)
+            {
+                success = "ማስታወቂያው ተልኳል — ተሳፋሪዎች ተሳድተዋል።";
+                title = ""; message = ""; formOpen = false;
+                announcements = await Api.GetAnnouncementsAsync();
+            }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+}
