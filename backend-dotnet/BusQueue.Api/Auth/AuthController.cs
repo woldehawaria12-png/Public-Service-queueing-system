@@ -56,7 +56,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString() },
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl },
             token = _jwt.Sign(user.Id, user.Role.ToString())
         });
     }
