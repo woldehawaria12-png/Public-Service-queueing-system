@@ -5,6 +5,8 @@
 
 <PageTitle>ዳሽቦርድ</PageTitle>
 
+@if (Auth.IsAuthenticated)
+{
 <!-- ===== Enterprise dashboard header ===== -->
 <div class="ent-header">
     <div class="ent-header-left">
@@ -250,6 +252,7 @@
             <span class="ent-action-text">አውቶቡሶች</span>
         </a>
     </div>
+}
 }
 
 @code {
