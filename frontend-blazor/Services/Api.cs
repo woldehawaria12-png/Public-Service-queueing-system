@@ -203,6 +203,20 @@ public class Api
         return await SendAsync<TrackedComplaint>(req);
     }
 
+    public async Task<List<Announcement>> GetAnnouncementsAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<Announcement>>("announcements", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error)> CreateAnnouncementAsync(string title, string message)
+    {
+        var req = Req(HttpMethod.Post, "announcements");
+        req.Content = JsonContent.Create(new { title, message });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     public async Task<ComplaintSummary?> GetComplaintSummaryAsync()
     {
         return await _http.GetFromJsonAsync<ComplaintSummary>("complaints/summary", _json);

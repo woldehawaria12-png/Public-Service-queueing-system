@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<DriverResponse> DriverResponses => Set<DriverResponse>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<ComplaintFeedback> ComplaintFeedbacks => Set<ComplaintFeedback>();
+    public DbSet<Announcement> Announcements => Set<Announcement>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -211,6 +212,19 @@ public class AppDbContext : DbContext
             e.Property(x => x.ComplaintId).HasColumnName("complaintId").HasColumnType("uuid");
             e.Property(x => x.PassengerId).HasColumnName("passengerId").HasColumnType("uuid");
             e.HasOne(x => x.Passenger).WithMany().HasForeignKey(x => x.PassengerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<Announcement>(e =>
+        {
+            e.ToTable("Announcement");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.Message).HasColumnName("message");
+            e.Property(x => x.Active).HasColumnName("active");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.CreatedById).HasColumnName("createdById").HasColumnType("uuid");
+            e.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

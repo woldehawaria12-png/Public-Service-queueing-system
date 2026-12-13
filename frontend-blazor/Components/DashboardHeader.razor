@@ -12,7 +12,7 @@
     <div class="fb-topbar-right">
         @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
         {
-            <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
+            <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔@if (unread > 0) { <span class="fb-bell-badge">@unread</span> }</NavLink>
         }
         @if (Auth.Current is not null)
         {
@@ -104,6 +104,13 @@
     private bool menuOpen;
     private bool photoBroken;
     private bool photoBusy;
+    private int unread;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Auth.IsAuthenticated)
+            unread = await Api.GetUnreadCountAsync();
+    }
 
     private async Task OnPhotoSelected(InputFileChangeEventArgs e)
     {

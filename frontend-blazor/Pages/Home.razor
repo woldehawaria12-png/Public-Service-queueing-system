@@ -57,6 +57,51 @@
     }
 </div>
 
+<!-- ===== Announcements ===== -->
+<div class="ent-panel ann-panel">
+    <div class="ent-panel-header">
+        <h2>📢 ማስታወቂያዎች</h2>
+    </div>
+
+    @if (CanCreateAnnouncement)
+    {
+        <div class="ann-form">
+            @if (!string.IsNullOrEmpty(annError)) { <div class="alert alert-danger py-2">@annError</div> }
+            @if (!string.IsNullOrEmpty(annSuccess)) { <div class="alert alert-success py-2">@annSuccess</div> }
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input class="form-control" @bind="annTitle" placeholder="ርዕስ *" maxlength="200" />
+                </div>
+                <div class="col-md-6">
+                    <input class="form-control" @bind="annMessage" placeholder="መልዕክት *" maxlength="1000" />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" disabled="@(annBusy || string.IsNullOrWhiteSpace(annTitle) || string.IsNullOrWhiteSpace(annMessage))" @onclick="CreateAnnouncement">
+                        @(annBusy ? "…" : "ላክ")
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="ann-list">
+        @foreach (var a in announcements)
+        {
+            <div class="ann-item">
+                <div class="ann-item-head">
+                    <b>@a.Title</b>
+                    <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
+                </div>
+                <div class="ann-item-body">@a.Message</div>
+            </div>
+        }
+        @if (announcements.Count == 0)
+        {
+            <div class="ent-empty">ምንም ማስታወቂያ የለም</div>
+        }
+    </div>
+</div>
+
 <div class="ent-grid">
     <!-- ===== Queue per bus — data table + bar stats ===== -->
     <div class="ent-panel">
@@ -170,6 +215,14 @@
     private List<Complaint> myComplaints = new();
     private ComplaintSummary? summary;
     private int unreadCount;
+    private List<Announcement> announcements = new();
+    private string annTitle = "";
+    private string annMessage = "";
+    private bool annBusy;
+    private string annError = "";
+    private string annSuccess = "";
+
+    private bool CanCreateAnnouncement => Auth.HasRole("ORG_HEAD", "SUPERVISOR", "DRIVER");
 
     private bool IsStaff => Auth.HasRole("ADMIN", "SUPERVISOR", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER");
 
@@ -224,11 +277,29 @@
             buses = await Api.GetBusesAsync();
             myComplaints = await Api.GetMyComplaintsAsync();
             unreadCount = await Api.GetUnreadCountAsync();
+            announcements = await Api.GetAnnouncementsAsync();
             if (IsStaff)
                 summary = await Api.GetComplaintSummaryAsync();
             BuildStats();
         }
         catch { }
+    }
+
+    private async Task CreateAnnouncement()
+    {
+        annBusy = true; annError = ""; annSuccess = "";
+        try
+        {
+            var (ok, err) = await Api.CreateAnnouncementAsync(annTitle.Trim(), annMessage.Trim());
+            if (ok)
+            {
+                annSuccess = "ማስታወቂያው ተልኳል — ተሳፋሪዎች ተሳድተዋል።";
+                annTitle = ""; annMessage = "";
+                announcements = await Api.GetAnnouncementsAsync();
+            }
+            else annError = err;
+        }
+        finally { annBusy = false; }
     }
 
     private void BuildStats()

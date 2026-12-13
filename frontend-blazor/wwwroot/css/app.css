@@ -774,6 +774,69 @@ code {
     flex-shrink: 0;
 }
 
+.fb-bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    background: #e0245e;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+}
+
+.fb-topnav-item {
+    position: relative;
+}
+
+.ann-panel {
+    margin-bottom: 1.25rem;
+}
+
+.ann-form {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #eef2f6;
+    margin-bottom: 0.75rem;
+}
+
+.ann-list {
+    padding: 0 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.ann-item {
+    background: #f6f9fc;
+    border: 1px solid #e6edf4;
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+}
+
+.ann-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.ann-item-head b {
+    color: #1877f2;
+}
+
+.ann-item-body {
+    color: #34495e;
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+}
+
 
 .app-loading {
     display: flex;

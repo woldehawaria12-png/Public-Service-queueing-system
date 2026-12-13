@@ -184,3 +184,14 @@ public class ComplaintFeedback
     public Complaint? Complaint { get; set; }
     public User? Passenger { get; set; }
 }
+
+public class Announcement
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Message { get; set; } = "";
+    public bool Active { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public Guid CreatedById { get; set; }
+    public User? CreatedBy { get; set; }
+}

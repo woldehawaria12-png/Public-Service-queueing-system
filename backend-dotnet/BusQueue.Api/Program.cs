@@ -60,6 +60,21 @@ builder.Services.AddScoped<BusQueue.Api.Notifications.NotificationsService>();
 
 var app = builder.Build();
 
+// Ensure the Announcement table exists (Prisma-managed DB has no migrations for it).
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BusQueue.Api.Data.AppDbContext>();
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""Announcement"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""title"" text NOT NULL,
+            ""message"" text NOT NULL,
+            ""active"" boolean NOT NULL DEFAULT true,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            ""createdById"" uuid NULL
+        );");
+}
+
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
     ?? builder.Configuration["FRONTEND_ORIGIN"]
     ?? "";
