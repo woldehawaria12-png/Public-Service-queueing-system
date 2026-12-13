@@ -46,6 +46,7 @@ public class ComplaintsController : ControllerBase
     private UserRole Role => Enum.Parse<UserRole>(AuthUser.Role);
 
     private IQueryable<Complaint> WithIncludes() => _db.Complaints
+        .AsSplitQuery()
         .Include(c => c.Passenger)
         .Include(c => c.Bus)
         .Include(c => c.Driver)
