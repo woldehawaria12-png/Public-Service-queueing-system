@@ -14,6 +14,8 @@
         {
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
         }
+        @if (Auth.Current is not null)
+        {
         <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
             @if (ShowPhoto(Auth.Current?.User.PhotoUrl))
             {
@@ -47,6 +49,7 @@
                 </label>
                 <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
             </div>
+        }
         }
     </div>
 </header>
