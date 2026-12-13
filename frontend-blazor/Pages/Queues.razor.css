@@ -12,10 +12,31 @@
 .ticket-header {
     background: #1877f2;
     color: #fff;
-    text-align: center;
-    padding: 14px;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+}
+
+.ticket-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.6);
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.ticket-inst-name {
+    font-weight: 800;
     font-size: 1.05rem;
+    line-height: 1.2;
+}
+
+.ticket-inst-sub {
+    font-size: 0.78rem;
+    opacity: 0.85;
 }
 
 .ticket-body {
@@ -40,9 +61,46 @@
     .ticket-body::before { top: -1px; transform: scaleY(-1); }
     .ticket-body::after { bottom: -1px; }
 
+.ticket-person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
 .ticket-photo-wrap {
-    margin-top: -44px;
-    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.ticket-person-info {
+    text-align: left;
+    min-width: 0;
+}
+
+.ticket-id {
+    font-size: 0.82rem;
+    color: #65676b;
+    margin-top: 2px;
+}
+
+.ticket-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    background: #f0f2f5;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1a1a2e;
+    flex-wrap: wrap;
+}
+
+.ticket-meta-item {
+    white-space: nowrap;
 }
 
 .ticket-photo {
@@ -69,14 +127,15 @@
 }
 
 .ticket-name {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    margin-top: 4px;
+    text-align: left;
 }
 
 .ticket-org {
-    font-size: 0.9rem;
-    margin-bottom: 8px;
+    font-size: 0.88rem;
+    color: #65676b;
+    text-align: left;
 }
 
 .ticket-bus {

@@ -34,27 +34,40 @@
             {
                 <div class="ticket-card">
                     <div class="ticket-header">
-                        <span>🎫</span> የእርስዎ ወረፋ ተፈጥሯል!
+                        <img src="logo.jpg" class="ticket-logo" alt="Institution logo" />
+                        <div class="ticket-inst">
+                            <div class="ticket-inst-name">@created.Passenger?.Organization</div>
+                            <div class="ticket-inst-sub">የአውቶቡስ ወረፋ መቁረጫ ሲስተም</div>
+                        </div>
                     </div>
                     <div class="ticket-body">
-                        <div class="ticket-photo-wrap">
-                            @if (!string.IsNullOrEmpty(PhotoUrl(created.Passenger?.PhotoUrl)))
-                            {
-                                <img src="@PhotoUrl(created.Passenger?.PhotoUrl)" class="ticket-photo" alt="@created.Passenger?.FullName" />
-                            }
-                            else
-                            {
-                                <div class="ticket-photo ticket-photo-initials">@Initials(created.Passenger?.FullName)</div>
-                            }
+                        <div class="ticket-person">
+                            <div class="ticket-photo-wrap">
+                                @if (!string.IsNullOrEmpty(PhotoUrl(created.Passenger?.PhotoUrl)))
+                                {
+                                    <img src="@PhotoUrl(created.Passenger?.PhotoUrl)" class="ticket-photo" alt="@created.Passenger?.FullName" />
+                                }
+                                else
+                                {
+                                    <div class="ticket-photo ticket-photo-initials">@Initials(created.Passenger?.FullName)</div>
+                                }
+                            </div>
+                            <div class="ticket-person-info">
+                                <div class="ticket-name">@created.Passenger?.FullName</div>
+                                <div class="ticket-org">@created.Passenger?.Organization</div>
+                                <div class="ticket-id">መለያ ቁጥር: @created.Passenger?.Phone</div>
+                            </div>
                         </div>
-                        <div class="ticket-number">@created.QueueNumber</div>
-                        <div class="ticket-name">@created.Passenger?.FullName</div>
-                        <div class="ticket-org text-muted">@created.Passenger?.Organization</div>
+                        <div class="ticket-number">@created.QueueNumber.ToString("D4")</div>
+                        <div class="ticket-meta">
+                            <div class="ticket-meta-item">📅 @FormatDate(created.CreatedAt)</div>
+                            <div class="ticket-meta-item">🕐 @FormatTime(created.CreatedAt)</div>
+                            <div class="ticket-meta-item">@TicketStatusLabel(created.Status)</div>
+                        </div>
                         <div class="ticket-bus">
                             🚌 @created.Bus?.SideNumber — @created.Bus?.Name<br />
                             <small class="text-muted">@created.Bus?.Route</small>
                         </div>
-                        <span class="badge bg-success mt-2">@StatusLabel(created.Status)</span>
                     </div>
                     <div class="ticket-footer">ይህን ቁጥር ይዘው ይጠብቁ — ሲደርስዎ ይጠራሉ</div>
                 </div>
@@ -187,4 +200,27 @@ else
         "CANCELLED" => "ተሰርዟል",
         _ => s
     };
+
+    private static string TicketStatusLabel(string s) => s switch
+    {
+        "WAITING" => "Waiting",
+        "BOARDING" => "Called",
+        "BOARDED" or "COMPLETED" => "Completed",
+        "CANCELLED" => "Cancelled",
+        _ => "Active"
+    };
+
+    private static string FormatDate(string iso)
+    {
+        if (DateTime.TryParse(iso, out var dt))
+            return dt.ToLocalTime().ToString("dd/MM/yyyy");
+        return "-";
+    }
+
+    private static string FormatTime(string iso)
+    {
+        if (DateTime.TryParse(iso, out var dt))
+            return dt.ToLocalTime().ToString("HH:mm:ss");
+        return "-";
+    }
 }
