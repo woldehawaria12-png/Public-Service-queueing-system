@@ -5,75 +5,254 @@
 
 <PageTitle>ዳሽቦርድ</PageTitle>
 
-<!-- Dashboard header -->
-<div class="dash-header">
-    <div>
-        <h1 class="dash-greeting">ሰላም, @Auth.Current!.User.FullName 👋</h1>
-        <span class="badge bg-primary">@RoleLabel(Auth.Role)</span>
+<!-- ===== Enterprise dashboard header ===== -->
+<div class="ent-header">
+    <div class="ent-header-left">
+        <h1 class="ent-greeting">ሰላም, @FirstName(Auth.Current!.User.FullName) 👋</h1>
+        <div class="ent-subtitle">
+            <span class="badge ent-role-badge">@RoleLabel(Auth.Role)</span>
+            <span class="ent-org">@Auth.Current!.User.Organization</span>
+        </div>
     </div>
-    <div class="dash-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</div>
+    <div class="ent-header-right">
+        <div class="ent-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</div>
+        <div class="ent-time">@DateTime.Now.ToString("HH:mm")</div>
+    </div>
 </div>
 
-<!-- Stat cards -->
-<div class="dash-stats">
-    <a class="dash-stat" href="queues">
-        <div class="dash-stat-icon">🚌</div>
-        <div>
-            <div class="dash-stat-value">@queues.Count</div>
-            <div class="dash-stat-label">የዛሬ ወረፋዎች</div>
+<!-- ===== KPI stat cards ===== -->
+<div class="ent-kpis">
+    <div class="ent-kpi">
+        <div class="ent-kpi-icon kpi-blue">🚌</div>
+        <div class="ent-kpi-body">
+            <div class="ent-kpi-value">@todayQueues.Count</div>
+            <div class="ent-kpi-label">የዛሬ ወረፋዎች</div>
         </div>
-    </a>
-    <a class="dash-stat" href="complaints">
-        <div class="dash-stat-icon">📋</div>
-        <div>
-            <div class="dash-stat-value">@myComplaints.Count</div>
-            <div class="dash-stat-label">የእኔ አቤቱታዎች</div>
+    </div>
+    <div class="ent-kpi">
+        <div class="ent-kpi-icon kpi-green">🎫</div>
+        <div class="ent-kpi-body">
+            <div class="ent-kpi-value">@myActiveQueue</div>
+            <div class="ent-kpi-label">ንቁ ወረፋዎቼ</div>
         </div>
-    </a>
-    <a class="dash-stat" href="notifications">
-        <div class="dash-stat-icon">🔔</div>
-        <div>
-            <div class="dash-stat-value">@unreadCount</div>
-            <div class="dash-stat-label">ያልተነበቡ ማስታወቂያዎች</div>
+    </div>
+    <div class="ent-kpi">
+        <div class="ent-kpi-icon kpi-orange">📋</div>
+        <div class="ent-kpi-body">
+            <div class="ent-kpi-value">@myComplaints.Count</div>
+            <div class="ent-kpi-label">የእኔ አቤቱታዎች</div>
         </div>
-    </a>
-    <a class="dash-stat" href="queues">
-        <div class="dash-stat-icon">➕</div>
-        <div>
-            <div class="dash-stat-value">@myActiveQueue</div>
-            <div class="dash-stat-label">ንቁ ወረፋዎቼ</div>
+    </div>
+    <div class="ent-kpi">
+        <div class="ent-kpi-icon kpi-red">🔔</div>
+        <div class="ent-kpi-body">
+            <div class="ent-kpi-value">@unreadCount</div>
+            <div class="ent-kpi-label">ያልተነበቡ ማስታወቂያዎች</div>
         </div>
-    </a>
+    </div>
+    @if (IsStaff)
+    {
+        <div class="ent-kpi">
+            <div class="ent-kpi-icon kpi-purple">🚌</div>
+            <div class="ent-kpi-body">
+                <div class="ent-kpi-value">@buses.Count</div>
+                <div class="ent-kpi-label">ንቁ አውቶቡሶች</div>
+            </div>
+        </div>
+        <div class="ent-kpi">
+            <div class="ent-kpi-icon kpi-teal">📊</div>
+            <div class="ent-kpi-body">
+                <div class="ent-kpi-value">@complaintTotal</div>
+                <div class="ent-kpi-label">ጠቅላላ አቤቱታዎች</div>
+            </div>
+        </div>
+    }
 </div>
 
-<!-- Quick actions -->
-<h5 class="mb-3">አገልግሎቶች</h5>
-<div class="dash-actions">
-    <a class="dash-action" href="queues">
-        <span class="dash-action-icon">🎫</span>
-        <span class="dash-action-text">ወረፋ ያስይዙ / ይመልከቱ</span>
+<div class="ent-grid">
+    <!-- ===== Queue per bus — data table + bar stats ===== -->
+    <div class="ent-panel">
+        <div class="ent-panel-header">
+            <h2>ወረፋ በአውቶቡር ላይ</h2>
+            <a href="queues" class="ent-panel-link">ሙሉ ሰሌዳ →</a>
+        </div>
+        <div class="ent-table-wrap">
+            <table class="ent-table">
+                <thead>
+                    <tr>
+                        <th>አውቶቡር</th>
+                        <th>የጎን ቁጥር</th>
+                        <th class="text-end">በመጠባበቅ ላይ</th>
+                        <th class="text-end">የተሳፈሩ</th>
+                        <th style="width: 30%">ክብደት</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in busQueueStats)
+                    {
+                        <tr>
+                            <td>
+                                <div class="ent-bus-name">@row.BusName</div>
+                                <div class="ent-bus-route">@row.Route</div>
+                            </td>
+                            <td>@row.SideNumber</td>
+                            <td class="text-end"><span class="ent-count waiting">@row.Waiting</span></td>
+                            <td class="text-end"><span class="ent-count boarded">@row.Boarded</span></td>
+                            <td>
+                                <div class="ent-bar">
+                                    <div class="ent-bar-fill" style="width: @row.Pct%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (busQueueStats.Count == 0)
+                    {
+                        <tr><td colspan="5" class="ent-empty">ዛሬ ምንም ወረፋ የለም</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== Complaints by status ===== -->
+    <div class="ent-panel">
+        <div class="ent-panel-header">
+            <h2>የአቤቱታ ሁኔታ</h2>
+            <a href="complaints" class="ent-panel-link">ሁሉም →</a>
+        </div>
+        <div class="ent-status-list">
+            @foreach (var s in complaintStatusStats)
+            {
+                <div class="ent-status-row">
+                    <span class="ent-status-dot @s.Css"></span>
+                    <span class="ent-status-name">@s.Label</span>
+                    <span class="ent-status-count">@s.Count</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ===== Recent queue entries — data table ===== -->
+<div class="ent-panel">
+    <div class="ent-panel-header">
+        <h2>የቅርብ ጊዜ ወረፋዎች</h2>
+        <a href="queues" class="ent-panel-link">ሙሉ ሰሌዳ →</a>
+    </div>
+    <div class="ent-table-wrap">
+        <table class="ent-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>ተሳፋሪ</th>
+                    <th>አውቶቡር</th>
+                    <th>ሁኔታ</th>
+                    <th class="text-end">ሰዓት</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in recentQueues)
+                {
+                    <tr>
+                        <td><strong>#@q.QueueNumber</strong></td>
+                        <td>
+                            <div class="ent-bus-name">@q.Passenger?.FullName</div>
+                            <div class="ent-bus-route">@q.Passenger?.Organization</div>
+                        </td>
+                        <td>@q.Bus?.Name <span class="ent-bus-route">(@q.Bus?.SideNumber)</span></td>
+                        <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
+                        <td class="text-end ent-time-cell">@FormatTime(q.CreatedAt)</td>
+                    </tr>
+                }
+                @if (recentQueues.Count == 0)
+                {
+                    <tr><td colspan="5" class="ent-empty">ምንም ወረፋ የለም</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== Quick actions ===== -->
+<h2 class="ent-section-title">አገልግሎቶች</h2>
+<div class="ent-actions">
+    <a class="ent-action" href="queues">
+        <span class="ent-action-icon">🎫</span>
+        <span class="ent-action-text">ወረፋ ያስይዙ / ይመልከቱ</span>
     </a>
-    <a class="dash-action" href="complaints/new">
-        <span class="dash-action-icon">📋</span>
-        <span class="dash-action-text">አዲስ አቤቱታ ያቅርቡ</span>
+    <a class="ent-action" href="complaints/new">
+        <span class="ent-action-icon">📋</span>
+        <span class="ent-action-text">አዲስ አቤቱታ ያቅርቡ</span>
     </a>
-    <a class="dash-action" href="complaints">
-        <span class="dash-action-icon">🗂</span>
-        <span class="dash-action-text">የእኔ አቤቱታዎች</span>
+    <a class="ent-action" href="complaints">
+        <span class="ent-action-icon">🗂</span>
+        <span class="ent-action-text">የእኔ አቤቱታዎች</span>
     </a>
-    <a class="dash-action" href="notifications">
-        <span class="dash-action-icon">🔔</span>
-        <span class="dash-action-text">ማስታወቂያዎች</span>
+    <a class="ent-action" href="notifications">
+        <span class="ent-action-icon">🔔</span>
+        <span class="ent-action-text">ማስታወቂያዎች</span>
     </a>
+    @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
+    {
+        <a class="ent-action" href="supervisor">
+            <span class="ent-action-icon">🚌</span>
+            <span class="ent-action-text">የወረፋ ሰሌዳ</span>
+        </a>
+        <a class="ent-action" href="supervisor/reports">
+            <span class="ent-action-icon">📊</span>
+            <span class="ent-action-text">ሪፖርት</span>
+        </a>
+    }
+    @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+    {
+        <a class="ent-action" href="complaints/cases">
+            <span class="ent-action-icon">🗂</span>
+            <span class="ent-action-text">የአቤቱታ ጉዳዮች</span>
+        </a>
+    }
+    @if (Auth.HasRole("ADMIN"))
+    {
+        <a class="ent-action" href="admin">
+            <span class="ent-action-icon">⚙</span>
+            <span class="ent-action-text">አስተዳደር</span>
+        </a>
+    }
 </div>
 
 @code {
-    private List<QueueEntry> queues = new();
+    private List<QueueEntry> todayQueues = new();
+    private List<QueueEntry> recentQueues = new();
+    private List<Bus> buses = new();
     private List<Complaint> myComplaints = new();
+    private ComplaintSummary? summary;
     private int unreadCount;
 
-    private int myActiveQueue => queues.Count(q =>
+    private bool IsStaff => Auth.HasRole("ADMIN", "SUPERVISOR", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER");
+
+    private int myActiveQueue => todayQueues.Count(q =>
         q.PassengerId == Auth.Current?.User.Id && (q.Status == "WAITING" || q.Status == "BOARDING"));
+
+    private int complaintTotal => summary?.Total ?? myComplaints.Count;
+
+    private List<BusQueueStat> busQueueStats = new();
+    private List<ComplaintStatusStat> complaintStatusStats = new();
+
+    private class BusQueueStat
+    {
+        public string BusName { get; set; } = "";
+        public string SideNumber { get; set; } = "";
+        public string Route { get; set; } = "";
+        public int Waiting { get; set; }
+        public int Boarded { get; set; }
+        public int Pct { get; set; }
+    }
+
+    private class ComplaintStatusStat
+    {
+        public string Label { get; set; } = "";
+        public int Count { get; set; }
+        public string Css { get; set; } = "";
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -96,11 +275,83 @@
     {
         try
         {
-            queues = await Api.GetQueuesAsync();
+            todayQueues = await Api.GetQueuesAsync();
+            recentQueues = todayQueues.OrderByDescending(q => q.CreatedAt).Take(8).ToList();
+            buses = await Api.GetBusesAsync();
             myComplaints = await Api.GetMyComplaintsAsync();
             unreadCount = await Api.GetUnreadCountAsync();
+            if (IsStaff)
+                summary = await Api.GetComplaintSummaryAsync();
+            BuildStats();
         }
         catch { }
+    }
+
+    private void BuildStats()
+    {
+        busQueueStats = todayQueues
+            .GroupBy(q => q.BusId)
+            .Select(g =>
+            {
+                var bus = buses.FirstOrDefault(b => b.Id == g.Key);
+                var qb = g.First().Bus;
+                var waiting = g.Count(q => q.Status == "WAITING");
+                var boarded = g.Count(q => q.Status == "BOARDED" || q.Status == "COMPLETED");
+                var total = waiting + boarded;
+                return new BusQueueStat
+                {
+                    BusName = bus?.Name ?? qb?.Name ?? "-",
+                    SideNumber = bus?.SideNumber ?? qb?.SideNumber ?? "-",
+                    Route = bus?.Route ?? qb?.Route ?? "",
+                    Waiting = waiting,
+                    Boarded = boarded,
+                    Pct = total == 0 ? 0 : Math.Min(100, waiting * 100 / 60)
+                };
+            })
+            .OrderByDescending(s => s.Waiting)
+            .Take(6)
+            .ToList();
+
+        if (summary is not null)
+        {
+            complaintStatusStats = new()
+            {
+                new() { Label = "ተገብሯል", Count = summary.Submitted, Css = "dot-gray" },
+                new() { Label = "በግምገማ ላይ", Count = summary.UnderReview, Css = "dot-blue" },
+                new() { Label = "በምርመራ ላይ", Count = summary.UnderInvestigation, Css = "dot-orange" },
+                new() { Label = "ተፈትሟል", Count = summary.Resolved, Css = "dot-green" },
+                new() { Label = "ውድቅ ተደርጓል", Count = summary.Rejected, Css = "dot-red" },
+                new() { Label = "ተሻሽሏል", Count = summary.Escalated, Css = "dot-purple" },
+            };
+        }
+        else
+        {
+            complaintStatusStats = myComplaints
+                .GroupBy(c => c.Status)
+                .Select(g => new ComplaintStatusStat
+                {
+                    Label = StatusLabel(g.Key),
+                    Count = g.Count(),
+                    Css = g.Key switch
+                    {
+                        "SUBMITTED" => "dot-gray",
+                        "UNDER_REVIEW" => "dot-blue",
+                        "UNDER_INVESTIGATION" => "dot-orange",
+                        "RESOLVED" => "dot-green",
+                        "REJECTED" => "dot-red",
+                        "ESCALATED" => "dot-purple",
+                        _ => "dot-gray"
+                    }
+                })
+                .OrderByDescending(s => s.Count)
+                .ToList();
+        }
+    }
+
+    private static string FirstName(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? name : parts[0];
     }
 
     private static string RoleLabel(string? role) => role switch
@@ -114,4 +365,38 @@
         "ORG_HEAD" => "የተቋም ሃላፊ",
         _ => role ?? ""
     };
+
+    private static string StatusLabel(string status) => status switch
+    {
+        "WAITING" => "በመጠባበቅ ላይ",
+        "BOARDING" => "በመሳፈር ላይ",
+        "BOARDED" => "ተሳፍሯል",
+        "COMPLETED" => "ተጠናቋል",
+        "CANCELLED" => "ተሰርዟል",
+        "SUBMITTED" => "ተገብሯል",
+        "UNDER_REVIEW" => "በግምገማ ላይ",
+        "UNDER_INVESTIGATION" => "በምርመራ ላይ",
+        "RESOLVED" => "ተፈትሟል",
+        "REJECTED" => "ውድቅ",
+        "ESCALATED" => "ተሻሽሏል",
+        _ => status
+    };
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "WAITING" => "bg-warning text-dark",
+        "BOARDING" => "bg-info text-dark",
+        "BOARDED" or "COMPLETED" => "bg-success",
+        "CANCELLED" or "REJECTED" => "bg-danger",
+        "RESOLVED" => "bg-success",
+        "ESCALATED" => "bg-dark",
+        _ => "bg-secondary"
+    };
+
+    private static string FormatTime(string iso)
+    {
+        if (DateTime.TryParse(iso, out var dt))
+            return dt.ToLocalTime().ToString("HH:mm");
+        return "-";
+    }
 }
