@@ -489,8 +489,10 @@ code {
 .fb-main {
     flex: 1;
     min-width: 0;
-    padding: 16px;
     width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px;
 }
 
 /* ===== Facebook-style cards ===== */
