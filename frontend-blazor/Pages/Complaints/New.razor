@@ -11,28 +11,44 @@
 }
 else
 {
-    <h1>➕ አዲስ አቤቱታ</h1>
+    <div class="cn-header">
+        <div class="cn-header-icon">📋</div>
+        <div>
+            <h1>አዲስ አቤቱታ</h1>
+            <p>ችግርዎን ዝርዝር ይስጡ — በፍጥነት እንመለስልዎታለን</p>
+        </div>
+    </div>
 
     @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger">@error</div> }
 
-    <div class="card">
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">የክስተት ቀን</label>
-                    <input type="date" class="form-control" @bind="incidentDate" />
+    <div class="cn-card">
+        <div class="cn-section">
+            <div class="cn-section-title"><span>📝</span> የአቤቱታ ዝርዝር</div>
+            <div class="cn-field">
+                <label>ርዕስ <b>*</b></label>
+                <input class="cn-input" @bind="subject" placeholder="አጭር ርዕስ — ለምሳሌ: አውቶቡስ ረፍቷል" maxlength="200" />
+            </div>
+            <div class="cn-field">
+                <label>መረጃ <b>*</b></label>
+                <textarea class="cn-input cn-textarea" rows="5" @bind="description" placeholder="እባክዎ ዝርዝር መረጃ ይስጡ — ምን ሆነ፣ መቼ፣ የት እና ማን ተሳትፏል…"></textarea>
+                <div class="cn-counter">@description.Length ፊደላት</div>
+            </div>
+        </div>
+
+        <div class="cn-section">
+            <div class="cn-section-title"><span>🚌</span> የክስተት ዝርዝሮች</div>
+            <div class="cn-grid">
+                <div class="cn-field">
+                    <label>የክስተት ቀን</label>
+                    <input type="date" class="cn-input" @bind="incidentDate" />
                 </div>
-                <div class="col-12">
-                    <label class="form-label">ርዕስ *</label>
-                    <input class="form-control" @bind="subject" placeholder="አጭር ርዕስ" />
+                <div class="cn-field">
+                    <label>ሰዓት</label>
+                    <input type="time" class="cn-input" @bind="incidentTime" />
                 </div>
-                <div class="col-12">
-                    <label class="form-label">መረጃ *</label>
-                    <textarea class="form-control" rows="4" @bind="description" placeholder="እባክዎ ዝርዝር መረጃ ይስጡ…"></textarea>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">አውቶቡስ (አማራጭ)</label>
-                    <select class="form-select" @bind="selectedBusId">
+                <div class="cn-field">
+                    <label>አውቶቡስ (አማራጭ)</label>
+                    <select class="cn-input" @bind="selectedBusId">
                         <option value="">— የለም —</option>
                         @foreach (var b in buses)
                         {
@@ -40,40 +56,42 @@ else
                         }
                     </select>
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label">መንገድ / ቦታ</label>
-                    <input class="form-control" @bind="location" placeholder="ለምሳሌ: አዲስ አበባ — ባህር ዳር" />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">ከባድነት</label>
-                    <select class="form-select" @bind="severity">
-                        <option value="LOW">ዝቅተኛ</option>
-                        <option value="MEDIUM" selected>መካከለኛ</option>
-                        <option value="HIGH">ከፍተኛ</option>
-                        <option value="CRITICAL">አስቸኳይ</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">ቅድሚያ</label>
-                    <select class="form-select" @bind="priority">
-                        <option value="LOW">ዝቅተኛ</option>
-                        <option value="NORMAL" selected>መደበኛ</option>
-                        <option value="HIGH">ከፍተኛ</option>
-                        <option value="URGENT">አስቸኳይ</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">የክስተቱ ሰዓት</label>
-                    <input type="time" class="form-control" @bind="incidentTime" />
+                <div class="cn-field">
+                    <label>መንገድ / ቦታ</label>
+                    <input class="cn-input" @bind="location" placeholder="ለምሳሌ: አዲስ አበባ — ባህር ዳር" />
                 </div>
             </div>
+        </div>
 
-            <div class="mt-4 d-flex gap-2">
-                <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
-                    @(busy ? "…" : "አቤቱታ አስገባ")
-                </button>
-                <a class="btn btn-outline-secondary" href="complaints">ሰርዝ</a>
+        <div class="cn-section">
+            <div class="cn-section-title"><span>⚠️</span> ደረጃ</div>
+            <div class="cn-grid">
+                <div class="cn-field">
+                    <label>ከባድነት</label>
+                    <div class="cn-pills">
+                        <button type="button" class="cn-pill @SeverityClass("LOW")" @onclick='() => severity = "LOW"'>🟢 ዝቅተኛ</button>
+                        <button type="button" class="cn-pill @SeverityClass("MEDIUM")" @onclick='() => severity = "MEDIUM"'>🟡 መካከለኛ</button>
+                        <button type="button" class="cn-pill @SeverityClass("HIGH")" @onclick='() => severity = "HIGH"'>🟠 ከፍተኛ</button>
+                        <button type="button" class="cn-pill @SeverityClass("CRITICAL")" @onclick='() => severity = "CRITICAL"'>🔴 አስቸኳይ</button>
+                    </div>
+                </div>
+                <div class="cn-field">
+                    <label>ቅድሚያ</label>
+                    <div class="cn-pills">
+                        <button type="button" class="cn-pill @PriorityClass("LOW")" @onclick='() => priority = "LOW"'>🟢 ዝቅተኛ</button>
+                        <button type="button" class="cn-pill @PriorityClass("NORMAL")" @onclick='() => priority = "NORMAL"'>🔵 መደበኛ</button>
+                        <button type="button" class="cn-pill @PriorityClass("HIGH")" @onclick='() => priority = "HIGH"'>🟠 ከፍተኛ</button>
+                        <button type="button" class="cn-pill @PriorityClass("URGENT")" @onclick='() => priority = "URGENT"'>🔴 አስቸኳይ</button>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <div class="cn-actions">
+            <button class="cn-submit" disabled="@(busy || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
+                @(busy ? "⏳ በመላክ ላይ…" : "📨 አቤቱታ አስገባ")
+            </button>
+            <a class="cn-cancel" href="complaints">ሰርዝ</a>
         </div>
     </div>
 
@@ -118,6 +136,9 @@ else
         }
         catch { }
     }
+
+    private string SeverityClass(string s) => severity == s ? $"cn-pill-on sev-{s.ToLower()}" : "";
+    private string PriorityClass(string s) => priority == s ? $"cn-pill-on pri-{s.ToLower()}" : "";
 
     private async Task Submit()
     {
