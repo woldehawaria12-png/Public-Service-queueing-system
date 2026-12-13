@@ -197,6 +197,12 @@ public class Api
         return await SendAsync<TrackedComplaint>(req);
     }
 
+    public async Task<(bool Ok, string Error, TrackedComplaint? Data)> TrackByPinAsync(string pin)
+    {
+        var req = Req(HttpMethod.Get, $"complaints/track-by-pin/{Uri.EscapeDataString(pin)}");
+        return await SendAsync<TrackedComplaint>(req);
+    }
+
     public async Task<ComplaintSummary?> GetComplaintSummaryAsync()
     {
         return await _http.GetFromJsonAsync<ComplaintSummary>("complaints/summary", _json);

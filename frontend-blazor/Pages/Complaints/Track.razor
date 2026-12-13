@@ -4,19 +4,16 @@
 <PageTitle>አቤቱታ ክትትል</PageTitle>
 
 <h1>🔍 አቤቱታ ክትትል</h1>
-<p class="text-muted">የአቤቱታ ቁጥርዎን እና PIN ይጻፉ</p>
+<p class="text-muted">የመከታተያ ኮድ (PIN) ይጻፉ</p>
 
 <div class="card mb-3">
     <div class="card-body">
         <div class="row g-2">
-            <div class="col-md-6">
-                <input class="form-control" @bind="reference" placeholder="CMP-20261212-0001" />
-            </div>
-            <div class="col-md-4">
+            <div class="col-md-8">
                 <input class="form-control" @bind="pin" placeholder="PIN (6 ቁምፊ)" maxlength="6" />
             </div>
-            <div class="col-md-2">
-                <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(reference) || string.IsNullOrWhiteSpace(pin))" @onclick="Search">
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(pin))" @onclick="Search">
                     @(busy ? "…" : "ፈልግ")
                 </button>
             </div>
@@ -60,7 +57,6 @@
 }
 
 @code {
-    private string reference = "";
     private string pin = "";
     private bool busy;
     private string error = "";
@@ -71,7 +67,7 @@
         busy = true; error = ""; result = null;
         try
         {
-            var (ok, err, data) = await Api.TrackComplaintAsync(reference.Trim(), pin.Trim());
+            var (ok, err, data) = await Api.TrackByPinAsync(pin.Trim());
             if (ok && data is not null) result = data;
             else error = err;
         }

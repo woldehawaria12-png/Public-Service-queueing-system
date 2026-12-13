@@ -152,7 +152,9 @@ public class ComplaintsController : ControllerBase
             return BadRequest(new { message = "Selected driver does not exist." });
 
         var complaintNumber = await NextComplaintNumber(ct);
-        var pin = Random.Shared.Next(0, 1000000).ToString("D6");
+        string pin;
+        do { pin = Random.Shared.Next(0, 1000000).ToString("D6"); }
+        while (await _db.Complaints.AnyAsync(c => c.Pin == pin, ct));
         var now = DateTime.UtcNow;
 
         var complaint = new Complaint
@@ -228,6 +230,34 @@ public class ComplaintsController : ControllerBase
             .FirstOrDefaultAsync(c => (c.ComplaintNumber == refTrim || c.Id.ToString() == refTrim) && c.Pin == pinTrim, ct);
         if (complaint is null)
             return NotFound(new { message = "Complaint not found. Check the reference number and PIN." });
+
+        return Ok(new
+        {
+            complaint.ComplaintNumber,
+            complaint.Subject,
+            Status = complaint.Status.ToString(),
+            category = complaint.Category?.Name,
+            bus = complaint.Bus is null ? null : new { complaint.Bus.SideNumber, complaint.Bus.Name, complaint.Bus.Route },
+            complaint.CreatedAt,
+            resolution = complaint.Status is ComplaintStatus.RESOLVED or ComplaintStatus.CLOSED ? complaint.Resolution : null,
+            history = complaint.StatusHistory.OrderBy(h => h.CreatedAt).Select(h => new { ToStatus = h.ToStatus.ToString(), h.CreatedAt, h.Note })
+        });
+    }
+
+    [HttpGet("track-by-pin/{pin}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> TrackByPin(string pin, CancellationToken ct)
+    {
+        var pinTrim = pin.Trim();
+        var complaint = await _db.Complaints
+            .Include(c => c.Category)
+            .Include(c => c.Bus)
+            .Include(c => c.StatusHistory)
+            .Where(c => c.Pin == pinTrim)
+            .OrderByDescending(c => c.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+        if (complaint is null)
+            return NotFound(new { message = "Complaint not found. Check the PIN." });
 
         return Ok(new
         {
