@@ -199,10 +199,6 @@ else
                             </div>
                         }
 
-                        <hr />
-                        <h6>አባሪ ጨምር</h6>
-                        <InputFile class="form-control form-control-sm" OnChange="UploadFile" accept="image/*,.pdf" />
-
                         @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success mt-2 mb-0">@message</div> }
                         @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
                     </div>
@@ -320,15 +316,6 @@ else
             else error = err;
         }
         finally { busy = false; }
-    }
-
-    private async Task UploadFile(InputFileChangeEventArgs e)
-    {
-        if (selected is null) return;
-        error = ""; message = "";
-        var (ok, err, _) = await Api.UploadAttachmentAsync(selected.Id, e.File);
-        if (ok) { message = "አባሪ ተጨምሯል"; selected = await Api.GetComplaintAsync(selected.Id); }
-        else error = err;
     }
 
     private string AttachmentUrl(string fileUrl)
