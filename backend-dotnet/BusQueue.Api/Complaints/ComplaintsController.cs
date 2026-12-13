@@ -166,7 +166,7 @@ public class ComplaintsController : ControllerBase
             BusId = dto.BusId,
             DriverId = dto.DriverId,
             Route = dto.Route?.Trim(),
-            IncidentDate = dto.IncidentDate,
+            IncidentDate = dto.IncidentDate is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc) : null,
             IncidentTime = dto.IncidentTime,
             Location = dto.Location?.Trim(),
             Severity = Enum.TryParse<ComplaintSeverity>(dto.Severity, true, out var sev) ? sev : ComplaintSeverity.MEDIUM,
