@@ -173,7 +173,8 @@ else
     {
         if (string.IsNullOrEmpty(url)) return null;
         if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
-        return $"{Api.Origin}{url}";
+        if (url.StartsWith("/")) return $"{Api.Origin}{url}";
+        return $"{Api.Origin}/uploads/{url}";
     }
 
     private static string Initials(string? name)

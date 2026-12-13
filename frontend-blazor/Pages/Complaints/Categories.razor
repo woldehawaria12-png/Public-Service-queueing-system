@@ -1,6 +1,7 @@
 @page "/complaints/categories"
 @inject Api Api
 @inject AuthState Auth
+@inject NavigationManager Nav
 
 <PageTitle>የአቤቱታ ምድቦች</PageTitle>
 
@@ -56,7 +57,15 @@ else
     private string error = "";
     private string message = "";
 
-    protected override async Task OnInitializedAsync() => await Load();
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated)
+        {
+            Nav.NavigateTo("login");
+            return;
+        }
+        await Load();
+    }
 
     private async Task Load()
     {

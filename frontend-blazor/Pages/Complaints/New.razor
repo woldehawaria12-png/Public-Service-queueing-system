@@ -119,6 +119,11 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        if (!Auth.IsAuthenticated)
+        {
+            Nav.NavigateTo("login");
+            return;
+        }
         try
         {
             categories = await Api.GetCategoriesAsync();
