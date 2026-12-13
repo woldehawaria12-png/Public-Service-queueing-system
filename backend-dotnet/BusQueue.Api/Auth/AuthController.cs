@@ -75,6 +75,27 @@ public class AuthController : ControllerBase
         });
     }
 
+    [HttpPost("photo")]
+    [Authorize]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadPhoto(IFormFile? photo, CancellationToken ct)
+    {
+        var userId = CurrentUser.From(HttpContext)?.Id;
+        if (userId is null) return Unauthorized();
+        if (photo is null || photo.Length == 0)
+            return BadRequest(new { message = "No file provided." });
+
+        var filename = await _storage.SaveAsync(photo, new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }, 2 * 1024 * 1024, ct);
+        var url = _storage.PublicUrl(filename);
+
+        var user = await _db.Users.FindAsync(new object[] { userId.Value }, ct);
+        if (user is null) return NotFound();
+        user.PhotoUrl = url;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { photoUrl = url });
+    }
+
     [HttpGet("me")]
     [Authorize]
     public IActionResult Me()

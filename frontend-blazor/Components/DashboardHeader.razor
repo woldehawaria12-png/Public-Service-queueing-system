@@ -41,6 +41,10 @@
                         <div class="fb-usermenu-role">@RoleLabel(Auth.Role)</div>
                     </div>
                 </div>
+                <label class="fb-usermenu-item" style="cursor:pointer">
+                    📷 ፎቶ ቀይር
+                    <InputFile style="display:none" OnChange="OnPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
+                </label>
                 <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
             </div>
         }
@@ -96,6 +100,17 @@
     private bool userMenuOpen;
     private bool menuOpen;
     private bool photoBroken;
+    private bool photoBusy;
+
+    private async Task OnPhotoSelected(InputFileChangeEventArgs e)
+    {
+        if (e.File is null || photoBusy) return;
+        photoBusy = true;
+        photoBroken = false;
+        var (ok, _) = await Auth.UpdatePhotoAsync(e.File);
+        if (ok) StateHasChanged();
+        photoBusy = false;
+    }
 
     private bool ShowPhoto(string? raw) => !photoBroken && !string.IsNullOrEmpty(PhotoUrl(raw));
 

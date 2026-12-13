@@ -76,6 +76,18 @@ public class AuthState
         Changed?.Invoke();
     }
 
+    public async Task<(bool Ok, string Error)> UpdatePhotoAsync(IBrowserFile photo)
+    {
+        if (Current is null) return (false, "Not logged in.");
+        var (ok, err, url) = await _api.UploadPhotoAsync(photo);
+        if (!ok || url is null) return (false, err);
+        Current.User.PhotoUrl = url;
+        var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
+        Changed?.Invoke();
+        return (true, "");
+    }
+
     public async Task LogoutAsync()
     {
         Current = null;

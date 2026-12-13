@@ -106,6 +106,24 @@ public class Api
         return await SendAsync<AuthResponse>(req);
     }
 
+    public async Task<(bool Ok, string Error, string? PhotoUrl)> UploadPhotoAsync(IBrowserFile photo)
+    {
+        using var form = new MultipartFormDataContent();
+        var stream = photo.OpenReadStream(2 * 1024 * 1024);
+        var content = new StreamContent(stream);
+        content.Headers.ContentType = new MediaTypeHeaderValue(photo.ContentType);
+        form.Add(content, "photo", photo.Name);
+        var req = Req(HttpMethod.Post, "auth/photo");
+        req.Content = form;
+        var (ok, err, data) = await SendAsync<PhotoResponse>(req);
+        return (ok, err, data?.PhotoUrl);
+    }
+
+    private class PhotoResponse
+    {
+        public string? PhotoUrl { get; set; }
+    }
+
     public async Task<(bool Ok, string Error, object? Data)> MeAsync()
     {
         var req = Req(HttpMethod.Get, "auth/me");
