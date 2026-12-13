@@ -91,7 +91,10 @@ app.Use(async (ctx, next) =>
     catch (Exception ex)
     {
         ctx.Response.StatusCode = 500;
-        await ctx.Response.WriteAsJsonAsync(new { message = ex.Message });
+        var msg = ex.Message;
+        for (var inner = ex.InnerException; inner is not null; inner = inner.InnerException)
+            msg += " | " + inner.Message;
+        await ctx.Response.WriteAsJsonAsync(new { message = msg });
     }
 });
 
