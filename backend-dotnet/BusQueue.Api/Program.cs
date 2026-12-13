@@ -104,6 +104,15 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapGet("/api/diag/uploads", (IWebHostEnvironment env) =>
+{
+    var dir = Path.Combine(env.ContentRootPath, "uploads");
+    var files = Directory.Exists(dir)
+        ? Directory.GetFiles(dir).Select(Path.GetFileName).ToArray()
+        : Array.Empty<string?>();
+    return Results.Ok(new { contentRoot = env.ContentRootPath, dir, files });
+});
+
 app.Run();
 
 static string ToNpgsqlConnectionString(string url)
