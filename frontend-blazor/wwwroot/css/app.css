@@ -767,3 +767,13 @@ code {
         color: #1877f2;
     }
 
+
+.app-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1877f2;
+}
