@@ -767,6 +767,13 @@ code {
         color: #1877f2;
     }
 
+.fb-drawer-item-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
 
 .app-loading {
     display: flex;

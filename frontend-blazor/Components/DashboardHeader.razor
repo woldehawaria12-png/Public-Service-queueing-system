@@ -64,14 +64,14 @@
         </div>
         <nav class="fb-drawer-nav">
             <div class="fb-side-group-title">አገልግሎቶች</div>
-            <NavLink class="fb-drawer-item" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">🏠 መነሻ</NavLink>
-            <NavLink class="fb-drawer-item" href="queues" @onclick="CloseMenu">🎫 ወረፋ ሰሌዳ</NavLink>
-            <NavLink class="fb-drawer-item" href="complaints" @onclick="CloseMenu">📋 አቤቱታዎች</NavLink>
-            <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu">🔔 ማስታወቂያዎች</NavLink>
+            <NavLink class="fb-drawer-item" href="" Match="NavLinkMatch.All" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> መነሻ</NavLink>
+            <NavLink class="fb-drawer-item" href="queues" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ወረፋ ሰሌዳ</NavLink>
+            <NavLink class="fb-drawer-item" href="complaints" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታዎች</NavLink>
+            <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማስታወቂያዎች</NavLink>
             @if (Auth.HasRole("PASSENGER"))
             {
-                <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu">➕ አዲስ አቤቱታ</NavLink>
-                <NavLink class="fb-drawer-item" href="complaints/track" @onclick="CloseMenu">🔍 አቤቱታ ክትትል</NavLink>
+                <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አዲስ አቤቱታ</NavLink>
+                <NavLink class="fb-drawer-item" href="complaints/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታ ክትትል</NavLink>
             }
 
             @if (Auth.HasRole("SUPERVISOR", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER"))
@@ -79,21 +79,21 @@
                 <div class="fb-side-group-title">ሥራ ክፍል</div>
                 @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
                 {
-                    <NavLink class="fb-drawer-item" href="supervisor" @onclick="CloseMenu">🚌 የወረፋ ሰሌዳ</NavLink>
-                    <NavLink class="fb-drawer-item" href="supervisor/reports" @onclick="CloseMenu">📊 ሪፖርት</NavLink>
+                    <NavLink class="fb-drawer-item" href="supervisor" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የወረፋ ሰሌዳ</NavLink>
+                    <NavLink class="fb-drawer-item" href="supervisor/reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት</NavLink>
                 }
                 @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
                 {
-                    <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu">🗂 የአቤቱታ ጉዳዮች</NavLink>
+                    <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የአቤቱታ ጉዳዮች</NavLink>
                 }
             }
 
             @if (Auth.HasRole("ADMIN"))
             {
                 <div class="fb-side-group-title">አስተዳደር</div>
-                <NavLink class="fb-drawer-item" href="admin" @onclick="CloseMenu">⚙ አስተዳደር</NavLink>
-                <NavLink class="fb-drawer-item" href="admin/users" @onclick="CloseMenu">👥 ተጠቃሚዎች</NavLink>
-                <NavLink class="fb-drawer-item" href="admin/buses" @onclick="CloseMenu">🚌 አውቶቡሶች</NavLink>
+                <NavLink class="fb-drawer-item" href="admin" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አስተዳደር</NavLink>
+                <NavLink class="fb-drawer-item" href="admin/users" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ተጠቃሚዎች</NavLink>
+                <NavLink class="fb-drawer-item" href="admin/buses" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አውቶቡሶች</NavLink>
             }
         </nav>
     </aside>
