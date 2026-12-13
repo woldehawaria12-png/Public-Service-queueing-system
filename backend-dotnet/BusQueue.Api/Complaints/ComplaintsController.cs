@@ -129,7 +129,7 @@ public class ComplaintsController : ControllerBase
         else
         {
             var name = dto.CategoryName?.Trim() ?? "";
-            if (name.Length == 0) return BadRequest(new { message = "Please select or enter a complaint category." });
+            if (name.Length == 0) name = "General";
             var existing = await _db.ComplaintCategories.FirstOrDefaultAsync(c => EF.Functions.ILike(c.Name, name), ct);
             if (existing is not null)
             {

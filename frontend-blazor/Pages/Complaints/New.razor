@@ -19,16 +19,6 @@ else
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">ምድብ *</label>
-                    <input class="form-control" list="category-list" @bind="categoryName" placeholder="ምድብ ይጻፉ ወይም ይምረጡ" />
-                    <datalist id="category-list">
-                        @foreach (var c in categories)
-                        {
-                            <option value="@c.Name"></option>
-                        }
-                    </datalist>
-                </div>
-                <div class="col-md-6">
                     <label class="form-label">የክስተት ቀን</label>
                     <input type="date" class="form-control" @bind="incidentDate" />
                 </div>
@@ -79,7 +69,7 @@ else
             </div>
 
             <div class="mt-4 d-flex gap-2">
-                <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(categoryName) || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
+                <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
                     @(busy ? "…" : "አቤቱታ አስገባ")
                 </button>
                 <a class="btn btn-outline-secondary" href="complaints">ሰርዝ</a>
@@ -102,9 +92,7 @@ else
 }
 
 @code {
-    private List<ComplaintCategory> categories = new();
     private List<Bus> buses = new();
-    private string categoryName = "";
     private string subject = "";
     private string description = "";
     private string selectedBusId = "";
@@ -126,7 +114,6 @@ else
         }
         try
         {
-            categories = await Api.GetCategoriesAsync();
             buses = await Api.GetBusesAsync();
         }
         catch { }
@@ -139,7 +126,6 @@ else
         {
             var payload = new
             {
-                categoryName = categoryName.Trim(),
                 subject = subject.Trim(),
                 description = description.Trim(),
                 busId = string.IsNullOrEmpty(selectedBusId) ? (string?)null : selectedBusId,

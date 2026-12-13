@@ -79,10 +79,6 @@
                 {
                     <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu">🗂 የአቤቱታ ጉዳዮች</NavLink>
                 }
-                @if (Auth.HasRole("COMPLAINTS_MANAGER"))
-                {
-                    <NavLink class="fb-drawer-item" href="complaints/categories" @onclick="CloseMenu">🏷 ምድቦች</NavLink>
-                }
             }
 
             @if (Auth.HasRole("ADMIN"))
