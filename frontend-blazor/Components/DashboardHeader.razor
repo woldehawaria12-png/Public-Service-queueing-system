@@ -1,15 +1,13 @@
 @inject AuthState Auth
 @inject NavigationManager Nav
+@inject Api Api
 
 <header class="fb-topbar">
     <div class="fb-topbar-left">
+        <button class="fb-hamburger" @onclick="() => menuOpen = !menuOpen" title="ምናሌ">☰</button>
         <a class="fb-logo" href="/"><img src="logo.jpg" alt="የአውቶቡስ ወረፋ መቁረጫ" /></a>
     </div>
     <nav class="fb-topnav">
-        @if (Auth.HasRole("PASSENGER"))
-        {
-            <NavLink class="fb-topnav-item" href="complaints" title="አቤቱታዎቼ">📋</NavLink>
-        }
     </nav>
     <div class="fb-topbar-right">
         @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
@@ -17,13 +15,27 @@
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
         }
         <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
-            <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
+            @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current?.User.PhotoUrl)))
+            {
+                <img src="@PhotoUrl(Auth.Current?.User.PhotoUrl)" class="fb-avatar fb-avatar-img" alt="@Auth.Current?.User.FullName" />
+            }
+            else
+            {
+                <div class="fb-avatar">@Initials(Auth.Current!.User.FullName)</div>
+            }
         </div>
         @if (userMenuOpen)
         {
             <div class="fb-usermenu">
                 <div class="fb-usermenu-header">
-                    <div class="fb-avatar fb-avatar-lg">@Initials(Auth.Current!.User.FullName)</div>
+                    @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current?.User.PhotoUrl)))
+                    {
+                        <img src="@PhotoUrl(Auth.Current?.User.PhotoUrl)" class="fb-avatar fb-avatar-lg fb-avatar-img" alt="@Auth.Current?.User.FullName" />
+                    }
+                    else
+                    {
+                        <div class="fb-avatar fb-avatar-lg">@Initials(Auth.Current!.User.FullName)</div>
+                    }
                     <div>
                         <div class="fb-usermenu-name">@Auth.Current!.User.FullName</div>
                         <div class="fb-usermenu-role">@RoleLabel(Auth.Role)</div>
@@ -35,16 +47,74 @@
     </div>
 </header>
 
+@if (menuOpen)
+{
+    <div class="fb-drawer-overlay" @onclick="() => menuOpen = false"></div>
+    <aside class="fb-drawer">
+        <div class="fb-drawer-header">
+            <img src="logo.jpg" class="fb-drawer-logo" alt="logo" />
+            <button class="fb-drawer-close" @onclick="() => menuOpen = false">✕</button>
+        </div>
+        <nav class="fb-drawer-nav">
+            <div class="fb-side-group-title">አገልግሎቶች</div>
+            <NavLink class="fb-drawer-item" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">🏠 መነሻ</NavLink>
+            <NavLink class="fb-drawer-item" href="queues" @onclick="CloseMenu">🎫 ወረፋ ሰሌዳ</NavLink>
+            <NavLink class="fb-drawer-item" href="complaints" @onclick="CloseMenu">📋 አቤቱታዎች</NavLink>
+            <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu">🔔 ማስታወቂያዎች</NavLink>
+            @if (Auth.HasRole("PASSENGER"))
+            {
+                <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu">➕ አዲስ አቤቱታ</NavLink>
+                <NavLink class="fb-drawer-item" href="complaints/track" @onclick="CloseMenu">🔍 አቤቱታ ክትትል</NavLink>
+            }
+
+            @if (Auth.HasRole("SUPERVISOR", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER"))
+            {
+                <div class="fb-side-group-title">ሥራ ክፍል</div>
+                @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
+                {
+                    <NavLink class="fb-drawer-item" href="supervisor" @onclick="CloseMenu">🚌 የወረፋ ሰሌዳ</NavLink>
+                    <NavLink class="fb-drawer-item" href="supervisor/reports" @onclick="CloseMenu">📊 ሪፖርት</NavLink>
+                }
+                @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+                {
+                    <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu">🗂 የአቤቱታ ጉዳዮች</NavLink>
+                }
+                @if (Auth.HasRole("COMPLAINTS_MANAGER"))
+                {
+                    <NavLink class="fb-drawer-item" href="complaints/categories" @onclick="CloseMenu">🏷 ምድቦች</NavLink>
+                }
+            }
+
+            @if (Auth.HasRole("ADMIN"))
+            {
+                <div class="fb-side-group-title">አስተዳደር</div>
+                <NavLink class="fb-drawer-item" href="admin" @onclick="CloseMenu">⚙ አስተዳደር</NavLink>
+                <NavLink class="fb-drawer-item" href="admin/users" @onclick="CloseMenu">👥 ተጠቃሚዎች</NavLink>
+                <NavLink class="fb-drawer-item" href="admin/buses" @onclick="CloseMenu">🚌 አውቶቡሶች</NavLink>
+            }
+        </nav>
+    </aside>
+}
+
 @code {
     private bool userMenuOpen;
+    private bool menuOpen;
 
     private void ToggleUserMenu() => userMenuOpen = !userMenuOpen;
+    private void CloseMenu() => menuOpen = false;
 
     private async Task Logout()
     {
         userMenuOpen = false;
         await Auth.LogoutAsync();
         Nav.NavigateTo("/");
+    }
+
+    private string? PhotoUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url)) return null;
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
+        return $"{Api.Origin}{url}";
     }
 
     private static string Initials(string name)
