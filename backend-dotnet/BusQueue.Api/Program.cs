@@ -77,12 +77,18 @@ app.Use(async (ctx, next) =>
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
     ?? builder.Configuration["FRONTEND_ORIGIN"]
-    ?? "http://localhost:3000";
+    ?? "";
+var allowedOrigins = frontendOrigin
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Where(o => o.Length > 0)
+    .ToArray();
 
-app.UseCors(policy => policy
-    .WithOrigins(frontendOrigin.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-    .AllowAnyHeader()
-    .AllowAnyMethod());
+app.UseCors(policy =>
+{
+    var p = policy.AllowAnyHeader().AllowAnyMethod();
+    if (allowedOrigins.Length > 0) p.WithOrigins(allowedOrigins);
+    else p.AllowAnyOrigin();
+});
 
 // Serve locally stored uploads (used when S3 is not configured).
 var uploadsDir = Path.Combine(app.Environment.ContentRootPath, "uploads");
