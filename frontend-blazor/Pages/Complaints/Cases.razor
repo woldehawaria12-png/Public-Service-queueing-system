@@ -335,8 +335,9 @@ else
     {
         if (string.IsNullOrEmpty(fileUrl)) return fileUrl;
         if (fileUrl.StartsWith("http")) return fileUrl;
-        var origin = Api.Origin.TrimEnd('/');
-        return fileUrl.StartsWith("/") ? origin + fileUrl : origin + "/" + fileUrl;
+        var origin = Api.RootOrigin.TrimEnd('/');
+        if (fileUrl.StartsWith("/")) return origin + fileUrl;
+        return origin + "/uploads/" + fileUrl;
     }
 
     private static string StatusLabel(string s) => s switch

@@ -23,6 +23,17 @@ public class Api
 
     public string Origin => _http.BaseAddress?.ToString().TrimEnd('/') ?? "";
 
+    public string RootOrigin
+    {
+        get
+        {
+            var o = Origin;
+            return o.EndsWith("/api", StringComparison.OrdinalIgnoreCase) ? o[..^4] : o;
+        }
+    }
+
+    public event Action? Unauthorized;
+
     public void SetToken(string? token)
     {
         _token = token;
@@ -39,6 +50,7 @@ public class Api
             var body = await res.Content.ReadAsStringAsync();
             if (!res.IsSuccessStatusCode)
             {
+                if ((int)res.StatusCode == 401) Unauthorized?.Invoke();
                 var msg = TryGetMessage(body) ?? $"Request failed ({(int)res.StatusCode}).";
                 return (false, msg, null);
             }

@@ -25,6 +25,7 @@ public class AuthState
     {
         _js = js;
         _api = api;
+        _api.Unauthorized += () => _ = LogoutAsync();
     }
 
     public bool IsAuthenticated => Current is not null;
