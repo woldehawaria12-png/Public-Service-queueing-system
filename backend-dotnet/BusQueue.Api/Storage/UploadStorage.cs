@@ -1,5 +1,7 @@
 using Amazon.S3;
 using Amazon.S3.Model;
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
 
 namespace BusQueue.Api.Storage;
 
@@ -12,7 +14,11 @@ public class UploadStorage
     private readonly string _region;
     private readonly string? _accessKey;
     private readonly string? _secretKey;
+    private readonly string? _cloudName;
+    private readonly string? _cloudApiKey;
+    private readonly string? _cloudApiSecret;
     private IAmazonS3? _s3;
+    private Cloudinary? _cloudinary;
 
     public UploadStorage(IWebHostEnvironment? env, IConfiguration? config)
     {
@@ -24,9 +30,21 @@ public class UploadStorage
         _region = config?["S3_REGION"] ?? Environment.GetEnvironmentVariable("S3_REGION") ?? "auto";
         _accessKey = config?["S3_ACCESS_KEY_ID"] ?? Environment.GetEnvironmentVariable("S3_ACCESS_KEY_ID");
         _secretKey = config?["S3_SECRET_ACCESS_KEY"] ?? Environment.GetEnvironmentVariable("S3_SECRET_ACCESS_KEY");
+        _cloudName = config?["CLOUDINARY_CLOUD_NAME"] ?? Environment.GetEnvironmentVariable("CLOUDINARY_CLOUD_NAME");
+        _cloudApiKey = config?["CLOUDINARY_API_KEY"] ?? Environment.GetEnvironmentVariable("CLOUDINARY_API_KEY");
+        _cloudApiSecret = config?["CLOUDINARY_API_SECRET"] ?? Environment.GetEnvironmentVariable("CLOUDINARY_API_SECRET");
     }
 
+    public bool IsCloudinaryConfigured => !string.IsNullOrEmpty(_cloudName) && !string.IsNullOrEmpty(_cloudApiKey) && !string.IsNullOrEmpty(_cloudApiSecret);
     public bool IsS3Configured => !string.IsNullOrEmpty(_bucket) && !string.IsNullOrEmpty(_accessKey) && !string.IsNullOrEmpty(_secretKey);
+
+    private Cloudinary GetCloudinary()
+    {
+        if (_cloudinary is not null) return _cloudinary;
+        var account = new Account(_cloudName, _cloudApiKey, _cloudApiSecret);
+        _cloudinary = new Cloudinary(account);
+        return _cloudinary;
+    }
 
     private IAmazonS3 GetS3()
     {
@@ -51,6 +69,37 @@ public class UploadStorage
         if (file.Length > maxBytes) throw new BadRequestException("File too large.");
 
         var filename = $"{Guid.NewGuid():N}{ext}";
+        if (IsCloudinaryConfigured)
+        {
+            await using var stream = file.OpenReadStream();
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms, ct);
+            ms.Position = 0;
+            var cloud = GetCloudinary();
+            if (mime == "application/pdf")
+            {
+                var rawParams = new RawUploadParams
+                {
+                    File = new FileDescription(file.FileName, ms),
+                    Folder = "busqueue",
+                    UseFilename = false,
+                    UniqueFilename = true
+                };
+                var rawResult = await cloud.UploadAsync(rawParams);
+                if (rawResult.Error is not null) throw new BadRequestException($"Cloudinary upload failed: {rawResult.Error.Message}");
+                return rawResult.SecureUrl?.ToString() ?? rawResult.Url?.ToString() ?? filename;
+            }
+            var uploadParams = new ImageUploadParams
+            {
+                File = new FileDescription(file.FileName, ms),
+                Folder = "busqueue",
+                UseFilename = false,
+                UniqueFilename = true
+            };
+            var result = await cloud.UploadAsync(uploadParams);
+            if (result.Error is not null) throw new BadRequestException($"Cloudinary upload failed: {result.Error.Message}");
+            return result.SecureUrl?.ToString() ?? result.Url?.ToString() ?? filename;
+        }
         if (IsS3Configured)
         {
             await using var stream = file.OpenReadStream();
@@ -73,6 +122,8 @@ public class UploadStorage
 
     public virtual string PublicUrl(string filename)
     {
+        if (filename.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return filename;
+        if (IsCloudinaryConfigured) return filename;
         if (IsS3Configured)
         {
             if (!string.IsNullOrEmpty(_publicUrl)) return $"{_publicUrl}/{filename}";
