@@ -66,21 +66,29 @@
     @if (CanCreateAnnouncement)
     {
         <div class="ann-form">
-            @if (!string.IsNullOrEmpty(annError)) { <div class="alert alert-danger py-2">@annError</div> }
-            @if (!string.IsNullOrEmpty(annSuccess)) { <div class="alert alert-success py-2">@annSuccess</div> }
-            <div class="row g-2">
-                <div class="col-md-4">
-                    <input class="form-control" @bind="annTitle" placeholder="ርዕስ *" maxlength="200" />
+            <button class="btn btn-outline-primary btn-sm" @onclick="() => annFormOpen = !annFormOpen">
+                @(annFormOpen ? "✕ ዝጋ" : "📢 ማስታወቂያ ፍጠር")
+            </button>
+            @if (annFormOpen)
+            {
+                <div class="mt-2">
+                    @if (!string.IsNullOrEmpty(annError)) { <div class="alert alert-danger py-2">@annError</div> }
+                    @if (!string.IsNullOrEmpty(annSuccess)) { <div class="alert alert-success py-2">@annSuccess</div> }
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input class="form-control" @bind="annTitle" placeholder="ርዕስ *" maxlength="200" />
+                        </div>
+                        <div class="col-md-6">
+                            <input class="form-control" @bind="annMessage" placeholder="መልዕክት *" maxlength="1000" />
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" disabled="@(annBusy || string.IsNullOrWhiteSpace(annTitle) || string.IsNullOrWhiteSpace(annMessage))" @onclick="CreateAnnouncement">
+                                @(annBusy ? "…" : "ላክ")
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-md-6">
-                    <input class="form-control" @bind="annMessage" placeholder="መልዕክት *" maxlength="1000" />
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-primary w-100" disabled="@(annBusy || string.IsNullOrWhiteSpace(annTitle) || string.IsNullOrWhiteSpace(annMessage))" @onclick="CreateAnnouncement">
-                        @(annBusy ? "…" : "ላክ")
-                    </button>
-                </div>
-            </div>
+            }
         </div>
     }
 
@@ -211,6 +219,7 @@
 @code {
     private List<QueueEntry> todayQueues = new();
     private List<QueueEntry> recentQueues = new();
+    private bool annFormOpen;
     private List<Bus> buses = new();
     private List<Complaint> myComplaints = new();
     private ComplaintSummary? summary;
