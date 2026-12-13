@@ -722,8 +722,3 @@ code {
         color: #1877f2;
     }
 
-@media (max-width: 900px) {
-    .fb-topbar {
-        display: none;
-    }
-}
