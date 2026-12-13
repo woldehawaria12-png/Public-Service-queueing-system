@@ -15,9 +15,9 @@
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔</NavLink>
         }
         <div class="fb-topnav-item fb-user" @onclick="ToggleUserMenu">
-            @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current?.User.PhotoUrl)))
+            @if (ShowPhoto(Auth.Current?.User.PhotoUrl))
             {
-                <img src="@PhotoUrl(Auth.Current?.User.PhotoUrl)" class="fb-avatar fb-avatar-img" alt="@Auth.Current?.User.FullName" />
+                <img src="@PhotoUrl(Auth.Current?.User.PhotoUrl)" class="fb-avatar fb-avatar-img" alt="@Auth.Current?.User.FullName" @onerror="() => photoBroken = true" />
             }
             else
             {
@@ -28,9 +28,9 @@
         {
             <div class="fb-usermenu">
                 <div class="fb-usermenu-header">
-                    @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current?.User.PhotoUrl)))
+                    @if (ShowPhoto(Auth.Current?.User.PhotoUrl))
                     {
-                        <img src="@PhotoUrl(Auth.Current?.User.PhotoUrl)" class="fb-avatar fb-avatar-lg fb-avatar-img" alt="@Auth.Current?.User.FullName" />
+                        <img src="@PhotoUrl(Auth.Current?.User.PhotoUrl)" class="fb-avatar fb-avatar-lg fb-avatar-img" alt="@Auth.Current?.User.FullName" @onerror="() => photoBroken = true" />
                     }
                     else
                     {
@@ -99,6 +99,9 @@
 @code {
     private bool userMenuOpen;
     private bool menuOpen;
+    private bool photoBroken;
+
+    private bool ShowPhoto(string? raw) => !photoBroken && !string.IsNullOrEmpty(PhotoUrl(raw));
 
     private void ToggleUserMenu() => userMenuOpen = !userMenuOpen;
     private void CloseMenu() => menuOpen = false;

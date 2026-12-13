@@ -43,9 +43,9 @@
                     <div class="ticket-body">
                         <div class="ticket-person">
                             <div class="ticket-photo-wrap">
-                                @if (!string.IsNullOrEmpty(PhotoUrl(created.Passenger?.PhotoUrl)))
+                                @if (ShowPhoto(created.Passenger?.PhotoUrl))
                                 {
-                                    <img src="@PhotoUrl(created.Passenger?.PhotoUrl)" class="ticket-photo" alt="@created.Passenger?.FullName" />
+                                    <img src="@PhotoUrl(created.Passenger?.PhotoUrl)" class="ticket-photo" alt="@created.Passenger?.FullName" @onerror="() => MarkBroken(created.Passenger?.PhotoUrl)" />
                                 }
                                 else
                                 {
@@ -92,9 +92,9 @@ else
         {
             <div class="queue-card">
                 <div class="queue-card-photo">
-                    @if (!string.IsNullOrEmpty(PhotoUrl(q.Passenger?.PhotoUrl)))
+                    @if (ShowPhoto(q.Passenger?.PhotoUrl))
                     {
-                        <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" />
+                        <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" @onerror="() => MarkBroken(q.Passenger?.PhotoUrl)" />
                     }
                     else
                     {
@@ -167,6 +167,20 @@ else
             else error = err;
         }
         finally { busy = false; }
+    }
+
+    private readonly HashSet<string> brokenPhotos = new();
+
+    private bool ShowPhoto(string? raw)
+    {
+        var u = PhotoUrl(raw);
+        return u is not null && !brokenPhotos.Contains(u);
+    }
+
+    private void MarkBroken(string? raw)
+    {
+        var u = PhotoUrl(raw);
+        if (u is not null) brokenPhotos.Add(u);
     }
 
     private string? PhotoUrl(string? url)
