@@ -106,7 +106,7 @@ a, .btn-link {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1877f2 0%, #0d5bd7 100%);
+    background: #f0f2f5;
     padding: 24px;
 }
 
