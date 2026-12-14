@@ -117,12 +117,51 @@ public class QueuesController : ControllerBase
         return Ok(rows);
     }
 
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+    {
+        await ExpireOldQueuesAsync(ct);
+        var row = await _db.Queues
+            .Where(q => q.Id == id)
+            .Select(q => new
+            {
+                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl },
+                bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
+            })
+            .FirstOrDefaultAsync(ct);
+        if (row is null) return NotFound(new { message = "Queue entry not found." });
+        return Ok(row);
+    }
+
+    [HttpGet("history")]
+    public async Task<IActionResult> History([FromQuery] string passengerId, CancellationToken ct)
+    {
+        if (!Guid.TryParse(passengerId, out var pid))
+            return BadRequest(new { message = "passengerId query parameter is required." });
+
+        await ExpireOldQueuesAsync(ct);
+        var rows = await _db.Queues
+            .Where(q => q.PassengerId == pid && q.Status != QueueStatus.WAITING && q.Status != QueueStatus.BOARDING)
+            .OrderByDescending(q => q.CreatedAt)
+            .Take(50)
+            .Select(q => new
+            {
+                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl },
+                bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
+            })
+            .ToListAsync(ct);
+        return Ok(rows);
+    }
+
     [HttpGet("mine")]
     public async Task<IActionResult> Mine([FromQuery] string passengerId, CancellationToken ct)
     {
         if (!Guid.TryParse(passengerId, out var pid))
             return BadRequest(new { message = "passengerId query parameter is required." });
 
+        await ExpireOldQueuesAsync(ct);
         var rows = await _db.Queues
             .Where(q => q.PassengerId == pid)
             .OrderByDescending(q => q.CreatedAt)
@@ -135,6 +174,22 @@ public class QueuesController : ControllerBase
             })
             .ToListAsync(ct);
         return Ok(rows);
+    }
+
+    private async Task ExpireOldQueuesAsync(CancellationToken ct)
+    {
+        var cutoff = DateTime.UtcNow - PublicVisibility;
+        var stale = await _db.Queues
+            .Where(q => q.Status == QueueStatus.WAITING && q.CreatedAt < cutoff)
+            .ToListAsync(ct);
+        if (stale.Count == 0) return;
+        var now = DateTime.UtcNow;
+        foreach (var q in stale)
+        {
+            q.Status = QueueStatus.EXPIRED;
+            q.UpdatedAt = now;
+        }
+        await _db.SaveChangesAsync(ct);
     }
 
     private class BusLock

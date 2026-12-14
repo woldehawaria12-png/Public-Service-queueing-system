@@ -170,6 +170,18 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<(bool Ok, string Error, QueueEntry? Data)> GetQueueAsync(string id)
+    {
+        var req = Req(HttpMethod.Get, $"queues/{id}");
+        return await SendAsync<QueueEntry>(req);
+    }
+
+    public async Task<List<QueueEntry>> GetQueueHistoryAsync(string passengerId)
+    {
+        var res = await _http.GetFromJsonAsync<List<QueueEntry>>($"queues/history?passengerId={passengerId}", _json);
+        return res ?? new();
+    }
+
     // ---------- Complaints ----------
 
     public async Task<List<ComplaintCategory>> GetCategoriesAsync()

@@ -1,0 +1,218 @@
+@page "/ticket/{Id}"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>የወረፋ ካርድ</PageTitle>
+
+<div class="ticket-page">
+    @if (entry is null)
+    {
+        <div class="text-center text-muted py-5">በመጫን ላይ…</div>
+    }
+    else if (expired)
+    {
+        <div class="card ticket-expired-card">
+            <div class="card-body text-center p-4">
+                <div style="font-size:3rem">⏰</div>
+                <h4 class="mt-2">የወረፋ ካርድዎ ጊዜው አልፏል</h4>
+                <p class="text-muted">ካርድዎ ከ1 ሰዓት በኋላ ራሱ ይወገዳል። እባክዎ አዲስ ወረፋ ለማስያዝ ወደ ወረፋ ሰሌዳ ይመለሱ።</p>
+                <button class="btn btn-primary" @onclick='() => Nav.NavigateTo("queues")'>ወደ ወረፋ ሰሌዳ ተመለስ</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ticket-countdown">
+            ⏱ ካርድዎ ይወገዳል በ: <b>@remaining</b>
+        </div>
+
+        <div class="ticket-card">
+            <div class="ticket-header">
+                <img src="logo.jpg" class="ticket-logo" alt="Institution logo" />
+                <div class="ticket-inst">
+                    <div class="ticket-inst-name">@entry.Passenger?.Organization</div>
+                    <div class="ticket-inst-sub">የአውቶቡስ ወረፋ መቁረጫ ሲስተም</div>
+                </div>
+            </div>
+            <div class="ticket-body">
+                <div class="ticket-person">
+                    <div class="ticket-photo-wrap">
+                        @if (ShowPhoto(entry.Passenger?.PhotoUrl))
+                        {
+                            <img src="@PhotoUrl(entry.Passenger?.PhotoUrl)" class="ticket-photo" alt="@entry.Passenger?.FullName" @onerror="() => MarkBroken(entry.Passenger?.PhotoUrl)" />
+                        }
+                        else
+                        {
+                            <div class="ticket-photo ticket-photo-initials">@Initials(entry.Passenger?.FullName)</div>
+                        }
+                    </div>
+                    <div class="ticket-person-info">
+                        <div class="ticket-name">@entry.Passenger?.FullName</div>
+                        <div class="ticket-org">@entry.Passenger?.Organization</div>
+                        <div class="ticket-id">መለያ ቁጥር: @entry.Passenger?.Phone</div>
+                    </div>
+                </div>
+                <div class="ticket-number">@entry.QueueNumber.ToString("D4")</div>
+                <div class="ticket-meta">
+                    <div class="ticket-meta-item">📅 @FormatDate(entry.CreatedAt)</div>
+                    <div class="ticket-meta-item">🕐 @FormatTime(entry.CreatedAt)</div>
+                    <div class="ticket-meta-item">@StatusLabel(entry.Status)</div>
+                </div>
+                <div class="ticket-bus">
+                    🚌 @entry.Bus?.SideNumber — @entry.Bus?.Name<br />
+                    <small class="text-muted">@entry.Bus?.Route</small>
+                </div>
+            </div>
+            <div class="ticket-footer">ይህን ቁጥር ይዘው ይጠብቁ — ሲደርስዎ ይጠራሉ</div>
+        </div>
+    }
+
+    @if (history.Count > 0)
+    {
+        <h5 class="mt-4 mb-2">📜 የወረፋ ታሪክ</h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ቁጥር</th>
+                        <th>አውቶቡስ</th>
+                        <th>ቀን</th>
+                        <th>ሁኔታ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in history)
+                    {
+                        <tr>
+                            <td><strong>#@h.QueueNumber</strong></td>
+                            <td>@h.Bus?.SideNumber — @h.Bus?.Name</td>
+                            <td>@FormatDate(h.CreatedAt)</td>
+                            <td><span class="badge @HistoryBadge(h.Status)">@HistoryLabel(h.Status)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    private QueueEntry? entry;
+    private List<QueueEntry> history = new();
+    private bool expired;
+    private string remaining = "";
+    private System.Threading.Timer? timer;
+    private readonly HashSet<string> brokenPhotos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id is null || Auth.Current is null) { Nav.NavigateTo("login"); return; }
+        await Load();
+        timer = new System.Threading.Timer(_ => InvokeAsync(UpdateCountdown), null, 1000, 1000);
+    }
+
+    private async Task Load()
+    {
+        if (Id is null) return;
+        var (ok, _, data) = await Api.GetQueueAsync(Id);
+        if (ok && data is not null)
+        {
+            entry = data;
+            expired = data.Status == "EXPIRED" || data.Status == "CANCELLED" || data.Status == "BOARDED";
+            if (expired)
+            {
+                history = await Api.GetQueueHistoryAsync(Auth.Current!.User.Id);
+            }
+        }
+        UpdateCountdown();
+    }
+
+    private void UpdateCountdown()
+    {
+        if (entry is null || expired) return;
+        if (!DateTime.TryParse(entry.CreatedAt, null, System.Globalization.DateTimeStyles.RoundtripKind, out var created)) return;
+        var expiry = created.ToUniversalTime().AddHours(1);
+        var left = expiry - DateTime.UtcNow;
+        if (left <= TimeSpan.Zero)
+        {
+            expired = true;
+            _ = Load();
+            return;
+        }
+        remaining = $"{(int)left.TotalHours:D2}:{left.Minutes:D2}:{left.Seconds:D2}";
+        StateHasChanged();
+    }
+
+    public void Dispose() => timer?.Dispose();
+
+    private bool ShowPhoto(string? raw)
+    {
+        var u = PhotoUrl(raw);
+        return u is not null && !brokenPhotos.Contains(u);
+    }
+
+    private void MarkBroken(string? raw)
+    {
+        var u = PhotoUrl(raw);
+        if (u is not null) brokenPhotos.Add(u);
+    }
+
+    private string? PhotoUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url)) return null;
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
+        if (url.StartsWith("/")) return $"{Api.RootOrigin}{url}";
+        return $"{Api.RootOrigin}/uploads/{url}";
+    }
+
+    private static string Initials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 1 ? parts[0][..1].ToUpper() : $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "WAITING" => "በመጠባበቅ ላይ",
+        "BOARDING" => "በመሳፈር ላይ",
+        "BOARDED" => "ተሳፍሯል",
+        "CANCELLED" => "ተሰርዟል",
+        "EXPIRED" => "ጊዜው አልፏል",
+        _ => s
+    };
+
+    private static string HistoryLabel(string s) => s switch
+    {
+        "BOARDED" => "ተሳፍሯል",
+        "CANCELLED" => "ተሰርዟል",
+        "EXPIRED" => "ጊዜው አልፏል",
+        _ => s
+    };
+
+    private static string HistoryBadge(string s) => s switch
+    {
+        "BOARDED" => "bg-success",
+        "CANCELLED" => "bg-danger",
+        "EXPIRED" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    private static string FormatDate(string iso)
+    {
+        if (DateTime.TryParse(iso, out var dt))
+            return dt.ToLocalTime().ToString("dd/MM/yyyy");
+        return "-";
+    }
+
+    private static string FormatTime(string iso)
+    {
+        if (DateTime.TryParse(iso, out var dt))
+            return dt.ToLocalTime().ToString("HH:mm:ss");
+        return "-";
+    }
+}
