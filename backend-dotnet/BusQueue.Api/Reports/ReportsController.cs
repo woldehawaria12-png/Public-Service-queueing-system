@@ -184,15 +184,19 @@ public class ReportsController : ControllerBase
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == report.PhoneNumber, ct);
         if (user is not null)
         {
-            if (statusChanged)
+            var appointmentNotified = false;
+            if (report.Status == PublicServiceReportStatus.APPOINTMENT && report.AppointmentDate is not null && (statusChanged || appointmentChanged))
+            {
                 await _notifications.NotifyAsync(user.Id,
-                    $"📋 ሪፖርትዎ ተዘምኗል: {report.ReportNumber}",
-                    $"አዲስ ሁኔታ: {report.Status}. {(report.Resolution ?? "")}",
-                    "/reports/track", ct);
-            if (appointmentChanged && report.AppointmentDate is not null)
-                await _notifications.NotifyAsync(user.Id,
-                    $"📅 ቀጠሮ ተይዟል: {report.ReportNumber}",
+                    $"� ቀጠሮ ተይዟል: {report.ReportNumber}",
                     $"እባክዎ በ {report.AppointmentDate:dd/MM/yyyy} ሰዓት {report.AppointmentTime ?? ""} ወደ ሄድ ኦፊስ ({report.AppointmentLocation ?? "ዋና ቢሮ"}) እንዲመጡ ተጠይቋል። ሪፖርትዎን ለመከታተል /reports/track ይጎብኙ።",
+                    "/reports/track", ct);
+                appointmentNotified = true;
+            }
+            if (statusChanged && !appointmentNotified)
+                await _notifications.NotifyAsync(user.Id,
+                    $"� ሪፖርትዎ ተዘምኗል: {report.ReportNumber}",
+                    $"አዲስ ሁኔታ: {report.Status}. {(report.Resolution ?? "")}",
                     "/reports/track", ct);
         }
 

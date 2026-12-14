@@ -60,7 +60,6 @@
 
         <div class="card">
             <div class="card-body">
-                <h6 class="mb-3">⚙️ አስተዳደር</h6>
                 @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
                 @if (!string.IsNullOrEmpty(success)) { <div class="alert alert-success py-2">@success</div> }
 
@@ -71,6 +70,7 @@
                             <option value="SUBMITTED">ተልኳል</option>
                             <option value="UNDER_REVIEW">በግምገማ ላይ</option>
                             <option value="IN_PROGRESS">በሂደት ላይ</option>
+                            <option value="APPOINTMENT">ቀጠሮ</option>
                             <option value="RESOLVED">ተፈትሯል</option>
                             <option value="REJECTED">ተቀባይነት አላገኘም</option>
                             <option value="CLOSED">ተዘግቷል</option>
@@ -147,6 +147,7 @@
         "SUBMITTED" => "ተልኳል",
         "UNDER_REVIEW" => "በግምገማ ላይ",
         "IN_PROGRESS" => "በሂደት ላይ",
+        "APPOINTMENT" => "ቀጠሮ ተይዟል",
         "RESOLVED" => "ተፈትሯል",
         "REJECTED" => "ተቀባይነት አላገኘም",
         "CLOSED" => "ተዘግቷል",
@@ -158,6 +159,7 @@
         "SUBMITTED" => "bg-secondary",
         "UNDER_REVIEW" => "bg-info text-dark",
         "IN_PROGRESS" => "bg-primary",
+        "APPOINTMENT" => "bg-warning text-dark",
         "RESOLVED" => "bg-success",
         "REJECTED" => "bg-danger",
         "CLOSED" => "bg-dark",

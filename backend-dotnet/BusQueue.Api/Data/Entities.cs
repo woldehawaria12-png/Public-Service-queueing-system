@@ -202,6 +202,7 @@ public enum PublicServiceReportStatus
     SUBMITTED,
     UNDER_REVIEW,
     IN_PROGRESS,
+    APPOINTMENT,
     RESOLVED,
     REJECTED,
     CLOSED
