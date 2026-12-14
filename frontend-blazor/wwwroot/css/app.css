@@ -872,6 +872,44 @@ code {
     font-size: 0.95rem;
 }
 
+.welcome-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: linear-gradient(135deg, #1877f2 0%, #0d5cbf 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 14px rgba(24, 119, 242, 0.25);
+}
+
+.welcome-banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.welcome-banner-text strong {
+    font-size: 1.05rem;
+}
+
+.welcome-banner-text span {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+.welcome-banner-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 12px;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
 
 .app-loading {
     display: flex;
