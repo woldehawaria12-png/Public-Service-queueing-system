@@ -287,3 +287,22 @@ public class Announcement
     public string CreatedAt { get; set; } = "";
     public string? CreatedByName { get; set; }
 }
+
+public class PublicServiceReport
+{
+    public string Id { get; set; } = "";
+    public string ReportNumber { get; set; } = "";
+    public string ReportType { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string PhoneNumber { get; set; } = "";
+    public string? PublicBusId { get; set; }
+    public string InstitutionName { get; set; } = "";
+    public string? Location { get; set; }
+    public string Description { get; set; } = "";
+    public string? AttachmentUrl { get; set; }
+    public string Status { get; set; } = "";
+    public string? InvestigationNote { get; set; }
+    public string? Resolution { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
+}

@@ -1,0 +1,112 @@
+@page "/admin/public-service-reports"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>ሪፖርቶች አስተዳደር</PageTitle>
+
+<div class="rep-page">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="rep-title mb-0">📋 ሪፖርቶች አስተዳደር</h1>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body p-3">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input class="form-control" @bind="search" @bind:event="oninput" placeholder="🔍 ቁጥር / ስም / ስልክ / መታወቂያ" />
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" @bind="filterType" @bind:after="Load">
+                        <option value="">ሁሉም አይነቶች</option>
+                        @foreach (var t in ReportTypes)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" @bind="filterStatus" @bind:after="Load">
+                        <option value="">ሁሉም ሁኔታዎች</option>
+                        <option value="SUBMITTED">ተልኳል</option>
+                        <option value="UNDER_REVIEW">በግምገማ ላይ</option>
+                        <option value="IN_PROGRESS">በሂደት ላይ</option>
+                        <option value="RESOLVED">ተፈትሯል</option>
+                        <option value="REJECTED">ተቀባይነት አላገኘም</option>
+                        <option value="CLOSED">ተዘግቷል</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" @onclick="Load">ፈልግ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rep-list">
+        @foreach (var r in reports)
+        {
+            <a href="admin/public-service-reports/@r.Id" class="rep-item rep-item-link">
+                <div class="rep-item-main">
+                    <b>@r.ReportNumber</b>
+                    <span class="text-muted small">@r.ReportType</span>
+                    <span class="text-muted small">@r.FullName · @r.PhoneNumber</span>
+                </div>
+                <span class="badge @StatusBadge(r.Status)">@StatusLabel(r.Status)</span>
+            </a>
+        }
+        @if (reports.Count == 0)
+        {
+            <div class="ent-empty">ምንም ሪፖርት አልተገኘም</div>
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly string[] ReportTypes =
+    {
+        "Lost Public Bus ID",
+        "Damaged Public Bus ID",
+        "Queue Number Problem",
+        "Incorrect Passenger Information",
+        "Account/Login Problem",
+        "Public Bus Service Complaint",
+        "Other Issues"
+    };
+
+    private List<PublicServiceReport> reports = new();
+    private string search = "";
+    private string filterType = "";
+    private string filterStatus = "";
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        reports = await Api.GetReportsAsync(
+            string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+            string.IsNullOrEmpty(filterType) ? null : filterType,
+            string.IsNullOrEmpty(filterStatus) ? null : filterStatus);
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "SUBMITTED" => "ተልኳል",
+        "UNDER_REVIEW" => "በግምገማ ላይ",
+        "IN_PROGRESS" => "በሂደት ላይ",
+        "RESOLVED" => "ተፈትሯል",
+        "REJECTED" => "ተቀባይነት አላገኘም",
+        "CLOSED" => "ተዘግቷል",
+        _ => s
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "SUBMITTED" => "bg-secondary",
+        "UNDER_REVIEW" => "bg-info text-dark",
+        "IN_PROGRESS" => "bg-primary",
+        "RESOLVED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        "CLOSED" => "bg-dark",
+        _ => "bg-secondary"
+    };
+}

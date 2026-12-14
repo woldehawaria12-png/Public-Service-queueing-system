@@ -69,6 +69,8 @@
             <NavLink class="fb-drawer-item" href="complaints" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታዎች</NavLink>
             <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማሳወቂያዎች</NavLink>
             <NavLink class="fb-drawer-item" href="announcements" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማስታወቂያዎች</NavLink>
+            <NavLink class="fb-drawer-item" href="reports/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት ያስገቡ</NavLink>
+            <NavLink class="fb-drawer-item" href="reports/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት ክትትል</NavLink>
             @if (Auth.HasRole("PASSENGER"))
             {
                 <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አዲስ አቤቱታ</NavLink>
@@ -86,6 +88,10 @@
                 @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
                 {
                     <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የአቤቱታ ጉዳዮች</NavLink>
+                }
+                @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
+                {
+                    <NavLink class="fb-drawer-item" href="admin/public-service-reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርቶች አስተዳደር</NavLink>
                 }
             }
 

@@ -196,3 +196,32 @@ public class Announcement
     public Guid CreatedById { get; set; }
     public User? CreatedBy { get; set; }
 }
+
+public enum PublicServiceReportStatus
+{
+    SUBMITTED,
+    UNDER_REVIEW,
+    IN_PROGRESS,
+    RESOLVED,
+    REJECTED,
+    CLOSED
+}
+
+public class PublicServiceReport
+{
+    public Guid Id { get; set; }
+    public string ReportNumber { get; set; } = "";
+    public string ReportType { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string PhoneNumber { get; set; } = "";
+    public string? PublicBusId { get; set; }
+    public string InstitutionName { get; set; } = "";
+    public string? Location { get; set; }
+    public string Description { get; set; } = "";
+    public string? AttachmentUrl { get; set; }
+    public PublicServiceReportStatus Status { get; set; }
+    public string? InvestigationNote { get; set; }
+    public string? Resolution { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}

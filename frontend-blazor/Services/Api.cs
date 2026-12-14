@@ -398,4 +398,67 @@ public class Api
         req.Content = JsonContent.Create(payload);
         return await SendAsync<Bus>(req);
     }
+
+    // ---------- Public Service Reports ----------
+
+    public async Task<(bool Ok, string Error, PublicServiceReport? Data)> SubmitReportAsync(
+        string reportType, string fullName, string phoneNumber, string? publicBusId,
+        string institutionName, string? location, string description, IBrowserFile? attachment)
+    {
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(reportType), "reportType");
+        form.Add(new StringContent(fullName), "fullName");
+        form.Add(new StringContent(phoneNumber), "phoneNumber");
+        if (!string.IsNullOrEmpty(publicBusId)) form.Add(new StringContent(publicBusId), "publicBusId");
+        form.Add(new StringContent(institutionName), "institutionName");
+        if (!string.IsNullOrEmpty(location)) form.Add(new StringContent(location), "location");
+        form.Add(new StringContent(description), "description");
+        if (attachment is not null && attachment.Size > 0)
+        {
+            var stream = attachment.OpenReadStream(10 * 1024 * 1024);
+            var content = new StreamContent(stream);
+            content.Headers.ContentType = new MediaTypeHeaderValue(attachment.ContentType);
+            form.Add(content, "attachment", attachment.Name);
+        }
+        var req = Req(HttpMethod.Post, "reports");
+        req.Content = form;
+        return await SendAsync<PublicServiceReport>(req);
+    }
+
+    public async Task<List<PublicServiceReport>> GetMyReportsAsync()
+    {
+        var req = Req(HttpMethod.Get, "reports/mine");
+        var (ok, _, data) = await SendAsync<List<PublicServiceReport>>(req);
+        return ok && data is not null ? data : new List<PublicServiceReport>();
+    }
+
+    public async Task<(bool Ok, string Error, PublicServiceReport? Data)> TrackReportAsync(string reportNumber, string phone)
+    {
+        var req = Req(HttpMethod.Get, $"reports/track?reportNumber={Uri.EscapeDataString(reportNumber)}&phone={Uri.EscapeDataString(phone)}");
+        return await SendAsync<PublicServiceReport>(req);
+    }
+
+    public async Task<List<PublicServiceReport>> GetReportsAsync(string? q = null, string? reportType = null, string? status = null)
+    {
+        var url = "reports?";
+        if (!string.IsNullOrEmpty(q)) url += $"q={Uri.EscapeDataString(q)}&";
+        if (!string.IsNullOrEmpty(reportType)) url += $"reportType={Uri.EscapeDataString(reportType)}&";
+        if (!string.IsNullOrEmpty(status)) url += $"status={Uri.EscapeDataString(status)}&";
+        var req = Req(HttpMethod.Get, url);
+        var (ok, _, data) = await SendAsync<List<PublicServiceReport>>(req);
+        return ok && data is not null ? data : new List<PublicServiceReport>();
+    }
+
+    public async Task<(bool Ok, string Error, PublicServiceReport? Data)> GetReportAsync(string id)
+    {
+        var req = Req(HttpMethod.Get, $"reports/{id}");
+        return await SendAsync<PublicServiceReport>(req);
+    }
+
+    public async Task<(bool Ok, string Error, PublicServiceReport? Data)> UpdateReportAsync(string id, string? status, string? investigationNote, string? resolution)
+    {
+        var req = Req(HttpMethod.Patch, $"reports/{id}");
+        req.Content = JsonContent.Create(new { status, investigationNote, resolution });
+        return await SendAsync<PublicServiceReport>(req);
+    }
 }

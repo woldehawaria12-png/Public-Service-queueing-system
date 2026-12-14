@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<ComplaintFeedback> ComplaintFeedbacks => Set<ComplaintFeedback>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<PublicServiceReport> PublicServiceReports => Set<PublicServiceReport>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -200,6 +201,28 @@ public class AppDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");
             e.Property(x => x.UserId).HasColumnName("userId").HasColumnType("uuid");
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<PublicServiceReport>(e =>
+        {
+            e.ToTable("PublicServiceReport");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.ReportNumber).HasColumnName("reportNumber");
+            e.Property(x => x.ReportType).HasColumnName("reportType");
+            e.Property(x => x.FullName).HasColumnName("fullName");
+            e.Property(x => x.PhoneNumber).HasColumnName("phoneNumber").HasMaxLength(20);
+            e.Property(x => x.PublicBusId).HasColumnName("publicBusId");
+            e.Property(x => x.InstitutionName).HasColumnName("institutionName");
+            e.Property(x => x.Location).HasColumnName("location");
+            e.Property(x => x.Description).HasColumnName("description");
+            e.Property(x => x.AttachmentUrl).HasColumnName("attachmentUrl");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.InvestigationNote).HasColumnName("investigationNote");
+            e.Property(x => x.Resolution).HasColumnName("resolution");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.HasIndex(x => x.ReportNumber).IsUnique();
         });
 
         mb.Entity<ComplaintFeedback>(e =>

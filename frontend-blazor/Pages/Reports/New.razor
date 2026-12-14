@@ -1,0 +1,142 @@
+@page "/reports/new"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>አዲስ ሪፖርት</PageTitle>
+
+<div class="rep-page">
+    <h1 class="rep-title">📋 አዲስ ሪፖርት ያስገቡ</h1>
+    <p class="text-muted">የሕዝብ አገልግሎት ችግርዎን ወይም ጥያቄዎን ይላኩልን</p>
+
+    @if (submitted is not null)
+    {
+        <div class="card rep-success">
+            <div class="card-body text-center p-4">
+                <div style="font-size:3rem">✅</div>
+                <h3 class="mt-2">ሪፖርትዎ ተልኳል!</h3>
+                <p class="text-muted">የመከታተያ ቁጥርዎ:</p>
+                <div class="rep-number">@submitted.ReportNumber</div>
+                <p class="text-muted small">ይህን ቁጥር እና ስልክ ቁጥርዎን በ<a href="reports/track">ክትትል</a> ገጽ ላይ በመጠቀም ሁኔታውን ማየት ይችላሉ።</p>
+                <button class="btn btn-primary" @onclick="() => Nav.NavigateTo("reports/track")">ክትትል አድርግ</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body p-4">
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger">@error</div> }
+
+                <div class="reg-section">
+                    <div class="reg-section-title">📋 የሪፖርት መረጃ</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">የሪፖርት አይነት *</label>
+                            <select class="form-select" @bind="reportType">
+                                <option value="">— ይምረጡ —</option>
+                                @foreach (var t in ReportTypes)
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">የሕዝብ አውቶቡስ መታወቂያ (ካለ) </label>
+                            <input class="form-control" @bind="publicBusId" placeholder="ለምሳሌ፦ PB-001" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">የችግሩ መግለጫ *</label>
+                            <textarea class="form-control" rows="4" @bind="description" placeholder="ችግሩን በዝርዝር ይግለጹ..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">አባሪ (ፎቶ / ሰነድ / ስክሪንሾት) — አማራጭ</label>
+                            <InputFile class="form-control" OnChange="OnAttachmentSelected" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" />
+                            @if (attachment is not null)
+                            {
+                                <div class="text-muted small mt-1">📎 @attachment.Name (@((attachment.Size / 1024.0).ToString("0")) KB)</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reg-section">
+                    <div class="reg-section-title">👤 የጉዞ ተሳፋሪ መረጃ</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ሙሉ ስም *</label>
+                            <input class="form-control" @bind="fullName" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ስልክ ቁጥር *</label>
+                            <input class="form-control" @bind="phoneNumber" inputmode="tel" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">የተቋም ስም *</label>
+                            <input class="form-control" @bind="institutionName" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ቦታ (አውቶቡስ ጣቢያ ወይም አገልግሎት ቦታ) — አማራጭ</label>
+                            <input class="form-control" @bind="location" />
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(reportType) || string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(phoneNumber) || string.IsNullOrWhiteSpace(institutionName) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
+                    @(busy ? "…" : "📤 ሪፖርት ላክ")
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly string[] ReportTypes =
+    {
+        "Lost Public Bus ID",
+        "Damaged Public Bus ID",
+        "Queue Number Problem",
+        "Incorrect Passenger Information",
+        "Account/Login Problem",
+        "Public Bus Service Complaint",
+        "Other Issues"
+    };
+
+    private string reportType = "";
+    private string fullName = "";
+    private string phoneNumber = "";
+    private string? publicBusId;
+    private string institutionName = "";
+    private string? location;
+    private string description = "";
+    private IBrowserFile? attachment;
+    private bool busy;
+    private string error = "";
+    private PublicServiceReport? submitted;
+
+    protected override void OnInitialized()
+    {
+        if (Auth.Current is not null)
+        {
+            fullName = Auth.Current.User.FullName;
+            phoneNumber = Auth.Current.User.Phone;
+            institutionName = Auth.Current.User.Organization;
+        }
+    }
+
+    private void OnAttachmentSelected(InputFileChangeEventArgs e) => attachment = e.File;
+
+    private async Task Submit()
+    {
+        busy = true; error = "";
+        try
+        {
+            var (ok, err, data) = await Api.SubmitReportAsync(
+                reportType, fullName.Trim(), phoneNumber.Trim(), publicBusId,
+                institutionName.Trim(), location, description.Trim(), attachment);
+            if (ok && data is not null) submitted = data;
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+}

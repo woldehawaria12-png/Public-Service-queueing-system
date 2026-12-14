@@ -1,0 +1,139 @@
+@page "/admin/public-service-reports/{Id}"
+@inject Api Api
+
+<PageTitle>ሪፖርት ዝርዝር</PageTitle>
+
+<div class="rep-page">
+    @if (report is null)
+    {
+        <div class="ent-empty">በመጫን ላይ…</div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="rep-title mb-0">@report.ReportNumber</h1>
+            <span class="badge @StatusBadge(report.Status) fs-6">@StatusLabel(report.Status)</span>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="rep-detail-grid">
+                    <div><small class="text-muted">የሪፖርት አይነት</small><div>@report.ReportType</div></div>
+                    <div><small class="text-muted">ሙሉ ስም</small><div>@report.FullName</div></div>
+                    <div><small class="text-muted">ስልክ</small><div>@report.PhoneNumber</div></div>
+                    <div><small class="text-muted">ተቋም</small><div>@report.InstitutionName</div></div>
+                    @if (!string.IsNullOrEmpty(report.PublicBusId)) { <div><small class="text-muted">የአውቶቡስ መታወቂያ</small><div>@report.PublicBusId</div></div> }
+                    @if (!string.IsNullOrEmpty(report.Location)) { <div><small class="text-muted">ቦታ</small><div>@report.Location</div></div> }
+                    <div><small class="text-muted">የማስገባት ቀን</small><div>@report.CreatedAt[..Math.Min(10, report.CreatedAt.Length)]</div></div>
+                </div>
+                <div class="mt-3"><small class="text-muted">መግለጫ</small><div class="mt-1">@report.Description</div></div>
+                @if (report.AttachmentUrl is not null)
+                {
+                    <a href="@report.AttachmentUrl" target="_blank" class="btn btn-outline-secondary btn-sm mt-2">📎 አባሪ ይመልከቱ</a>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h6 class="mb-3">⚙️ አስተዳደር</h6>
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+                @if (!string.IsNullOrEmpty(success)) { <div class="alert alert-success py-2">@success</div> }
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ሁኔታ</label>
+                        <select class="form-select" @bind="editStatus">
+                            <option value="SUBMITTED">ተልኳል</option>
+                            <option value="UNDER_REVIEW">በግምገማ ላይ</option>
+                            <option value="IN_PROGRESS">በሂደት ላይ</option>
+                            <option value="RESOLVED">ተፈትሯል</option>
+                            <option value="REJECTED">ተቀባይነት አላገኘም</option>
+                            <option value="CLOSED">ተዘግቷል</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">የጥናት ማስታወሻ</label>
+                        <textarea class="form-control" rows="3" @bind="investigationNote" placeholder="የምርመራ ማስታወሻዎች..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">መፍትሄ / ምላሽ</label>
+                        <textarea class="form-control" rows="3" @bind="resolution" placeholder="ለተሳፋሪው የሚሰጠው መፍትሄ..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" disabled="@busy" @onclick="Save">
+                            @(busy ? "…" : "💾 አስቀምጥ")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+
+    private PublicServiceReport? report;
+    private string editStatus = "";
+    private string investigationNote = "";
+    private string resolution = "";
+    private bool busy;
+    private string error = "";
+    private string success = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id is null) return;
+        var (ok, _, data) = await Api.GetReportAsync(Id);
+        if (ok && data is not null)
+        {
+            report = data;
+            editStatus = data.Status;
+            investigationNote = data.InvestigationNote ?? "";
+            resolution = data.Resolution ?? "";
+        }
+    }
+
+    private async Task Save()
+    {
+        if (report is null) return;
+        busy = true; error = ""; success = "";
+        try
+        {
+            var (ok, err, data) = await Api.UpdateReportAsync(
+                report.Id, editStatus,
+                string.IsNullOrWhiteSpace(investigationNote) ? null : investigationNote,
+                string.IsNullOrWhiteSpace(resolution) ? null : resolution);
+            if (ok && data is not null)
+            {
+                report = data;
+                success = "በተሳካ ሁኔታ ተቀምጧል።";
+            }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "SUBMITTED" => "ተልኳል",
+        "UNDER_REVIEW" => "በግምገማ ላይ",
+        "IN_PROGRESS" => "በሂደት ላይ",
+        "RESOLVED" => "ተፈትሯል",
+        "REJECTED" => "ተቀባይነት አላገኘም",
+        "CLOSED" => "ተዘግቷል",
+        _ => s
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "SUBMITTED" => "bg-secondary",
+        "UNDER_REVIEW" => "bg-info text-dark",
+        "IN_PROGRESS" => "bg-primary",
+        "RESOLVED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        "CLOSED" => "bg-dark",
+        _ => "bg-secondary"
+    };
+}

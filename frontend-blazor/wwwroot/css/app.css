@@ -910,6 +910,68 @@ code {
     flex-shrink: 0;
 }
 
+.rep-page {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.rep-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #1c2b3a;
+}
+
+.rep-success {
+    border: 1px solid #d4edda;
+}
+
+.rep-number {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1877f2;
+    letter-spacing: 1px;
+}
+
+.rep-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.rep-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    background: #fff;
+    border: 1px solid #e6edf4;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+}
+
+.rep-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.rep-item-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.rep-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.rep-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem 1.5rem;
+}
+
 
 .app-loading {
     display: flex;

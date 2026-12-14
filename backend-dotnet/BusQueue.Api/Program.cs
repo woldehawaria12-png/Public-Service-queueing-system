@@ -91,6 +91,25 @@ using (var scope = app.Services.CreateScope())
         );");
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""institutionPhotoUrl"" text;");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""PublicServiceReport"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""reportNumber"" text NOT NULL,
+            ""reportType"" text NOT NULL,
+            ""fullName"" text NOT NULL,
+            ""phoneNumber"" varchar(20) NOT NULL,
+            ""publicBusId"" text NULL,
+            ""institutionName"" text NOT NULL,
+            ""location"" text NULL,
+            ""description"" text NOT NULL,
+            ""attachmentUrl"" text NULL,
+            ""status"" text NOT NULL DEFAULT 'SUBMITTED',
+            ""investigationNote"" text NULL,
+            ""resolution"" text NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            ""updatedAt"" timestamp with time zone NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PublicServiceReport_reportNumber"" ON ""PublicServiceReport"" (""reportNumber"");");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
