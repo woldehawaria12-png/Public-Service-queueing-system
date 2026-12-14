@@ -857,6 +857,21 @@ code {
     gap: 0.6rem;
 }
 
+.reg-section {
+    background: #f6f9fc;
+    border: 1px solid #e6edf4;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.reg-section-title {
+    font-weight: 700;
+    color: #1877f2;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+}
+
 
 .app-loading {
     display: flex;

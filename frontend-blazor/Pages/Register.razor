@@ -19,56 +19,65 @@
                     <div class="alert alert-danger">@error</div>
                 }
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">ሙሉ ስም *</label>
-                        <input class="form-control" @bind="fullName" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">ስልክ ቁጥር *</label>
-                        <input class="form-control" @bind="phone" inputmode="tel" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">የድርጅት ስም</label>
-                        <input class="form-control" @bind="organization" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">የይለፍ ቃል * (ቢያንስ 8 ቁምፊ)</label>
-                        <div class="input-group">
-                            <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" />
-                            <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
-                                @(showPassword ? "🙈" : "👁")
-                            </button>
+                <div class="reg-section">
+                    <div class="reg-section-title">👤 የተጠቃሚ መረጃ</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ሙሉ ስም *</label>
+                            <input class="form-control" @bind="fullName" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ስልክ ቁጥር *</label>
+                            <input class="form-control" @bind="phone" inputmode="tel" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">የይለፍ ቃል * (ቢያንስ 8 ቁምፊ)</label>
+                            <div class="input-group">
+                                <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" />
+                                <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
+                                    @(showPassword ? "🙈" : "👁")
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">የይለፍ ቃል አረጋግጥ *</label>
+                            <div class="input-group">
+                                <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="confirmPassword" @bind:event="oninput" />
+                                <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
+                                    @(showPassword ? "🙈" : "👁")
+                                </button>
+                            </div>
+                            @if (!string.IsNullOrEmpty(confirmPassword) && confirmPassword != password)
+                            {
+                                <div class="text-danger small mt-1">የይለፍ ቃሎች አይዛመዱም</div>
+                            }
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">የግል ፎቶ (አማራጭ)</label>
+                            <InputFile class="form-control" OnChange="OnPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
+                            @if (photoPreview is not null)
+                            {
+                                <img src="@photoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="preview" />
+                            }
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">የይለፍ ቃል አረጋግጥ *</label>
-                        <div class="input-group">
-                            <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="confirmPassword" @bind:event="oninput" />
-                            <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
-                                @(showPassword ? "🙈" : "👁")
-                            </button>
+                </div>
+
+                <div class="reg-section">
+                    <div class="reg-section-title">🏢 የተቋም መረጃ</div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">የድርጅት / ተቋም ስም</label>
+                            <input class="form-control" @bind="organization" placeholder="ለምሳሌ፦ አዲስ አበባ ዩኒቨርሲቲ" />
                         </div>
-                        @if (!string.IsNullOrEmpty(confirmPassword) && confirmPassword != password)
-                        {
-                            <div class="text-danger small mt-1">የይለፍ ቃሎች አይዛመዱም</div>
-                        }
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">ፎቶ (አማራጭ)</label>
-                        <InputFile class="form-control" OnChange="OnPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
-                        @if (photoPreview is not null)
-                        {
-                            <img src="@photoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="preview" />
-                        }
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">የተቋም ፎቶ (አማራጭ)</label>
-                        <InputFile class="form-control" OnChange="OnInstitutionPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
-                        @if (institutionPhotoPreview is not null)
-                        {
-                            <img src="@institutionPhotoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="institution preview" />
-                        }
+                        <div class="col-12">
+                            <label class="form-label">የተቋም ፎቶ (አማራጭ)</label>
+                            <InputFile class="form-control" OnChange="OnInstitutionPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
+                            @if (institutionPhotoPreview is not null)
+                            {
+                                <img src="@institutionPhotoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="institution preview" />
+                            }
+                        </div>
                     </div>
                 </div>
 
