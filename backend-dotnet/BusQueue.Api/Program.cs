@@ -110,6 +110,10 @@ using (var scope = app.Services.CreateScope())
             ""updatedAt"" timestamp with time zone NOT NULL
         );
         CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PublicServiceReport_reportNumber"" ON ""PublicServiceReport"" (""reportNumber"");");
+    db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""PublicServiceReport"" ADD COLUMN IF NOT EXISTS ""appointmentDate"" timestamp with time zone NULL;
+        ALTER TABLE ""PublicServiceReport"" ADD COLUMN IF NOT EXISTS ""appointmentTime"" text NULL;
+        ALTER TABLE ""PublicServiceReport"" ADD COLUMN IF NOT EXISTS ""appointmentLocation"" text NULL;");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

@@ -303,6 +303,9 @@ public class PublicServiceReport
     public string Status { get; set; } = "";
     public string? InvestigationNote { get; set; }
     public string? Resolution { get; set; }
+    public string? AppointmentDate { get; set; }
+    public string? AppointmentTime { get; set; }
+    public string? AppointmentLocation { get; set; }
     public string CreatedAt { get; set; } = "";
     public string UpdatedAt { get; set; } = "";
 }

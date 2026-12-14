@@ -34,6 +34,30 @@
             </div>
         </div>
 
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="mb-3">📅 ቀጠሮ ፍጠር (ለተጠይቆ ሪፖርት አቅራቢ)</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">ቀን</label>
+                        <input type="date" class="form-control" @bind="apptDate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ሰዓት</label>
+                        <input type="time" class="form-control" @bind="apptTime" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ቦታ</label>
+                        <input class="form-control" @bind="apptLocation" placeholder="ሄድ ኦፊስ / ቢሮ" />
+                    </div>
+                </div>
+                @if (apptDate is not null)
+                {
+                    <div class="text-muted small mt-2">💡 ቀጠሮው ሲቀመጥ ለጠያቂው ማሳወቂያ ይላካል እና እንዲመጡ ይጠየቃሉ።</div>
+                }
+            </div>
+        </div>
+
         <div class="card">
             <div class="card-body">
                 <h6 class="mb-3">⚙️ አስተዳደር</h6>
@@ -78,6 +102,9 @@
     private string editStatus = "";
     private string investigationNote = "";
     private string resolution = "";
+    private DateTime? apptDate;
+    private TimeOnly? apptTime;
+    private string apptLocation = "";
     private bool busy;
     private string error = "";
     private string success = "";
@@ -92,6 +119,9 @@
             editStatus = data.Status;
             investigationNote = data.InvestigationNote ?? "";
             resolution = data.Resolution ?? "";
+            apptDate = data.AppointmentDate is not null && DateTime.TryParse(data.AppointmentDate, out var ad) ? ad : null;
+            apptTime = data.AppointmentTime is not null && TimeOnly.TryParse(data.AppointmentTime, out var at) ? at : null;
+            apptLocation = data.AppointmentLocation ?? "";
         }
     }
 
@@ -104,7 +134,10 @@
             var (ok, err, data) = await Api.UpdateReportAsync(
                 report.Id, editStatus,
                 string.IsNullOrWhiteSpace(investigationNote) ? null : investigationNote,
-                string.IsNullOrWhiteSpace(resolution) ? null : resolution);
+                string.IsNullOrWhiteSpace(resolution) ? null : resolution,
+                apptDate,
+                apptTime?.ToString("HH:mm"),
+                string.IsNullOrWhiteSpace(apptLocation) ? null : apptLocation);
             if (ok && data is not null)
             {
                 report = data;

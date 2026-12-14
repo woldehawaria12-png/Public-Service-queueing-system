@@ -222,6 +222,9 @@ public class PublicServiceReport
     public PublicServiceReportStatus Status { get; set; }
     public string? InvestigationNote { get; set; }
     public string? Resolution { get; set; }
+    public DateTime? AppointmentDate { get; set; }
+    public string? AppointmentTime { get; set; }
+    public string? AppointmentLocation { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

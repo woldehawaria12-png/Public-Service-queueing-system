@@ -455,10 +455,10 @@ public class Api
         return await SendAsync<PublicServiceReport>(req);
     }
 
-    public async Task<(bool Ok, string Error, PublicServiceReport? Data)> UpdateReportAsync(string id, string? status, string? investigationNote, string? resolution)
+    public async Task<(bool Ok, string Error, PublicServiceReport? Data)> UpdateReportAsync(string id, string? status, string? investigationNote, string? resolution, DateTime? appointmentDate = null, string? appointmentTime = null, string? appointmentLocation = null)
     {
         var req = Req(HttpMethod.Patch, $"reports/{id}");
-        req.Content = JsonContent.Create(new { status, investigationNote, resolution });
+        req.Content = JsonContent.Create(new { status, investigationNote, resolution, appointmentDate, appointmentTime, appointmentLocation });
         return await SendAsync<PublicServiceReport>(req);
     }
 }

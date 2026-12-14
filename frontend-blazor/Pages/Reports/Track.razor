@@ -48,6 +48,16 @@
                 {
                     <div class="mt-2 alert alert-success py-2 mb-0"><strong>መፍትሄ:</strong> @tracked.Resolution</div>
                 }
+                @if (tracked.AppointmentDate is not null)
+                {
+                    <div class="mt-2 alert alert-primary py-2 mb-0">
+                        <strong>📅 ቀጠሮዎ:</strong>
+                        @tracked.AppointmentDate[..Math.Min(10, tracked.AppointmentDate.Length)]
+                        @if (!string.IsNullOrEmpty(tracked.AppointmentTime)) { <text> ሰዓት @tracked.AppointmentTime</text> }
+                        @if (!string.IsNullOrEmpty(tracked.AppointmentLocation)) { <text> — @tracked.AppointmentLocation</text> }
+                        <div class="small mt-1">እባክዎ በቀጠሮው ቀን ወደ ሄድ ኦፊስ እንዲመጡ ይገቡ።</div>
+                    </div>
+                }
                 @if (tracked.AttachmentUrl is not null)
                 {
                     <a href="@tracked.AttachmentUrl" target="_blank" class="btn btn-outline-secondary btn-sm mt-2">📎 አባሪ ይመልከቱ</a>

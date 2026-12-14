@@ -161,16 +161,38 @@ public class ReportsController : ControllerBase
         }
         if (dto.InvestigationNote is not null) report.InvestigationNote = dto.InvestigationNote.Trim();
         if (dto.Resolution is not null) report.Resolution = dto.Resolution.Trim();
+
+        var appointmentChanged = false;
+        if (dto.AppointmentDate is not null && dto.AppointmentDate != report.AppointmentDate)
+        {
+            report.AppointmentDate = dto.AppointmentDate;
+            appointmentChanged = true;
+        }
+        if (dto.AppointmentTime is not null && dto.AppointmentTime.Trim() != (report.AppointmentTime ?? ""))
+        {
+            report.AppointmentTime = string.IsNullOrWhiteSpace(dto.AppointmentTime) ? null : dto.AppointmentTime.Trim();
+            appointmentChanged = true;
+        }
+        if (dto.AppointmentLocation is not null && dto.AppointmentLocation.Trim() != (report.AppointmentLocation ?? ""))
+        {
+            report.AppointmentLocation = string.IsNullOrWhiteSpace(dto.AppointmentLocation) ? null : dto.AppointmentLocation.Trim();
+            appointmentChanged = true;
+        }
         report.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
 
-        if (statusChanged)
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == report.PhoneNumber, ct);
+        if (user is not null)
         {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == report.PhoneNumber, ct);
-            if (user is not null)
+            if (statusChanged)
                 await _notifications.NotifyAsync(user.Id,
                     $"📋 ሪፖርትዎ ተዘምኗል: {report.ReportNumber}",
                     $"አዲስ ሁኔታ: {report.Status}. {(report.Resolution ?? "")}",
+                    "/reports/track", ct);
+            if (appointmentChanged && report.AppointmentDate is not null)
+                await _notifications.NotifyAsync(user.Id,
+                    $"📅 ቀጠሮ ተይዟል: {report.ReportNumber}",
+                    $"እባክዎ በ {report.AppointmentDate:dd/MM/yyyy} ሰዓት {report.AppointmentTime ?? ""} ወደ ሄድ ኦፊስ ({report.AppointmentLocation ?? "ዋና ቢሮ"}) እንዲመጡ ተጠይቋል። ሪፖርትዎን ለመከታተል /reports/track ይጎብኙ።",
                     "/reports/track", ct);
         }
 
@@ -206,6 +228,9 @@ public class ReportsController : ControllerBase
         Status = r.Status.ToString(),
         r.InvestigationNote,
         r.Resolution,
+        r.AppointmentDate,
+        r.AppointmentTime,
+        r.AppointmentLocation,
         r.CreatedAt,
         r.UpdatedAt
     };
@@ -227,4 +252,7 @@ public class UpdateReportRequest
     public string? Status { get; set; }
     public string? InvestigationNote { get; set; }
     public string? Resolution { get; set; }
+    public DateTime? AppointmentDate { get; set; }
+    public string? AppointmentTime { get; set; }
+    public string? AppointmentLocation { get; set; }
 }

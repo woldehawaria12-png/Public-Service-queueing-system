@@ -220,6 +220,9 @@ public class AppDbContext : DbContext
             e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.InvestigationNote).HasColumnName("investigationNote");
             e.Property(x => x.Resolution).HasColumnName("resolution");
+            e.Property(x => x.AppointmentDate).HasColumnName("appointmentDate");
+            e.Property(x => x.AppointmentTime).HasColumnName("appointmentTime");
+            e.Property(x => x.AppointmentLocation).HasColumnName("appointmentLocation");
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");
             e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
             e.HasIndex(x => x.ReportNumber).IsUnique();
