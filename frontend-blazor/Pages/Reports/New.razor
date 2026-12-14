@@ -18,7 +18,7 @@
                 <p class="text-muted">የመከታተያ ቁጥርዎ:</p>
                 <div class="rep-number">@submitted.ReportNumber</div>
                 <p class="text-muted small">ይህን ቁጥር እና ስልክ ቁጥርዎን በ<a href="reports/track">ክትትል</a> ገጽ ላይ በመጠቀም ሁኔታውን ማየት ይችላሉ።</p>
-                <button class="btn btn-primary" @onclick="() => Nav.NavigateTo("reports/track")">ክትትል አድርግ</button>
+                <button class="btn btn-primary" @onclick="GoTrack">ክትትል አድርግ</button>
             </div>
         </div>
     }
@@ -125,6 +125,8 @@
     }
 
     private void OnAttachmentSelected(InputFileChangeEventArgs e) => attachment = e.File;
+
+    private void GoTrack() => Nav.NavigateTo("reports/track");
 
     private async Task Submit()
     {
