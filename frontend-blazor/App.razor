@@ -1,10 +1,6 @@
 @inject AuthState Auth
 
-@if (!ready)
-{
-    <div class="app-loading">⏳ በመጫን ላይ...</div>
-}
-else
+@if (ready)
 {
 <Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
