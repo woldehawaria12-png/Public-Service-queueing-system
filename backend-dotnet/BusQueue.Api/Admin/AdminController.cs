@@ -44,7 +44,7 @@ public class AdminController : ControllerBase
             FullName = dto.FullName.Trim(),
             Phone = phone,
             Organization = dto.Organization?.Trim() ?? "",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 12),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 10),
             Role = role,
             Status = UserStatus.ACTIVE,
             CreatedAt = DateTime.UtcNow,
@@ -61,7 +61,7 @@ public class AdminController : ControllerBase
         if (!Guid.TryParse(dto.UserId, out var userId)) return BadRequest(new { message = "Invalid userId." });
         var user = await _db.Users.FindAsync(new object[] { userId }, ct);
         if (user is null) return NotFound(new { message = "User not found." });
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, 12);
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, 10);
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
         return Ok(new { message = "Password reset successfully." });

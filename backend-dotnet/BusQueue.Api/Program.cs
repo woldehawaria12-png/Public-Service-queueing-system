@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Text;
+using System.Threading.RateLimiting;
 using BusQueue.Api.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +59,21 @@ builder.Services.AddSingleton<BusQueue.Api.Auth.JwtTokenService>();
 builder.Services.AddSingleton<BusQueue.Api.Storage.UploadStorage>();
 builder.Services.AddScoped<BusQueue.Api.Notifications.NotificationsService>();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim()
+                ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
+
 var app = builder.Build();
 
 // Ensure the Announcement table exists (Prisma-managed DB has no migrations for it).
@@ -85,6 +101,7 @@ var allowedOrigins = frontendOrigin
     .Where(o => o.Length > 0)
     .ToArray();
 
+app.UseRateLimiter();
 app.UseCors(policy =>
 {
     var p = policy.AllowAnyHeader().AllowAnyMethod();

@@ -4,6 +4,7 @@ using BusQueue.Api.Data;
 using BusQueue.Api.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace BusQueue.Api.Auth;
@@ -51,7 +52,7 @@ public class AuthController : ControllerBase
             FullName = dto.FullName.Trim(),
             Phone = phone,
             Organization = dto.Organization?.Trim() ?? "",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 12),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 10),
             PhotoUrl = photoUrl,
             InstitutionPhotoUrl = institutionPhotoUrl,
             Role = UserRole.PASSENGER,
@@ -70,6 +71,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest dto, CancellationToken ct)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == dto.Phone.Trim(), ct);
