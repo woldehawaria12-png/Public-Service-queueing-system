@@ -165,7 +165,7 @@ public class ReportsController : ControllerBase
         var appointmentChanged = false;
         if (dto.AppointmentDate is not null && dto.AppointmentDate != report.AppointmentDate)
         {
-            report.AppointmentDate = dto.AppointmentDate;
+            report.AppointmentDate = DateTime.SpecifyKind(dto.AppointmentDate.Value, DateTimeKind.Utc);
             appointmentChanged = true;
         }
         if (dto.AppointmentTime is not null && dto.AppointmentTime.Trim() != (report.AppointmentTime ?? ""))
