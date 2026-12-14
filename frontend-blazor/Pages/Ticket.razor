@@ -135,6 +135,8 @@
     {
         if (entry is null || expired) return;
         if (!DateTime.TryParse(entry.CreatedAt, null, System.Globalization.DateTimeStyles.RoundtripKind, out var created)) return;
+        if (created.Kind == DateTimeKind.Unspecified)
+            created = DateTime.SpecifyKind(created, DateTimeKind.Utc);
         var expiry = created.ToUniversalTime().AddHours(1);
         var left = expiry - DateTime.UtcNow;
         if (left <= TimeSpan.Zero)
