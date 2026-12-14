@@ -87,7 +87,7 @@ public class Api
         return await SendAsync<AuthResponse>(req);
     }
 
-    public async Task<(bool Ok, string Error, AuthResponse? Data)> RegisterAsync(string fullName, string phone, string password, string organization, IBrowserFile? photo)
+    public async Task<(bool Ok, string Error, AuthResponse? Data)> RegisterAsync(string fullName, string phone, string password, string organization, IBrowserFile? photo, IBrowserFile? institutionPhoto)
     {
         using var form = new MultipartFormDataContent();
         form.Add(new StringContent(fullName), "fullName");
@@ -100,6 +100,13 @@ public class Api
             var content = new StreamContent(stream);
             content.Headers.ContentType = new MediaTypeHeaderValue(photo.ContentType);
             form.Add(content, "photo", photo.Name);
+        }
+        if (institutionPhoto is not null && institutionPhoto.Size > 0)
+        {
+            var stream = institutionPhoto.OpenReadStream(2 * 1024 * 1024);
+            var content = new StreamContent(stream);
+            content.Headers.ContentType = new MediaTypeHeaderValue(institutionPhoto.ContentType);
+            form.Add(content, "institutionPhoto", institutionPhoto.Name);
         }
         var req = Req(HttpMethod.Post, "auth/register");
         req.Content = form;

@@ -8,6 +8,7 @@ public class AuthUser
     public string Organization { get; set; } = "";
     public string Role { get; set; } = "";
     public string? PhotoUrl { get; set; }
+    public string? InstitutionPhotoUrl { get; set; }
 }
 
 public class AuthResponse

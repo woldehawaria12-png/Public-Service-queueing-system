@@ -16,6 +16,7 @@ public class User
     public string Phone { get; set; } = "";
     public string Organization { get; set; } = "";
     public string? PhotoUrl { get; set; }
+    public string? InstitutionPhotoUrl { get; set; }
     public string PasswordHash { get; set; } = "";
     public UserRole Role { get; set; }
     public UserStatus Status { get; set; }

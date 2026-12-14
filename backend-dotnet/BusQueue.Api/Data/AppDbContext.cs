@@ -31,6 +31,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(20);
             e.Property(x => x.Organization).HasColumnName("organization");
             e.Property(x => x.PhotoUrl).HasColumnName("photoUrl");
+            e.Property(x => x.InstitutionPhotoUrl).HasColumnName("institutionPhotoUrl");
             e.Property(x => x.PasswordHash).HasColumnName("passwordHash");
             e.Property(x => x.Role).HasColumnName("role").HasConversion<string>().HasMaxLength(30);
             e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);

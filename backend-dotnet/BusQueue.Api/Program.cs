@@ -73,6 +73,8 @@ using (var scope = app.Services.CreateScope())
             ""createdAt"" timestamp with time zone NOT NULL,
             ""createdById"" uuid NULL
         );");
+    db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""institutionPhotoUrl"" text;");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

@@ -62,6 +62,14 @@
                             <img src="@photoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="preview" />
                         }
                     </div>
+                    <div class="col-12">
+                        <label class="form-label">የተቋም ፎቶ (አማራጭ)</label>
+                        <InputFile class="form-control" OnChange="OnInstitutionPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
+                        @if (institutionPhotoPreview is not null)
+                        {
+                            <img src="@institutionPhotoPreview" class="img-thumbnail mt-2" style="max-height:120px" alt="institution preview" />
+                        }
+                    </div>
                 </div>
 
                 <button class="btn btn-primary w-100 mt-4" disabled="@(busy || string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(phone) || password.Length < 8 || confirmPassword != password)" @onclick="Submit">
@@ -84,25 +92,31 @@
     private bool showPassword;
     private IBrowserFile? photo;
     private string? photoPreview;
+    private IBrowserFile? institutionPhoto;
+    private string? institutionPhotoPreview;
     private bool busy;
     private string error = "";
 
     private void OnPhotoSelected(InputFileChangeEventArgs e)
     {
         photo = e.File;
-        photoPreview = $"data:{photo.ContentType};base64,";
-        // Preview via JS-free approach: read as data URL
-        _ = LoadPreview(photo);
+        _ = LoadPreview(photo, url => photoPreview = url);
     }
 
-    private async Task LoadPreview(IBrowserFile file)
+    private void OnInstitutionPhotoSelected(InputFileChangeEventArgs e)
+    {
+        institutionPhoto = e.File;
+        _ = LoadPreview(institutionPhoto, url => institutionPhotoPreview = url);
+    }
+
+    private async Task LoadPreview(IBrowserFile file, Action<string> setPreview)
     {
         try
         {
             using var stream = file.OpenReadStream(2 * 1024 * 1024);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
-            photoPreview = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            setPreview($"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}");
             StateHasChanged();
         }
         catch { }
@@ -119,7 +133,7 @@
         }
         try
         {
-            var (ok, err) = await Auth.RegisterAsync(fullName.Trim(), phone.Trim(), password, organization.Trim(), photo);
+            var (ok, err) = await Auth.RegisterAsync(fullName.Trim(), phone.Trim(), password, organization.Trim(), photo, institutionPhoto);
             if (ok) Nav.NavigateTo("/");
             else error = err;
         }

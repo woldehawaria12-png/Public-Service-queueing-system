@@ -25,7 +25,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     [Consumes("multipart/form-data")]
-    public async Task<IActionResult> Register([FromForm] RegisterRequest dto, IFormFile? photo, CancellationToken ct)
+    public async Task<IActionResult> Register([FromForm] RegisterRequest dto, IFormFile? photo, IFormFile? institutionPhoto, CancellationToken ct)
     {
         var phone = dto.Phone?.Trim() ?? "";
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct))
@@ -38,6 +38,13 @@ public class AuthController : ControllerBase
             photoUrl = _storage.PublicUrl(filename);
         }
 
+        string? institutionPhotoUrl = null;
+        if (institutionPhoto is not null && institutionPhoto.Length > 0)
+        {
+            var filename = await _storage.SaveAsync(institutionPhoto, new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }, 2 * 1024 * 1024, ct);
+            institutionPhotoUrl = _storage.PublicUrl(filename);
+        }
+
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -46,6 +53,7 @@ public class AuthController : ControllerBase
             Organization = dto.Organization?.Trim() ?? "",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 12),
             PhotoUrl = photoUrl,
+            InstitutionPhotoUrl = institutionPhotoUrl,
             Role = UserRole.PASSENGER,
             Status = UserStatus.ACTIVE,
             CreatedAt = DateTime.UtcNow,
@@ -56,7 +64,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl },
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl },
             token = _jwt.Sign(user.Id, user.Role.ToString())
         });
     }
@@ -70,7 +78,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl },
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl },
             token = _jwt.Sign(user.Id, user.Role.ToString())
         });
     }
