@@ -7,21 +7,6 @@
 
 @if (Auth.IsAuthenticated)
 {
-<!-- ===== Enterprise dashboard header ===== -->
-<div class="ent-header">
-    <div class="ent-header-left">
-        <h1 class="ent-greeting">ሰላም, @FirstName(Auth.Current!.User.FullName) 👋</h1>
-        <div class="ent-subtitle">
-            <span class="badge ent-role-badge">@RoleLabel(Auth.Role)</span>
-            <span class="ent-org">@Auth.Current!.User.Organization</span>
-        </div>
-    </div>
-    <div class="ent-header-right">
-        <div class="ent-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</div>
-        <div class="ent-time">@DateTime.Now.ToString("HH:mm")</div>
-    </div>
-</div>
-
 <!-- ===== KPI stat cards ===== -->
 <div class="ent-kpis">
     <div class="ent-kpi">
