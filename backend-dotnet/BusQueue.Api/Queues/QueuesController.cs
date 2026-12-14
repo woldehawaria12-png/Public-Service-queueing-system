@@ -67,7 +67,7 @@ public class QueuesController : ControllerBase
                 await tx.CommitAsync(ct);
 
                 var passengerInfo = await _db.Users.Where(u => u.Id == passengerId)
-                    .Select(u => new { u.FullName, u.Organization, u.Phone, u.PhotoUrl }).FirstAsync(ct);
+                    .Select(u => new { u.FullName, u.Organization, u.Phone, u.PhotoUrl, u.InstitutionPhotoUrl }).FirstAsync(ct);
                 var busInfo = await _db.Buses.Where(b => b.Id == busId).FirstAsync(ct);
 
                 return (object)new
@@ -110,7 +110,7 @@ public class QueuesController : ControllerBase
             .Select(q => new
             {
                 q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
-                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl },
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
             .ToListAsync(ct);
@@ -126,7 +126,7 @@ public class QueuesController : ControllerBase
             .Select(q => new
             {
                 q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
-                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl },
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
             .FirstOrDefaultAsync(ct);
@@ -148,7 +148,7 @@ public class QueuesController : ControllerBase
             .Select(q => new
             {
                 q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
-                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl },
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
             .ToListAsync(ct);
@@ -169,7 +169,7 @@ public class QueuesController : ControllerBase
             .Select(q => new
             {
                 q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
-                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl },
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
             .ToListAsync(ct);

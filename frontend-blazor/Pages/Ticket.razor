@@ -30,10 +30,19 @@
 
         <div class="ticket-card">
             <div class="ticket-header">
-                <img src="logo.jpg" class="ticket-logo" alt="Institution logo" />
+                <div class="ticket-inst-photo">
+                    @if (ShowPhoto(entry.Passenger?.InstitutionPhotoUrl ?? entry.Passenger?.PhotoUrl))
+                    {
+                        <img src="@PhotoUrl(entry.Passenger?.InstitutionPhotoUrl ?? entry.Passenger?.PhotoUrl)" alt="@entry.Passenger?.Organization" @onerror="() => MarkBroken(entry.Passenger?.InstitutionPhotoUrl ?? entry.Passenger?.PhotoUrl)" />
+                    }
+                    else
+                    {
+                        <span>@Initials(entry.Passenger?.Organization)</span>
+                    }
+                </div>
                 <div class="ticket-inst">
                     <div class="ticket-inst-name">@entry.Passenger?.Organization</div>
-                    <div class="ticket-inst-sub">የአውቶቡስ ወረፋ መቁረጫ ሲስተም</div>
+                    <div class="ticket-inst-sub">@entry.Passenger?.FullName</div>
                 </div>
             </div>
             <div class="ticket-body">

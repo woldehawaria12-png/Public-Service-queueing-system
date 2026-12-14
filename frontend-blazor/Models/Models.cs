@@ -37,6 +37,7 @@ public class QueuePassenger
     public string Organization { get; set; } = "";
     public string? Phone { get; set; }
     public string? PhotoUrl { get; set; }
+    public string? InstitutionPhotoUrl { get; set; }
 }
 
 public class QueueBus
