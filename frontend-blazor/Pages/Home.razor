@@ -7,15 +7,6 @@
 
 @if (Auth.IsAuthenticated)
 {
-<!-- ===== Welcome banner ===== -->
-<div class="welcome-banner">
-    <div class="welcome-banner-text">
-        <strong>እንኳን ወደ Public Service Transport Service በደና መጡ</strong>
-        <span>@FirstName(Auth.Current!.User.FullName), የእርስዎን የወረፋ እና የአቤቱታ አገልግሎቶች ለመጠቀም እንኳን በደህና መጡ።</span>
-    </div>
-    <img src="logo.jpg" class="welcome-banner-logo" alt="PSTS" />
-</div>
-
 <!-- ===== Enterprise dashboard header ===== -->
 <div class="ent-header">
     <div class="ent-header-left">

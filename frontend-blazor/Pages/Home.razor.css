@@ -1,9 +1,9 @@
 /* ===== Enterprise dashboard ===== */
 .ent-header {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
     gap: 12px;
     margin-bottom: 20px;
 }
@@ -18,6 +18,7 @@
 .ent-subtitle {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     flex-wrap: wrap;
 }
@@ -36,7 +37,7 @@
 }
 
 .ent-header-right {
-    text-align: right;
+    text-align: center;
 }
 
 .ent-date {
@@ -323,12 +324,11 @@
 /* ===== Mobile ===== */
 @media (max-width: 640px) {
     .ent-header {
-        flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
     }
 
     .ent-header-right {
-        text-align: left;
+        text-align: center;
     }
 
     .ent-kpis {
