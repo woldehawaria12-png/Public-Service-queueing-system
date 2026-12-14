@@ -77,12 +77,8 @@
                         </select>
                     </div>
                     <div class="col-12">
-                        <label class="form-label">የጥናት ማስታወሻ</label>
-                        <textarea class="form-control" rows="3" @bind="investigationNote" placeholder="የምርመራ ማስታወሻዎች..."></textarea>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">መፍትሄ / ምላሽ</label>
-                        <textarea class="form-control" rows="3" @bind="resolution" placeholder="ለተሳፋሪው የሚሰጠው መፍትሄ..."></textarea>
+                        <label class="form-label">ምክንያት</label>
+                        <textarea class="form-control" rows="3" @bind="investigationNote" placeholder="የሪፖርቱ ምክንያት / ማስታወሻ..."></textarea>
                     </div>
                     <div class="col-12">
                         <button class="btn btn-primary" disabled="@busy" @onclick="Save">
@@ -101,7 +97,6 @@
     private PublicServiceReport? report;
     private string editStatus = "";
     private string investigationNote = "";
-    private string resolution = "";
     private DateTime? apptDate;
     private TimeOnly? apptTime;
     private string apptLocation = "";
@@ -118,7 +113,6 @@
             report = data;
             editStatus = data.Status;
             investigationNote = data.InvestigationNote ?? "";
-            resolution = data.Resolution ?? "";
             apptDate = data.AppointmentDate is not null && DateTime.TryParse(data.AppointmentDate, out var ad) ? ad : null;
             apptTime = data.AppointmentTime is not null && TimeOnly.TryParse(data.AppointmentTime, out var at) ? at : null;
             apptLocation = data.AppointmentLocation ?? "";
@@ -134,7 +128,7 @@
             var (ok, err, data) = await Api.UpdateReportAsync(
                 report.Id, editStatus,
                 string.IsNullOrWhiteSpace(investigationNote) ? null : investigationNote,
-                string.IsNullOrWhiteSpace(resolution) ? null : resolution,
+                null,
                 apptDate,
                 apptTime?.ToString("HH:mm"),
                 string.IsNullOrWhiteSpace(apptLocation) ? null : apptLocation);
