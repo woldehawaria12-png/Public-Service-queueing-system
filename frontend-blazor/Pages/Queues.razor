@@ -2,6 +2,7 @@
 @inject Api Api
 @inject AuthState Auth
 @inject NavigationManager Nav
+@implements IDisposable
 
 <PageTitle>የወረፋ ሰሌዳ</PageTitle>
 
@@ -45,33 +46,47 @@
 }
 else
 {
-    <div class="list-group">
-        @foreach (var q in queues)
-        {
-            <div class="queue-card">
-                <div class="queue-card-photo">
-                    @if (ShowPhoto(q.Passenger?.PhotoUrl))
-                    {
-                        <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" @onerror="() => MarkBroken(q.Passenger?.PhotoUrl)" />
-                    }
-                    else
-                    {
-                        <span>@Initials(q.Passenger?.FullName)</span>
-                    }
-                </div>
-                <div class="queue-card-info">
-                    <div class="queue-card-top">
-                        <span class="badge bg-primary">#@q.QueueNumber</span>
-                        <b>@q.Passenger?.FullName</b>
-                        <span class="text-muted">@q.Passenger?.Organization</span>
-                    </div>
-                    <div class="queue-card-bus">🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted">(@q.Bus?.Route)</small></div>
-                </div>
-                <div class="queue-card-status">
-                    <span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span>
-                </div>
-            </div>
-        }
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ወንበር ቁጥር</th>
+                    <th>ስም</th>
+                    <th>አውቶቡስ</th>
+                    <th>የቆረጠበት ሰዓት</th>
+                    <th>ሁኔታ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in queues)
+                {
+                    <tr>
+                        <td><span class="badge bg-primary fs-6">@q.QueueNumber.ToString("D4")</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="queue-card-photo" style="width:36px;height:36px;">
+                                    @if (ShowPhoto(q.Passenger?.PhotoUrl))
+                                    {
+                                        <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" @onerror="() => MarkBroken(q.Passenger?.PhotoUrl)" />
+                                    }
+                                    else
+                                    {
+                                        <span style="font-size:0.8rem">@Initials(q.Passenger?.FullName)</span>
+                                    }
+                                </div>
+                                <div>
+                                    <div><b>@q.Passenger?.FullName</b></div>
+                                    <small class="text-muted">@q.Passenger?.Organization</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted d-block">(@q.Bus?.Route)</small></td>
+                        <td><b>@WaitingTime(q)</b></td>
+                        <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 }
 
@@ -82,6 +97,7 @@ else
     private bool busy;
     private string error = "";
     private QueueEntry? created;
+    private System.Threading.Timer? timer;
 
     protected override async Task OnInitializedAsync()
     {
@@ -91,8 +107,11 @@ else
             return;
         }
         await Load();
+        timer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 1000, 1000);
         Auth.Changed += OnAuthChanged;
     }
+
+    public void Dispose() => timer?.Dispose();
 
     private void OnAuthChanged() => InvokeAsync(async () =>
     {
@@ -182,6 +201,17 @@ else
         if (DateTime.TryParse(iso, out var dt))
             return dt.ToLocalTime().ToString("dd/MM/yyyy");
         return "-";
+    }
+
+    private static string WaitingTime(QueueEntry q)
+    {
+        if (q.Status is "BOARDED" or "CANCELLED" or "EXPIRED") return "-";
+        if (!DateTime.TryParse(q.CreatedAt, null, System.Globalization.DateTimeStyles.RoundtripKind, out var created)) return "-";
+        if (created.Kind == DateTimeKind.Unspecified)
+            created = DateTime.SpecifyKind(created, DateTimeKind.Utc);
+        var elapsed = DateTime.UtcNow - created.ToUniversalTime();
+        if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+        return $"{(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
     }
 
     private static string FormatTime(string iso)
