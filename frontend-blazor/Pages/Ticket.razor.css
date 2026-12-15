@@ -155,6 +155,13 @@
     font-size: 1.6rem;
 }
 
+.ticket-seat-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #65676b;
+    margin-bottom: 2px;
+}
+
 .ticket-number {
     font-size: 3rem;
     font-weight: 800;

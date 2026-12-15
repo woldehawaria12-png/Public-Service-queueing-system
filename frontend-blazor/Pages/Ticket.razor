@@ -60,9 +60,10 @@
                     <div class="ticket-person-info">
                         <div class="ticket-name">@entry.Passenger?.FullName</div>
                         <div class="ticket-org">@entry.Passenger?.Organization</div>
-                        <div class="ticket-id">መለያ ቁጥር: @entry.Passenger?.Phone</div>
+                        <div class="ticket-id">ስ.ቁ: @entry.Passenger?.Phone</div>
                     </div>
                 </div>
+                <div class="ticket-seat-label">ወንበር ቁጥር</div>
                 <div class="ticket-number">@entry.QueueNumber.ToString("D4")</div>
                 <div class="ticket-meta">
                     <div class="ticket-meta-item">📅 @FormatDate(entry.CreatedAt)</div>
