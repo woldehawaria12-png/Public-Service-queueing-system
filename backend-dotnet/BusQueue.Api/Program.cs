@@ -114,6 +114,23 @@ using (var scope = app.Services.CreateScope())
         ALTER TABLE ""PublicServiceReport"" ADD COLUMN IF NOT EXISTS ""appointmentDate"" timestamp with time zone NULL;
         ALTER TABLE ""PublicServiceReport"" ADD COLUMN IF NOT EXISTS ""appointmentTime"" text NULL;
         ALTER TABLE ""PublicServiceReport"" ADD COLUMN IF NOT EXISTS ""appointmentLocation"" text NULL;");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""AnnouncementLike"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""announcementId"" uuid NOT NULL,
+            ""userId"" uuid NOT NULL,
+            ""createdAt"" timestamp with time zone NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_AnnouncementLike_announcementId_userId"" ON ""AnnouncementLike"" (""announcementId"", ""userId"");");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""AnnouncementComment"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""announcementId"" uuid NOT NULL,
+            ""userId"" uuid NOT NULL,
+            ""text"" text NOT NULL,
+            ""createdAt"" timestamp with time zone NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS ""IX_AnnouncementComment_announcementId"" ON ""AnnouncementComment"" (""announcementId"");");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

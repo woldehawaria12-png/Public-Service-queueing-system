@@ -18,6 +18,8 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<ComplaintFeedback> ComplaintFeedbacks => Set<ComplaintFeedback>();
     public DbSet<Announcement> Announcements => Set<Announcement>();
+    public DbSet<AnnouncementLike> AnnouncementLikes => Set<AnnouncementLike>();
+    public DbSet<AnnouncementComment> AnnouncementComments => Set<AnnouncementComment>();
     public DbSet<PublicServiceReport> PublicServiceReports => Set<PublicServiceReport>();
 
     protected override void OnModelCreating(ModelBuilder mb)
@@ -252,6 +254,33 @@ public class AppDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");
             e.Property(x => x.CreatedById).HasColumnName("createdById").HasColumnType("uuid");
             e.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        mb.Entity<AnnouncementLike>(e =>
+        {
+            e.ToTable("AnnouncementLike");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.AnnouncementId).HasColumnName("announcementId").HasColumnType("uuid");
+            e.Property(x => x.UserId).HasColumnName("userId").HasColumnType("uuid");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.HasOne(x => x.Announcement).WithMany().HasForeignKey(x => x.AnnouncementId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.AnnouncementId, x.UserId }).IsUnique();
+        });
+
+        mb.Entity<AnnouncementComment>(e =>
+        {
+            e.ToTable("AnnouncementComment");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.AnnouncementId).HasColumnName("announcementId").HasColumnType("uuid");
+            e.Property(x => x.UserId).HasColumnName("userId").HasColumnType("uuid");
+            e.Property(x => x.Text).HasColumnName("text");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.HasOne(x => x.Announcement).WithMany().HasForeignKey(x => x.AnnouncementId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.AnnouncementId);
         });
     }
 }

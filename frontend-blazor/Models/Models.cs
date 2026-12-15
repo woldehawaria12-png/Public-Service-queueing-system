@@ -287,6 +287,17 @@ public class Announcement
     public string Message { get; set; } = "";
     public string CreatedAt { get; set; } = "";
     public string? CreatedByName { get; set; }
+    public int LikeCount { get; set; }
+    public int CommentCount { get; set; }
+    public bool LikedByMe { get; set; }
+}
+
+public class AnnouncementComment
+{
+    public string Id { get; set; } = "";
+    public string Text { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string? UserName { get; set; }
 }
 
 public class PublicServiceReport

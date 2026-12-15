@@ -853,6 +853,34 @@ code {
     gap: 0.6rem;
 }
 
+.ann-item-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.ann-comments {
+    margin-top: 0.6rem;
+    border-top: 1px dashed #d7dee8;
+    padding-top: 0.6rem;
+}
+
+.ann-comment {
+    background: #fff;
+    border: 1px solid #e6edf4;
+    border-radius: 8px;
+    padding: 0.45rem 0.6rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.88rem;
+}
+
+.ann-comment-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.15rem;
+}
+
 .reg-section {
     background: #f6f9fc;
     border: 1px solid #e6edf4;

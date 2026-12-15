@@ -197,6 +197,27 @@ public class Announcement
     public User? CreatedBy { get; set; }
 }
 
+public class AnnouncementLike
+{
+    public Guid Id { get; set; }
+    public Guid AnnouncementId { get; set; }
+    public Guid UserId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public Announcement? Announcement { get; set; }
+    public User? User { get; set; }
+}
+
+public class AnnouncementComment
+{
+    public Guid Id { get; set; }
+    public Guid AnnouncementId { get; set; }
+    public Guid UserId { get; set; }
+    public string Text { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    public Announcement? Announcement { get; set; }
+    public User? User { get; set; }
+}
+
 public enum PublicServiceReportStatus
 {
     SUBMITTED,

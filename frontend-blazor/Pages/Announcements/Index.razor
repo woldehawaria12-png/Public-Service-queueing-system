@@ -43,6 +43,39 @@
                     <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
                 </div>
                 <div class="ann-item-body">@a.Message</div>
+                <div class="ann-item-actions">
+                    <button class="btn btn-sm @(a.LikedByMe ? "btn-primary" : "btn-outline-primary")" @onclick="() => ToggleLike(a)" disabled="@likeBusy">
+                        @(a.LikedByMe ? "❤️" : "🤍") @a.LikeCount
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleComments(a)">
+                        💬 @a.CommentCount
+                    </button>
+                </div>
+                @if (commentsOpenId == a.Id)
+                {
+                    <div class="ann-comments">
+                        @if (comments.Count == 0)
+                        {
+                            <div class="text-muted small mb-2">እስካሁን አስተያየት የለም</div>
+                        }
+                        @foreach (var c in comments)
+                        {
+                            <div class="ann-comment">
+                                <div class="ann-comment-head">
+                                    <b>@(c.UserName ?? "ተጠቃሚ")</b>
+                                    <small class="text-muted">@c.CreatedAt[..Math.Min(10, c.CreatedAt.Length)]</small>
+                                </div>
+                                <div>@c.Text</div>
+                            </div>
+                        }
+                        <div class="d-flex gap-2 mt-2">
+                            <input class="form-control form-control-sm" @bind="commentText" placeholder="አስተያየት ጻፍ…" maxlength="500" @onkeydown="OnCommentKey" />
+                            <button class="btn btn-sm btn-primary" @onclick="AddComment" disabled="@(commentBusy || string.IsNullOrWhiteSpace(commentText))">
+                                @(commentBusy ? "…" : "ላክ")
+                            </button>
+                        </div>
+                    </div>
+                }
             </div>
         }
         @if (announcements.Count == 0)
@@ -54,6 +87,11 @@
 
 @code {
     private List<Announcement> announcements = new();
+    private List<AnnouncementComment> comments = new();
+    private string commentsOpenId = "";
+    private string commentText = "";
+    private bool commentBusy;
+    private bool likeBusy;
     private string title = "";
     private string message = "";
     private bool busy;
@@ -66,6 +104,58 @@
     protected override async Task OnInitializedAsync()
     {
         announcements = await Api.GetAnnouncementsAsync();
+    }
+
+    private async Task ToggleLike(Announcement a)
+    {
+        if (likeBusy) return;
+        likeBusy = true;
+        try
+        {
+            var (ok, liked, count) = await Api.LikeAnnouncementAsync(a.Id);
+            if (ok)
+            {
+                a.LikedByMe = liked;
+                a.LikeCount = count;
+            }
+        }
+        finally { likeBusy = false; }
+    }
+
+    private async Task ToggleComments(Announcement a)
+    {
+        if (commentsOpenId == a.Id)
+        {
+            commentsOpenId = "";
+            comments = new();
+            return;
+        }
+        commentsOpenId = a.Id;
+        commentText = "";
+        comments = await Api.GetAnnouncementCommentsAsync(a.Id);
+    }
+
+    private async Task AddComment()
+    {
+        if (string.IsNullOrWhiteSpace(commentText) || commentBusy || commentsOpenId.Length == 0) return;
+        commentBusy = true;
+        try
+        {
+            var (ok, _) = await Api.AddAnnouncementCommentAsync(commentsOpenId, commentText.Trim());
+            if (ok)
+            {
+                commentText = "";
+                comments = await Api.GetAnnouncementCommentsAsync(commentsOpenId);
+                var a = announcements.FirstOrDefault(x => x.Id == commentsOpenId);
+                if (a is not null) a.CommentCount = comments.Count;
+            }
+        }
+        finally { commentBusy = false; }
+    }
+
+    private async Task OnCommentKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await AddComment();
     }
 
     private async Task Create()

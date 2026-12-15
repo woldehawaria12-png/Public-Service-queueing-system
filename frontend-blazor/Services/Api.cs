@@ -236,6 +236,34 @@ public class Api
         return (ok, err);
     }
 
+    public async Task<(bool Ok, bool Liked, int LikeCount)> LikeAnnouncementAsync(string id)
+    {
+        var req = Req(HttpMethod.Post, $"announcements/{id}/like");
+        var (ok, _, data) = await SendAsync<LikeResult>(req);
+        if (!ok || data is null) return (false, false, 0);
+        return (true, data.Liked, data.LikeCount);
+    }
+
+    public async Task<List<AnnouncementComment>> GetAnnouncementCommentsAsync(string id)
+    {
+        var res = await _http.GetFromJsonAsync<List<AnnouncementComment>>($"announcements/{id}/comments", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error)> AddAnnouncementCommentAsync(string id, string text)
+    {
+        var req = Req(HttpMethod.Post, $"announcements/{id}/comments");
+        req.Content = JsonContent.Create(new { text });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    private class LikeResult
+    {
+        public bool Liked { get; set; }
+        public int LikeCount { get; set; }
+    }
+
     public async Task<ComplaintSummary?> GetComplaintSummaryAsync()
     {
         return await _http.GetFromJsonAsync<ComplaintSummary>("complaints/summary", _json);

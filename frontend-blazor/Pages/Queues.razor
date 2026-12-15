@@ -60,7 +60,7 @@ else
             <tbody>
                 @foreach (var q in queues)
                 {
-                    <tr class="queue-row" @onclick="() => Nav.NavigateTo($"ticket/{q.Id}")" title="ካርድ ይክፈቱ">
+                    <tr class="queue-row" @onclick='() => Nav.NavigateTo("ticket/" + q.Id)' title="ካርድ ይክፈቱ">
                         <td><span class="badge bg-primary fs-6">@q.QueueNumber.ToString("D4")</span></td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
