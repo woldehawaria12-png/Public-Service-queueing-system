@@ -4,7 +4,9 @@ var app = builder.Build();
 app.Use(async (context, next) =>
 {
     var path = context.Request.Path.Value ?? "";
-    if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
+    var isSpaRoute = !Path.HasExtension(path);
+    if (isSpaRoute
+        || path.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/_framework/", StringComparison.OrdinalIgnoreCase)
         || path.EndsWith("blazor.boot.json", StringComparison.OrdinalIgnoreCase)
         || path.EndsWith("manifest.webmanifest", StringComparison.OrdinalIgnoreCase))
