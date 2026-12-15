@@ -13,6 +13,7 @@
         @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
         {
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔@if (unread > 0) { <span class="fb-bell-badge">@unread</span> }</NavLink>
+            <NavLink class="fb-topnav-item" href="announcements" title="ማስታወቂያዎች">📢</NavLink>
         }
         @if (Auth.Current is not null)
         {
