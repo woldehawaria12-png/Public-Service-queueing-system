@@ -117,6 +117,25 @@ public class QueuesController : ControllerBase
         return Ok(rows);
     }
 
+    [HttpPost("{id:guid}/board")]
+    public async Task<IActionResult> RequestBoard(Guid id, [FromBody] BoardRequest dto, CancellationToken ct)
+    {
+        if (!Guid.TryParse(dto.PassengerId, out var pid))
+            return BadRequest(new { message = "Invalid passengerId." });
+
+        var queue = await _db.Queues.FindAsync(new object[] { id }, ct);
+        if (queue is null) return NotFound(new { message = "Queue entry not found." });
+        if (queue.PassengerId != pid)
+            return StatusCode(403, new { message = "You can only board your own queue entry." });
+        if (queue.Status != QueueStatus.WAITING)
+            return BadRequest(new { message = $"Cannot board an entry with status {queue.Status}." });
+
+        queue.Status = QueueStatus.BOARDING;
+        queue.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { queue.Id, queue.Status });
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
@@ -213,5 +232,10 @@ public class QueuesController : ControllerBase
 public class CreateQueueRequest
 {
     public string? BusId { get; set; }
+    public string? PassengerId { get; set; }
+}
+
+public class BoardRequest
+{
     public string? PassengerId { get; set; }
 }

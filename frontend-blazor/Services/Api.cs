@@ -164,6 +164,14 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<(bool Ok, string Error)> RequestBoardAsync(string queueId, string passengerId)
+    {
+        var req = Req(HttpMethod.Post, $"queues/{queueId}/board");
+        req.Content = JsonContent.Create(new { passengerId });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     public async Task<List<QueueEntry>> GetMyQueuesAsync(string passengerId)
     {
         var res = await _http.GetFromJsonAsync<List<QueueEntry>>($"queues/mine?passengerId={passengerId}", _json);

@@ -55,6 +55,7 @@ else
                     <th>አውቶቡስ</th>
                     <th>የቆረጠበት ሰዓት</th>
                     <th>ሁኔታ</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -83,6 +84,14 @@ else
                         <td>🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted d-block">(@q.Bus?.Route)</small></td>
                         <td><b>@WaitingTime(q)</b></td>
                         <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
+                        <td>
+                            @if (IsOwnWaiting(q))
+                            {
+                                <button class="btn btn-sm btn-success" @onclick:stopPropagation="true" @onclick="() => RequestBoard(q)" disabled="@boardBusy">
+                                    @(boardBusy ? "…" : "ሳፍር")
+                                </button>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -98,6 +107,7 @@ else
     private string error = "";
     private QueueEntry? created;
     private System.Threading.Timer? timer;
+    private bool boardBusy;
 
     protected override async Task OnInitializedAsync()
     {
@@ -118,6 +128,21 @@ else
         if (Auth.IsAuthenticated) await Load();
         else Nav.NavigateTo("login");
     });
+
+    private bool IsOwnWaiting(QueueEntry q) =>
+        Auth.Current is not null && q.PassengerId == Auth.Current.User.Id && q.Status == "WAITING";
+
+    private async Task RequestBoard(QueueEntry q)
+    {
+        if (Auth.Current is null || boardBusy) return;
+        boardBusy = true;
+        try
+        {
+            var (ok, _) = await Api.RequestBoardAsync(q.Id, Auth.Current.User.Id);
+            if (ok) await Load();
+        }
+        finally { boardBusy = false; }
+    }
 
     private async Task Load()
     {
