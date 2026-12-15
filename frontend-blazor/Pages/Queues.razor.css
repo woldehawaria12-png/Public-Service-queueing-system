@@ -157,6 +157,14 @@
 }
 
 /* ===== Queue list cards ===== */
+.queue-row {
+    cursor: pointer;
+}
+
+    .queue-row:hover {
+        background: #e7f3ff;
+    }
+
 .queue-card {
     display: flex;
     align-items: center;
