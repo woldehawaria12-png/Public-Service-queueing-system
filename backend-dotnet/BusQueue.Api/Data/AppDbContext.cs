@@ -22,6 +22,7 @@ public class AppDbContext : DbContext
     public DbSet<AnnouncementComment> AnnouncementComments => Set<AnnouncementComment>();
     public DbSet<PublicServiceReport> PublicServiceReports => Set<PublicServiceReport>();
     public DbSet<PublicBusIdRequest> PublicBusIdRequests => Set<PublicBusIdRequest>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -292,6 +293,19 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.ApprovedBy).WithMany().HasForeignKey(x => x.ApprovedById).OnDelete(DeleteBehavior.SetNull);
             e.HasOne(x => x.RecordOfficer).WithMany().HasForeignKey(x => x.RecordOfficerId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(x => x.RequestNumber).IsUnique();
+        });
+
+        mb.Entity<PushSubscription>(e =>
+        {
+            e.ToTable("PushSubscription");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.Endpoint).HasColumnName("endpoint");
+            e.Property(x => x.P256dh).HasColumnName("p256dh");
+            e.Property(x => x.Auth).HasColumnName("auth");
+            e.Property(x => x.UserId).HasColumnName("userId").HasColumnType("uuid");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.HasIndex(x => x.Endpoint).IsUnique();
         });
 
         mb.Entity<AnnouncementComment>(e =>

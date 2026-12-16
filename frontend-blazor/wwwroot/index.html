@@ -28,11 +28,37 @@
     <script src="_framework/blazor.webassembly.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function (regs) {
-                regs.forEach(function (r) { r.unregister(); });
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('service-worker.js').catch(function () { });
             });
-            if (window.caches) { caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }); }
         }
+        function urlBase64ToUint8Array(base64String) {
+            var padding = '='.repeat((4 - base64String.length % 4) % 4);
+            var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            var rawData = window.atob(base64);
+            var outputArray = new Uint8Array(rawData.length);
+            for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+            return outputArray;
+        }
+        window.busQueuePush = {
+            subscribe: async function (vapidKey) {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return null;
+                var perm = await Notification.requestPermission();
+                if (perm !== 'granted') return null;
+                var reg = await navigator.serviceWorker.ready;
+                var sub = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(vapidKey)
+                });
+                return sub.toJSON();
+            },
+            currentSubscription: async function () {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+                var reg = await navigator.serviceWorker.ready;
+                var sub = await reg.pushManager.getSubscription();
+                return sub ? sub.toJSON() : null;
+            }
+        };
     </script>
 </body>
 

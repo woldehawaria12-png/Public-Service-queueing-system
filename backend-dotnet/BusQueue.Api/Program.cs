@@ -58,6 +58,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddSingleton<BusQueue.Api.Auth.JwtTokenService>();
 builder.Services.AddSingleton<BusQueue.Api.Storage.UploadStorage>();
 builder.Services.AddScoped<BusQueue.Api.Notifications.NotificationsService>();
+builder.Services.AddScoped<BusQueue.Api.Push.PushService>();
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -156,6 +157,24 @@ using (var scope = app.Services.CreateScope())
         WHERE ""id"" = (SELECT ""id"" FROM ""User"" WHERE ""role"" = 'ADMIN' ORDER BY ""createdAt"" LIMIT 1)
           AND ""phone"" <> '80123456'
           AND NOT EXISTS (SELECT 1 FROM ""User"" u WHERE u.""phone"" = '80123456');");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""PushSubscription"" (
+            ""id"" uuid NOT NULL,
+            ""endpoint"" text NOT NULL,
+            ""p256dh"" text NOT NULL,
+            ""auth"" text NOT NULL,
+            ""userId"" uuid NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            CONSTRAINT ""PK_PushSubscription"" PRIMARY KEY (""id"")
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PushSubscription_endpoint"" ON ""PushSubscription"" (""endpoint"");
+        CREATE TABLE IF NOT EXISTS ""PushVapidKey"" (
+            ""id"" boolean NOT NULL,
+            ""publicKey"" text NOT NULL,
+            ""privateKey"" text NOT NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            CONSTRAINT ""PK_PushVapidKey"" PRIMARY KEY (""id"")
+        );");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using BusQueue.Api.Data;
+using BusQueue.Api.Push;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
@@ -14,12 +15,14 @@ public class NotificationsService
     private readonly AppDbContext _db;
     private readonly IConfiguration _config;
     private readonly IHttpClientFactory _httpFactory;
+    private readonly PushService _push;
 
-    public NotificationsService(AppDbContext db, IConfiguration config, IHttpClientFactory httpFactory)
+    public NotificationsService(AppDbContext db, IConfiguration config, IHttpClientFactory httpFactory, PushService push)
     {
         _db = db;
         _config = config;
         _httpFactory = httpFactory;
+        _push = push;
     }
 
     public virtual async Task NotifyAsync(Guid userId, string title, string message, string? link = null, CancellationToken ct = default)
@@ -37,6 +40,7 @@ public class NotificationsService
         await _db.SaveChangesAsync(ct);
         await TrySendEmailAsync(userId, title, message, ct);
         await TrySendSmsAsync(userId, message, ct);
+        await _push.SendToUsersAsync(new[] { userId }, title, message, link, ct);
     }
 
     public virtual async Task NotifyManyAsync(IEnumerable<Guid> userIds, string title, string message, string? link = null, CancellationToken ct = default)
@@ -56,6 +60,7 @@ public class NotificationsService
             });
         }
         await _db.SaveChangesAsync(ct);
+        await _push.SendToUsersAsync(userIds, title, message, link, ct);
     }
 
     private async Task TrySendEmailAsync(Guid userId, string title, string message, CancellationToken ct)

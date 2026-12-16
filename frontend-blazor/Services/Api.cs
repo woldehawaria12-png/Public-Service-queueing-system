@@ -442,6 +442,31 @@ public class Api
         catch (Exception ex) { return (false, null, null, ex.Message); }
     }
 
+    // ---------- Push notifications ----------
+
+    public async Task<string?> GetVapidKeyAsync()
+    {
+        try
+        {
+            var res = await _http.GetFromJsonAsync<VapidKeyResponse>("push/vapid-key", _json);
+            return res?.PublicKey;
+        }
+        catch { return null; }
+    }
+
+    public async Task<(bool Ok, string Error)> SubscribePushAsync(object subscription)
+    {
+        var req = Req(HttpMethod.Post, "push/subscribe");
+        req.Content = JsonContent.Create(subscription);
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    private class VapidKeyResponse
+    {
+        public string? PublicKey { get; set; }
+    }
+
     // ---------- Notifications ----------
 
     public async Task<List<AppNotification>> GetNotificationsAsync()
