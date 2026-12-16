@@ -300,6 +300,23 @@ public class AnnouncementComment
     public string? UserName { get; set; }
 }
 
+public class PublicBusIdRequest
+{
+    public string Id { get; set; } = "";
+    public string RequestNumber { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Institution { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public string Status { get; set; } = "";
+    public DateTime? AppointmentDate { get; set; }
+    public string? AppointmentTime { get; set; }
+    public string? AppointmentLocation { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string? ApprovedByName { get; set; }
+    public string? RecordOfficerName { get; set; }
+}
+
 public class PublicServiceReport
 {
     public string Id { get; set; } = "";

@@ -272,6 +272,71 @@ public class Api
         public int LikeCount { get; set; }
     }
 
+    // ---------- Public Bus ID requests ----------
+
+    public async Task<(bool Ok, string Error, string? RequestNumber)> SubmitBusIdRequestAsync(string fullName, string phone, string institution, string reason)
+    {
+        var req = Req(HttpMethod.Post, "public-bus-id-requests");
+        req.Content = JsonContent.Create(new { fullName, phone, institution, reason });
+        var (ok, err, data) = await SendAsync<BusIdSubmitResult>(req);
+        return (ok, err, data?.RequestNumber);
+    }
+
+    public async Task<PublicBusIdRequest?> GetMyBusIdRequestAsync(string phone)
+    {
+        try
+        {
+            return await _http.GetFromJsonAsync<PublicBusIdRequest>($"public-bus-id-requests/mine?phone={Uri.EscapeDataString(phone)}", _json);
+        }
+        catch { return null; }
+    }
+
+    public async Task<List<PublicBusIdRequest>> GetPendingBusIdRequestsAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<PublicBusIdRequest>>("public-bus-id-requests/pending-org-head", _json);
+        return res ?? new();
+    }
+
+    public async Task<List<PublicBusIdRequest>> GetAllBusIdRequestsAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<PublicBusIdRequest>>("public-bus-id-requests/all", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error)> ApproveBusIdRequestAsync(string id)
+    {
+        var req = Req(HttpMethod.Post, $"public-bus-id-requests/{id}/approve");
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    public async Task<(bool Ok, string Error)> RejectBusIdRequestAsync(string id)
+    {
+        var req = Req(HttpMethod.Post, $"public-bus-id-requests/{id}/reject");
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    public async Task<(bool Ok, string Error)> SetBusIdAppointmentAsync(string id, DateTime date, string time, string location)
+    {
+        var req = Req(HttpMethod.Post, $"public-bus-id-requests/{id}/appointment");
+        req.Content = JsonContent.Create(new { appointmentDate = date, appointmentTime = time, appointmentLocation = location });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    public async Task<(bool Ok, string Error)> CompleteBusIdRequestAsync(string id)
+    {
+        var req = Req(HttpMethod.Post, $"public-bus-id-requests/{id}/complete");
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    private class BusIdSubmitResult
+    {
+        public string? RequestNumber { get; set; }
+    }
+
     public async Task<ComplaintSummary?> GetComplaintSummaryAsync()
     {
         return await _http.GetFromJsonAsync<ComplaintSummary>("complaints/summary", _json);

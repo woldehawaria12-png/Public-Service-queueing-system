@@ -131,6 +131,24 @@ using (var scope = app.Services.CreateScope())
             ""createdAt"" timestamp with time zone NOT NULL
         );
         CREATE INDEX IF NOT EXISTS ""IX_AnnouncementComment_announcementId"" ON ""AnnouncementComment"" (""announcementId"");");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""PublicBusIdRequest"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""requestNumber"" text NOT NULL,
+            ""fullName"" text NOT NULL,
+            ""phone"" varchar(20) NOT NULL,
+            ""institution"" text NOT NULL,
+            ""reason"" text NOT NULL,
+            ""status"" text NOT NULL DEFAULT 'PENDING_ORG_HEAD',
+            ""appointmentDate"" timestamp with time zone NULL,
+            ""appointmentTime"" text NULL,
+            ""appointmentLocation"" text NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            ""updatedAt"" timestamp with time zone NOT NULL,
+            ""approvedById"" uuid NULL,
+            ""recordOfficerId"" uuid NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PublicBusIdRequest_requestNumber"" ON ""PublicBusIdRequest"" (""requestNumber"");");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

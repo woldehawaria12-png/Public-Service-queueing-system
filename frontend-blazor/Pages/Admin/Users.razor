@@ -25,6 +25,7 @@ else
                         <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
                         <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
                         <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
+                        <option value="RECORD_OFFICER">መዝገብ ኦፊሰር</option>
                         <option value="DRIVER">ሾፌር</option>
                         <option value="ADMIN">አስተዳዳሪ</option>
                     </select>
@@ -100,7 +101,7 @@ else
     private static string RoleLabel(string role) => role switch
     {
         "SUPERVISOR" => "ተቆጣጣሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
-        "ORG_HEAD" => "ሀላፊ", "DRIVER" => "ሾፌር", "ADMIN" => "አስተዳዳሪ", "PASSENGER" => "ተሳፋሪ",
+        "ORG_HEAD" => "ሀላፊ", "RECORD_OFFICER" => "መዝገብ ኦፊሰር", "DRIVER" => "ሾፌር", "ADMIN" => "አስተዳዳሪ", "PASSENGER" => "ተሳፋሪ",
         _ => role
     };
 }

@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<AnnouncementLike> AnnouncementLikes => Set<AnnouncementLike>();
     public DbSet<AnnouncementComment> AnnouncementComments => Set<AnnouncementComment>();
     public DbSet<PublicServiceReport> PublicServiceReports => Set<PublicServiceReport>();
+    public DbSet<PublicBusIdRequest> PublicBusIdRequests => Set<PublicBusIdRequest>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -267,6 +268,29 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Announcement).WithMany().HasForeignKey(x => x.AnnouncementId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.AnnouncementId, x.UserId }).IsUnique();
+        });
+
+        mb.Entity<PublicBusIdRequest>(e =>
+        {
+            e.ToTable("PublicBusIdRequest");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.RequestNumber).HasColumnName("requestNumber");
+            e.Property(x => x.FullName).HasColumnName("fullName");
+            e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(20);
+            e.Property(x => x.Institution).HasColumnName("institution");
+            e.Property(x => x.Reason).HasColumnName("reason");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.AppointmentDate).HasColumnName("appointmentDate");
+            e.Property(x => x.AppointmentTime).HasColumnName("appointmentTime");
+            e.Property(x => x.AppointmentLocation).HasColumnName("appointmentLocation");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.Property(x => x.ApprovedById).HasColumnName("approvedById").HasColumnType("uuid");
+            e.Property(x => x.RecordOfficerId).HasColumnName("recordOfficerId").HasColumnType("uuid");
+            e.HasOne(x => x.ApprovedBy).WithMany().HasForeignKey(x => x.ApprovedById).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.RecordOfficer).WithMany().HasForeignKey(x => x.RecordOfficerId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.RequestNumber).IsUnique();
         });
 
         mb.Entity<AnnouncementComment>(e =>

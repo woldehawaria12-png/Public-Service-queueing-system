@@ -1,6 +1,6 @@
 namespace BusQueue.Api.Data;
 
-public enum UserRole { ADMIN, SUPERVISOR, PASSENGER, DRIVER, COMPLAINTS_OFFICER, COMPLAINTS_MANAGER, ORG_HEAD }
+public enum UserRole { ADMIN, SUPERVISOR, PASSENGER, DRIVER, COMPLAINTS_OFFICER, COMPLAINTS_MANAGER, ORG_HEAD, RECORD_OFFICER }
 public enum UserStatus { ACTIVE, INACTIVE, SUSPENDED }
 public enum QueueStatus { WAITING, BOARDING, BOARDED, CANCELLED, EXPIRED }
 public enum BusType { STANDARD, MINIBUS, COACH, OTHER }
@@ -216,6 +216,28 @@ public class AnnouncementComment
     public DateTime CreatedAt { get; set; }
     public Announcement? Announcement { get; set; }
     public User? User { get; set; }
+}
+
+public enum PublicBusIdRequestStatus { PENDING_ORG_HEAD, PENDING_RECORD_OFFICER, APPOINTMENT_SET, COMPLETED, REJECTED }
+
+public class PublicBusIdRequest
+{
+    public Guid Id { get; set; }
+    public string RequestNumber { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Institution { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public PublicBusIdRequestStatus Status { get; set; }
+    public DateTime? AppointmentDate { get; set; }
+    public string? AppointmentTime { get; set; }
+    public string? AppointmentLocation { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public Guid? ApprovedById { get; set; }
+    public Guid? RecordOfficerId { get; set; }
+    public User? ApprovedBy { get; set; }
+    public User? RecordOfficer { get; set; }
 }
 
 public enum PublicServiceReportStatus

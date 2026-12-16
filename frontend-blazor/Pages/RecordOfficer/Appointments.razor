@@ -1,0 +1,178 @@
+@page "/record-officer/appointments"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>የPublic Bus ID ቀጠሮዎች</PageTitle>
+
+@if (!Auth.HasRole("RECORD_OFFICER", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለመዝገብ ኦፊሰሮች ብቻ ነው።</p>
+}
+else
+{
+    <h1>🗓 የPublic Bus ID ቀጠሮዎች</h1>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">ቀጠሮ የሚፈልጉ (@pending.Count)</h5>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="Load">🔄 አድስ</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+    @if (!string.IsNullOrEmpty(success)) { <div class="alert alert-success py-2">@success</div> }
+
+    @if (pending.Count == 0)
+    {
+        <p class="text-muted">ምንም ጥያቄ በመጠባበቅ ላይ የለም።</p>
+    }
+    else
+    {
+        <div class="table-responsive mb-4">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ቁጥር</th>
+                        <th>ስም</th>
+                        <th>PSTS ID</th>
+                        <th>ተቋም</th>
+                        <th>ምክንያት</th>
+                        <th>ቀጠሮ ቀን</th>
+                        <th>ሰዓት</th>
+                        <th>ቦታ</th>
+                        <th>እርምጃ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in pending)
+                    {
+                        <tr>
+                            <td><b>@r.RequestNumber</b></td>
+                            <td>@r.FullName</td>
+                            <td>@r.Phone</td>
+                            <td>@r.Institution</td>
+                            <td>@r.Reason</td>
+                            <td><input type="date" class="form-control form-control-sm" @bind="r.AppointmentDate" style="width:140px" /></td>
+                            <td><input class="form-control form-control-sm" @bind="r.AppointmentTime" placeholder="09:00" style="width:90px" /></td>
+                            <td><input class="form-control form-control-sm" @bind="r.AppointmentLocation" placeholder="ቢሮ" style="width:140px" /></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" @onclick="() => SetAppointment(r)" disabled="@busy">ቀጠሮ ስጥ</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h5 class="mb-2">የቀጠሮ ዝርዝር (@scheduled.Count)</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ቁጥር</th>
+                    <th>ስም</th>
+                    <th>ተቋም</th>
+                    <th>ቀጠሮ</th>
+                    <th>ሁኔታ</th>
+                    <th>እርምጃ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in scheduled)
+                {
+                    <tr>
+                        <td><b>@r.RequestNumber</b></td>
+                        <td>@r.FullName</td>
+                        <td>@r.Institution</td>
+                        <td>@FormatDate(r.AppointmentDate) በ@r.AppointmentTime — @r.AppointmentLocation</td>
+                        <td><span class="badge @StatusBadge(r.Status)">@StatusLabel(r.Status)</span></td>
+                        <td>
+                            @if (r.Status == "APPOINTMENT_SET")
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => Complete(r)" disabled="@busy">ID ተሰጥቷል</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<PublicBusIdRequest> pending = new();
+    private List<PublicBusIdRequest> scheduled = new();
+    private bool busy;
+    private string error = "";
+    private string success = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("login"); return; }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            var all = await Api.GetAllBusIdRequestsAsync();
+            pending = all.Where(r => r.Status == "PENDING_RECORD_OFFICER").ToList();
+            scheduled = all.Where(r => r.Status == "APPOINTMENT_SET" || r.Status == "COMPLETED").ToList();
+        }
+        catch { }
+    }
+
+    private async Task SetAppointment(PublicBusIdRequest r)
+    {
+        if (r.AppointmentDate is null || string.IsNullOrWhiteSpace(r.AppointmentTime) || string.IsNullOrWhiteSpace(r.AppointmentLocation))
+        {
+            error = "እባክዎ ቀን፣ ሰዓት እና ቦታ ይሙሉ።";
+            return;
+        }
+        busy = true; error = ""; success = "";
+        try
+        {
+            var (ok, err) = await Api.SetBusIdAppointmentAsync(r.Id, r.AppointmentDate.Value, r.AppointmentTime.Trim(), r.AppointmentLocation.Trim());
+            if (ok) { success = "ቀጠሮ ተሰጥቷል።"; await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Complete(PublicBusIdRequest r)
+    {
+        busy = true; error = ""; success = "";
+        try
+        {
+            var (ok, err) = await Api.CompleteBusIdRequestAsync(r.Id);
+            if (ok) { success = "ID እንደተሰጠ ተመዝግቧል።"; await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "PENDING_RECORD_OFFICER" => "bg-info text-dark",
+        "APPOINTMENT_SET" => "bg-primary",
+        "COMPLETED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "PENDING_RECORD_OFFICER" => "በኦፊሰር ይጠበቃል",
+        "APPOINTMENT_SET" => "ቀጠሮ ተያይዟል",
+        "COMPLETED" => "ተጠናቋል",
+        "REJECTED" => "ተቀባይነት አላገኘም",
+        _ => s
+    };
+
+    private static string FormatDate(DateTime? dt)
+    {
+        if (dt is null) return "-";
+        return dt.Value.ToLocalTime().ToString("dd/MM/yyyy");
+    }
+}

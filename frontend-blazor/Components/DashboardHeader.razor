@@ -10,7 +10,7 @@
     <nav class="fb-topnav">
     </nav>
     <div class="fb-topbar-right">
-        @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD"))
+        @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER"))
         {
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔@if (unread > 0) { <span class="fb-bell-badge">@unread</span> }</NavLink>
             <NavLink class="fb-topnav-item" href="announcements" title="ማስታወቂያዎች">📢</NavLink>
@@ -78,7 +78,7 @@
                 <NavLink class="fb-drawer-item" href="complaints/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታ ክትትል</NavLink>
             }
 
-            @if (Auth.HasRole("SUPERVISOR", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER"))
+            @if (Auth.HasRole("SUPERVISOR", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER", "RECORD_OFFICER"))
             {
                 <div class="fb-side-group-title">ሥራ ክፍል</div>
                 @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
@@ -93,6 +93,14 @@
                 @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
                 {
                     <NavLink class="fb-drawer-item" href="admin/public-service-reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርቶች አስተዳደር</NavLink>
+                }
+                @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
+                {
+                    <NavLink class="fb-drawer-item" href="public-bus-id-requests" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> Public Bus ID ጥያቄዎች</NavLink>
+                }
+                @if (Auth.HasRole("RECORD_OFFICER", "ADMIN"))
+                {
+                    <NavLink class="fb-drawer-item" href="record-officer/appointments" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የPublic Bus ID ቀጠሮዎች</NavLink>
                 }
             }
 

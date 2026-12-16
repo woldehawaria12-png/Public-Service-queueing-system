@@ -1,0 +1,179 @@
+@page "/public-bus-id-requests"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>Public Bus ID ጥያቄዎች</PageTitle>
+
+@if (!Auth.HasRole("ORG_HEAD", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለድርጅት ሀላፊዎች ብቻ ነው።</p>
+}
+else
+{
+    <h1>🪪 Public Bus ID ጥያቄዎች</h1>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">በመጠባበቅ ላይ (@pending.Count)</h5>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="Load">🔄 አድስ</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+
+    @if (pending.Count == 0)
+    {
+        <p class="text-muted">ምንም ጥያቄ በመጠባበቅ ላይ የለም።</p>
+    }
+    else
+    {
+        <div class="table-responsive mb-4">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ቁጥር</th>
+                        <th>ስም</th>
+                        <th>PSTS ID</th>
+                        <th>ተቋም</th>
+                        <th>ምክንያት</th>
+                        <th>ቀን</th>
+                        <th>እርምጃ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in pending)
+                    {
+                        <tr>
+                            <td><b>@r.RequestNumber</b></td>
+                            <td>@r.FullName</td>
+                            <td>@r.Phone</td>
+                            <td>@r.Institution</td>
+                            <td>@r.Reason</td>
+                            <td>@FormatDate(r.CreatedAt)</td>
+                            <td>
+                                <button class="btn btn-sm btn-success me-1" @onclick="() => Approve(r)" disabled="@busy">አጽድቅ</button>
+                                <button class="btn btn-sm btn-danger" @onclick="() => Reject(r)" disabled="@busy">ከልክል</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h5 class="mb-2">ሁሉም ጥያቄዎች (@all.Count)</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ቁጥር</th>
+                    <th>ስም</th>
+                    <th>ተቋም</th>
+                    <th>ሁኔታ</th>
+                    <th>ቀጠሮ</th>
+                    <th>ሀላፊ</th>
+                    <th>ኦፊሰር</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in all)
+                {
+                    <tr>
+                        <td><b>@r.RequestNumber</b></td>
+                        <td>@r.FullName</td>
+                        <td>@r.Institution</td>
+                        <td><span class="badge @StatusBadge(r.Status)">@StatusLabel(r.Status)</span></td>
+                        <td>
+                            @if (r.AppointmentDate is not null)
+                            {
+                                <span>@FormatDate(r.AppointmentDate) በ@r.AppointmentTime — @r.AppointmentLocation</span>
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                        <td>@(r.ApprovedByName ?? "—")</td>
+                        <td>@(r.RecordOfficerName ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<PublicBusIdRequest> pending = new();
+    private List<PublicBusIdRequest> all = new();
+    private bool busy;
+    private string error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("login"); return; }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try
+        {
+            pending = await Api.GetPendingBusIdRequestsAsync();
+            all = await Api.GetAllBusIdRequestsAsync();
+        }
+        catch { }
+    }
+
+    private async Task Approve(PublicBusIdRequest r)
+    {
+        busy = true; error = "";
+        try
+        {
+            var (ok, err) = await Api.ApproveBusIdRequestAsync(r.Id);
+            if (ok) await Load();
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Reject(PublicBusIdRequest r)
+    {
+        busy = true; error = "";
+        try
+        {
+            var (ok, err) = await Api.RejectBusIdRequestAsync(r.Id);
+            if (ok) await Load();
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "PENDING_ORG_HEAD" => "bg-warning text-dark",
+        "PENDING_RECORD_OFFICER" => "bg-info text-dark",
+        "APPOINTMENT_SET" => "bg-primary",
+        "COMPLETED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "PENDING_ORG_HEAD" => "በሀላፊ ይጠበቃል",
+        "PENDING_RECORD_OFFICER" => "በኦፊሰር ይጠበቃል",
+        "APPOINTMENT_SET" => "ቀጠሮ ተያይዟል",
+        "COMPLETED" => "ተጠናቋል",
+        "REJECTED" => "ተቀባይነት አላገኘም",
+        _ => s
+    };
+
+    private static string FormatDate(DateTime? dt)
+    {
+        if (dt is null) return "-";
+        return dt.Value.ToLocalTime().ToString("dd/MM/yyyy");
+    }
+
+    private static string FormatDate(string? iso)
+    {
+        if (string.IsNullOrEmpty(iso)) return "-";
+        if (DateTime.TryParse(iso, out var dt)) return dt.ToLocalTime().ToString("dd/MM/yyyy");
+        return iso[..Math.Min(10, iso.Length)];
+    }
+}
