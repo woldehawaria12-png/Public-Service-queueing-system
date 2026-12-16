@@ -39,12 +39,23 @@ public class PushService
             return;
         }
 
-        var row = await _db.Database.SqlQueryRaw<PushVapidRow>(
-            @"SELECT ""publicKey"", ""privateKey"" FROM ""PushVapidKey"" LIMIT 1").FirstOrDefaultAsync(ct);
-        if (row is not null)
+        var conn = _db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync(ct);
+        string? dbPublic = null, dbPrivate = null;
+        await using (var cmd = conn.CreateCommand())
         {
-            _publicKey = row.PublicKey;
-            _privateKey = row.PrivateKey;
+            cmd.CommandText = @"SELECT ""publicKey"", ""privateKey"" FROM ""PushVapidKey"" LIMIT 1";
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            if (await reader.ReadAsync(ct))
+            {
+                dbPublic = reader.GetString(0);
+                dbPrivate = reader.GetString(1);
+            }
+        }
+        if (!string.IsNullOrEmpty(dbPublic) && !string.IsNullOrEmpty(dbPrivate))
+        {
+            _publicKey = dbPublic;
+            _privateKey = dbPrivate;
             return;
         }
 
@@ -116,11 +127,5 @@ public class PushService
         {
             _logger.LogWarning(ex, "Push notification batch failed");
         }
-    }
-
-    public sealed class PushVapidRow
-    {
-        public string PublicKey { get; set; } = "";
-        public string PrivateKey { get; set; } = "";
     }
 }
