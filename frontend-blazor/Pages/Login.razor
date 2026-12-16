@@ -86,7 +86,10 @@
                         @(busIdBusy ? "…" : "ጥያቄ ላክ")
                     </button>
 
-                    <button class="btn btn-outline-success w-100 mt-2" disabled="@(busIdBusy || string.IsNullOrWhiteSpace(busIdPhone))" @onclick="TrackAppointment">
+                    <div class="mt-3">
+                        <input class="form-control" @bind="busIdRequestNumber" placeholder="የጥያቄ ቁጥር (ምሳሌ: PBI-20261216-0001)" />
+                    </div>
+                    <button class="btn btn-outline-success w-100 mt-2" disabled="@(busIdBusy || string.IsNullOrWhiteSpace(busIdRequestNumber))" @onclick="TrackAppointment">
                         📅 ቀጠሮ መከታተያ
                     </button>
                     @if (!string.IsNullOrEmpty(trackError))
@@ -135,6 +138,7 @@
     private PublicBusIdRequest? myRequest;
     private PublicBusIdRequest? trackedRequest;
     private string trackError = "";
+    private string busIdRequestNumber = "";
 
     private async Task Submit()
     {
@@ -166,6 +170,7 @@
                 busIdSuccess = $"ጥያቄዎ ተልኳል! የጥያቄ ቁጥር: {requestNumber}";
                 busIdFullName = ""; busIdPhone = ""; busIdInstitution = "";
                 busIdAttachment = null; attachmentName = null;
+                if (!string.IsNullOrEmpty(requestNumber)) busIdRequestNumber = requestNumber;
                 await LoadMyRequest();
             }
             else busIdError = err;
@@ -176,12 +181,12 @@
     private async Task TrackAppointment()
     {
         trackError = ""; trackedRequest = null;
-        if (string.IsNullOrWhiteSpace(busIdPhone)) { trackError = "እባክዎ ስልክ ቁጥር ያስገቡ።"; return; }
+        if (string.IsNullOrWhiteSpace(busIdRequestNumber)) { trackError = "እባክዎ የጥያቄ ቁጥር ያስገቡ።"; return; }
         busIdBusy = true;
         try
         {
-            trackedRequest = await Api.GetMyBusIdRequestAsync(busIdPhone.Trim());
-            if (trackedRequest is null) trackError = "ለዚህ ስልክ ቁጥር ምንም ጥያቄ አልተገኘም።";
+            trackedRequest = await Api.GetBusIdRequestByNumberAsync(busIdRequestNumber.Trim());
+            if (trackedRequest is null) trackError = "ይህ የጥያቄ ቁጥር አልተገኘም።";
         }
         catch { trackError = "ጥያቄውን ማምጣት አልተቻለም።"; }
         finally { busIdBusy = false; }

@@ -105,6 +105,19 @@ public class PublicBusIdRequestsController : ControllerBase
         return Ok(row);
     }
 
+    [HttpGet("track")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Track([FromQuery] string requestNumber, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(requestNumber)) return BadRequest(new { message = "Request number is required." });
+        var row = await _db.PublicBusIdRequests
+            .Include(r => r.ApprovedBy)
+            .Include(r => r.RecordOfficer)
+            .FirstOrDefaultAsync(r => r.RequestNumber == requestNumber.Trim(), ct);
+        if (row is null) return NotFound(new { message = "Request not found." });
+        return Ok(Project(row));
+    }
+
     [HttpGet("pending-org-head")]
     [Authorize]
     [RequireRoles("ORG_HEAD")]

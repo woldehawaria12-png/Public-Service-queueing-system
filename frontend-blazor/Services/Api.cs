@@ -294,6 +294,15 @@ public class Api
         return (ok, err, data?.RequestNumber);
     }
 
+    public async Task<PublicBusIdRequest?> GetBusIdRequestByNumberAsync(string requestNumber)
+    {
+        try
+        {
+            return await _http.GetFromJsonAsync<PublicBusIdRequest>($"public-bus-id-requests/track?requestNumber={Uri.EscapeDataString(requestNumber)}", _json);
+        }
+        catch { return null; }
+    }
+
     public async Task<PublicBusIdRequest?> GetMyBusIdRequestAsync(string phone)
     {
         try
