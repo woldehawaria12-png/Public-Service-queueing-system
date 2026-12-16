@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using BusQueue.Api.Auth;
 using BusQueue.Api.Data;
 using BusQueue.Api.Notifications;
+using BusQueue.Api.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,18 +15,21 @@ public class PublicBusIdRequestsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly NotificationsService _notifications;
+    private readonly UploadStorage _storage;
 
-    public PublicBusIdRequestsController(AppDbContext db, NotificationsService notifications)
+    public PublicBusIdRequestsController(AppDbContext db, NotificationsService notifications, UploadStorage storage)
     {
         _db = db;
         _notifications = notifications;
+        _storage = storage;
     }
 
     private AuthUser? AuthUser => CurrentUser.From(HttpContext);
 
     [HttpPost]
     [AllowAnonymous]
-    public async Task<IActionResult> Submit([FromBody] SubmitBusIdRequest dto, CancellationToken ct)
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> Submit([FromForm] SubmitBusIdRequest dto, IFormFile? attachment, CancellationToken ct)
     {
         var fullName = dto.FullName?.Trim() ?? "";
         var phone = dto.Phone?.Trim() ?? "";
@@ -33,9 +37,15 @@ public class PublicBusIdRequestsController : ControllerBase
         var reason = dto.Reason?.Trim() ?? "";
 
         if (fullName.Length == 0) return BadRequest(new { message = "Full name is required." });
-        if (phone.Length == 0) return BadRequest(new { message = "PSTS ID / phone is required." });
+        if (phone.Length == 0) return BadRequest(new { message = "Phone number is required." });
         if (institution.Length == 0) return BadRequest(new { message = "Institution is required." });
-        if (reason.Length == 0) return BadRequest(new { message = "Reason is required." });
+
+        string? attachmentUrl = null;
+        if (attachment is not null && attachment.Length > 0)
+        {
+            var filename = await _storage.SaveAsync(attachment, new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf" }, 5 * 1024 * 1024, ct);
+            attachmentUrl = _storage.PublicUrl(filename);
+        }
 
         var count = await _db.PublicBusIdRequests.CountAsync(ct);
         var request = new PublicBusIdRequest
@@ -46,6 +56,7 @@ public class PublicBusIdRequestsController : ControllerBase
             Phone = phone,
             Institution = institution,
             Reason = reason,
+            AttachmentUrl = attachmentUrl,
             Status = PublicBusIdRequestStatus.PENDING_ORG_HEAD,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -219,6 +230,7 @@ public class PublicBusIdRequestsController : ControllerBase
         r.Phone,
         r.Institution,
         r.Reason,
+        r.AttachmentUrl,
         Status = r.Status.ToString(),
         r.AppointmentDate,
         r.AppointmentTime,

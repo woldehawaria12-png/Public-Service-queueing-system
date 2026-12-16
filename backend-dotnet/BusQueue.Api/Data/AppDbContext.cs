@@ -280,6 +280,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(20);
             e.Property(x => x.Institution).HasColumnName("institution");
             e.Property(x => x.Reason).HasColumnName("reason");
+            e.Property(x => x.AttachmentUrl).HasColumnName("attachmentUrl");
             e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(30);
             e.Property(x => x.AppointmentDate).HasColumnName("appointmentDate");
             e.Property(x => x.AppointmentTime).HasColumnName("appointmentTime");

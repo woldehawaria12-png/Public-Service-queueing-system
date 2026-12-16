@@ -228,6 +228,7 @@ public class PublicBusIdRequest
     public string Phone { get; set; } = "";
     public string Institution { get; set; } = "";
     public string Reason { get; set; } = "";
+    public string? AttachmentUrl { get; set; }
     public PublicBusIdRequestStatus Status { get; set; }
     public DateTime? AppointmentDate { get; set; }
     public string? AppointmentTime { get; set; }

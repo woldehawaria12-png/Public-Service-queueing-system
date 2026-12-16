@@ -32,9 +32,10 @@ else
                     <tr>
                         <th>ቁጥር</th>
                         <th>ስም</th>
-                        <th>PSTS ID</th>
+                        <th>ስልክ</th>
                         <th>ተቋም</th>
                         <th>ምክንያት</th>
+                        <th>ሰነድ</th>
                         <th>ቀን</th>
                         <th>እርምጃ</th>
                     </tr>
@@ -48,6 +49,12 @@ else
                             <td>@r.Phone</td>
                             <td>@r.Institution</td>
                             <td>@r.Reason</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(r.AttachmentUrl))
+                                {
+                                    <a href="@r.AttachmentUrl" target="_blank">📎 ክፍያ</a>
+                                }
+                            </td>
                             <td>@FormatDate(r.CreatedAt)</td>
                             <td>
                                 <button class="btn btn-sm btn-success me-1" @onclick="() => Approve(r)" disabled="@busy">አጽድቅ</button>

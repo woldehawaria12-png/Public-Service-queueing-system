@@ -37,47 +37,58 @@
 
         <div class="card mt-3">
             <div class="card-body p-4">
-                <h5 class="mb-1">🪪 Public Bus ID ይጠይቁ</h5>
-                <p class="text-muted small mb-3">ጥያቄዎን ያስገቡ — የድርጅት ሀላፊ ያጸድቃል፣ ከዚያ የመዝገብ ኦፊሰር ቀጠሮ ይሰጥዎታል።</p>
-
-                @if (!string.IsNullOrEmpty(busIdSuccess))
-                {
-                    <div class="alert alert-success py-2">@busIdSuccess</div>
-                }
-                @if (!string.IsNullOrEmpty(busIdError))
-                {
-                    <div class="alert alert-danger py-2">@busIdError</div>
-                }
-                @if (myRequest is not null)
-                {
-                    <div class="alert alert-info py-2">
-                        የመጨረሻ ጥያቄዎ: <b>@myRequest.RequestNumber</b> — @StatusLabel(myRequest.Status)
-                        @if (myRequest.Status == "APPOINTMENT_SET" || myRequest.Status == "COMPLETED")
-                        {
-                            <div class="small mt-1">
-                                📅 @FormatDate(myRequest.AppointmentDate) በ@myRequest.AppointmentTime — @myRequest.AppointmentLocation
-                            </div>
-                        }
-                    </div>
-                }
-
-                <div class="row g-2">
-                    <div class="col-md-6">
-                        <input class="form-control" @bind="busIdFullName" placeholder="ሙሉ ስም *" />
-                    </div>
-                    <div class="col-md-6">
-                        <input class="form-control" @bind="busIdPhone" placeholder="PSTS ID *" inputmode="numeric" maxlength="8" />
-                    </div>
-                    <div class="col-md-6">
-                        <input class="form-control" @bind="busIdInstitution" placeholder="የተቋም / ድርጅት ስም *" />
-                    </div>
-                    <div class="col-md-6">
-                        <input class="form-control" @bind="busIdReason" placeholder="የጥያቄ ምክንያት *" />
-                    </div>
-                </div>
-                <button class="btn btn-outline-primary w-100 mt-3" disabled="@(busIdBusy || string.IsNullOrWhiteSpace(busIdFullName) || string.IsNullOrWhiteSpace(busIdPhone) || string.IsNullOrWhiteSpace(busIdInstitution) || string.IsNullOrWhiteSpace(busIdReason))" @onclick="SubmitBusIdRequest">
-                    @(busIdBusy ? "…" : "ጥያቄ ላክ")
+                <button class="btn btn-outline-primary w-100" @onclick="() => showBusIdForm = !showBusIdForm">
+                    @(showBusIdForm ? "✕ ዝጋ" : "ፐፕሊክ ባስ መታወቂያ መጠየቂያ")
                 </button>
+
+                @if (showBusIdForm)
+                {
+                    <p class="text-muted small mt-3 mb-3">ጥያቄዎን ያስገቡ — የድርጅት ሀላፊ ያጸድቃል፣ ከዚያ የመዝገብ ኦፊሰር ቀጠሮ ይሰጥዎታል።</p>
+
+                    @if (!string.IsNullOrEmpty(busIdSuccess))
+                    {
+                        <div class="alert alert-success py-2">@busIdSuccess</div>
+                    }
+                    @if (!string.IsNullOrEmpty(busIdError))
+                    {
+                        <div class="alert alert-danger py-2">@busIdError</div>
+                    }
+                    @if (myRequest is not null)
+                    {
+                        <div class="alert alert-info py-2">
+                            የመጨረሻ ጥያቄዎ: <b>@myRequest.RequestNumber</b> — @StatusLabel(myRequest.Status)
+                            @if (myRequest.Status == "APPOINTMENT_SET" || myRequest.Status == "COMPLETED")
+                            {
+                                <div class="small mt-1">
+                                    📅 @FormatDate(myRequest.AppointmentDate) በ@myRequest.AppointmentTime — @myRequest.AppointmentLocation
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input class="form-control" @bind="busIdFullName" placeholder="ሙሉ ስም *" />
+                        </div>
+                        <div class="col-md-6">
+                            <input class="form-control" @bind="busIdPhone" placeholder="ስልክ ቁጥር *" inputmode="tel" />
+                        </div>
+                        <div class="col-12">
+                            <input class="form-control" @bind="busIdInstitution" placeholder="የተቋም / ድርጅት ስም *" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label mb-1">ፎቶ / PDF ሰነድ (አማራጭ)</label>
+                            <InputFile class="form-control" OnChange="OnAttachmentSelected" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" />
+                            @if (!string.IsNullOrEmpty(attachmentName))
+                            {
+                                <div class="small text-muted mt-1">📎 @attachmentName</div>
+                            }
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-primary w-100 mt-3" disabled="@(busIdBusy || string.IsNullOrWhiteSpace(busIdFullName) || string.IsNullOrWhiteSpace(busIdPhone) || string.IsNullOrWhiteSpace(busIdInstitution))" @onclick="SubmitBusIdRequest">
+                        @(busIdBusy ? "…" : "ጥያቄ ላክ")
+                    </button>
+                }
             </div>
         </div>
     </div>
@@ -92,7 +103,9 @@
     private string busIdFullName = "";
     private string busIdPhone = "";
     private string busIdInstitution = "";
-    private string busIdReason = "";
+    private IBrowserFile? busIdAttachment;
+    private string? attachmentName;
+    private bool showBusIdForm;
     private bool busIdBusy;
     private string busIdError = "";
     private string busIdSuccess = "";
@@ -110,17 +123,24 @@
         finally { busy = false; }
     }
 
+    private void OnAttachmentSelected(InputFileChangeEventArgs e)
+    {
+        busIdAttachment = e.File;
+        attachmentName = e.File.Name;
+    }
+
     private async Task SubmitBusIdRequest()
     {
         busIdBusy = true; busIdError = ""; busIdSuccess = "";
         try
         {
             var (ok, err, requestNumber) = await Api.SubmitBusIdRequestAsync(
-                busIdFullName.Trim(), busIdPhone.Trim(), busIdInstitution.Trim(), busIdReason.Trim());
+                busIdFullName.Trim(), busIdPhone.Trim(), busIdInstitution.Trim(), "", busIdAttachment);
             if (ok)
             {
                 busIdSuccess = $"ጥያቄዎ ተልኳል! የጥያቄ ቁጥር: {requestNumber}";
-                busIdFullName = ""; busIdPhone = ""; busIdInstitution = ""; busIdReason = "";
+                busIdFullName = ""; busIdPhone = ""; busIdInstitution = "";
+                busIdAttachment = null; attachmentName = null;
                 await LoadMyRequest();
             }
             else busIdError = err;

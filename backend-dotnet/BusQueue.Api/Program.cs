@@ -149,6 +149,8 @@ using (var scope = app.Services.CreateScope())
             ""recordOfficerId"" uuid NULL
         );
         CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PublicBusIdRequest_requestNumber"" ON ""PublicBusIdRequest"" (""requestNumber"");");
+    db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""PublicBusIdRequest"" ADD COLUMN IF NOT EXISTS ""attachmentUrl"" text NULL;");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

@@ -274,10 +274,22 @@ public class Api
 
     // ---------- Public Bus ID requests ----------
 
-    public async Task<(bool Ok, string Error, string? RequestNumber)> SubmitBusIdRequestAsync(string fullName, string phone, string institution, string reason)
+    public async Task<(bool Ok, string Error, string? RequestNumber)> SubmitBusIdRequestAsync(string fullName, string phone, string institution, string reason, IBrowserFile? attachment)
     {
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(fullName), "fullName");
+        form.Add(new StringContent(phone), "phone");
+        form.Add(new StringContent(institution), "institution");
+        if (!string.IsNullOrEmpty(reason)) form.Add(new StringContent(reason), "reason");
+        if (attachment is not null && attachment.Size > 0)
+        {
+            var stream = attachment.OpenReadStream(5 * 1024 * 1024);
+            var content = new StreamContent(stream);
+            content.Headers.ContentType = new MediaTypeHeaderValue(attachment.ContentType);
+            form.Add(content, "attachment", attachment.Name);
+        }
         var req = Req(HttpMethod.Post, "public-bus-id-requests");
-        req.Content = JsonContent.Create(new { fullName, phone, institution, reason });
+        req.Content = form;
         var (ok, err, data) = await SendAsync<BusIdSubmitResult>(req);
         return (ok, err, data?.RequestNumber);
     }

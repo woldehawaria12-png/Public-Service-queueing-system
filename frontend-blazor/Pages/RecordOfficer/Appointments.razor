@@ -33,9 +33,10 @@ else
                     <tr>
                         <th>ቁጥር</th>
                         <th>ስም</th>
-                        <th>PSTS ID</th>
+                        <th>ስልክ</th>
                         <th>ተቋም</th>
                         <th>ምክንያት</th>
+                        <th>ሰነድ</th>
                         <th>ቀጠሮ ቀን</th>
                         <th>ሰዓት</th>
                         <th>ቦታ</th>
@@ -51,6 +52,12 @@ else
                             <td>@r.Phone</td>
                             <td>@r.Institution</td>
                             <td>@r.Reason</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(r.AttachmentUrl))
+                                {
+                                    <a href="@r.AttachmentUrl" target="_blank">📎 ክፍያ</a>
+                                }
+                            </td>
                             <td><input type="date" class="form-control form-control-sm" @bind="r.AppointmentDate" style="width:140px" /></td>
                             <td><input class="form-control form-control-sm" @bind="r.AppointmentTime" placeholder="09:00" style="width:90px" /></td>
                             <td><input class="form-control form-control-sm" @bind="r.AppointmentLocation" placeholder="ቢሮ" style="width:140px" /></td>
