@@ -35,6 +35,8 @@ public class AdminController : ControllerBase
         if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role)) role = UserRole.SUPERVISOR;
         if (role == UserRole.PASSENGER) return BadRequest(new { message = "Invalid role." });
         var phone = dto.Phone?.Trim() ?? "";
+        if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^\d{8}$"))
+            return BadRequest(new { message = "Username must be exactly 8 digits." });
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct))
             return Conflict(new { message = "An account with this phone number already exists." });
 

@@ -17,7 +17,7 @@ else
             <h5>አዲስ ሰራተኛ</h5>
             <div class="row g-2">
                 <div class="col-md-3"><input class="form-control" @bind="form.fullName" placeholder="ሙሉ ስም" /></div>
-                <div class="col-md-3"><input class="form-control" @bind="form.phone" placeholder="ስልክ" /></div>
+                <div class="col-md-3"><input class="form-control" @bind="form.phone" placeholder="8 ቁምፊ ቁጥር" inputmode="numeric" maxlength="8" /></div>
                 <div class="col-md-2"><input class="form-control" @bind="form.organization" placeholder="ድርጅት" /></div>
                 <div class="col-md-2">
                     <select class="form-select" @bind="form.role">
@@ -32,7 +32,7 @@ else
                 </div>
                 <div class="col-md-2"><input class="form-control" type="password" @bind="form.password" placeholder="የይለፍ ቃል" /></div>
             </div>
-            <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || string.IsNullOrWhiteSpace(form.fullName) || string.IsNullOrWhiteSpace(form.phone) || form.password.Length < 8)" @onclick="Create">ፍጠር</button>
+            <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || string.IsNullOrWhiteSpace(form.fullName) || !IsValidPhone() || form.password.Length < 8)" @onclick="Create">ፍጠር</button>
             @if (!string.IsNullOrEmpty(error)) { <span class="text-danger ms-2">@error</span> }
             @if (!string.IsNullOrEmpty(message)) { <span class="text-success ms-2">@message</span> }
         </div>
@@ -91,6 +91,9 @@ else
     }
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private bool IsValidPhone() =>
+        !string.IsNullOrEmpty(form.phone) && System.Text.RegularExpressions.Regex.IsMatch(form.phone, @"^\d{8}$");
 
     private async Task<string?> JSPrompt(string message)
     {
