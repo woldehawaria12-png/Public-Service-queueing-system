@@ -27,8 +27,12 @@
                             <input class="form-control" @bind="fullName" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">ስልክ ቁጥር *</label>
-                            <input class="form-control" @bind="phone" inputmode="tel" />
+                            <label class="form-label">PSTS ID * (8 ቁምፊ)</label>
+                            <input class="form-control" @bind="phone" inputmode="numeric" maxlength="8" placeholder="12345678" />
+                            @if (!string.IsNullOrEmpty(phone) && !IsValidPstsId)
+                            {
+                                <div class="text-danger small mt-1">PSTS ID ትክክለኛ 8 ቁምፊ መሆን አለበት</div>
+                            }
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">የይለፍ ቃል * (ቢያንስ 8 ቁምፊ)</label>
@@ -81,7 +85,7 @@
                     </div>
                 </div>
 
-                <button class="btn btn-primary w-100 mt-4" disabled="@(busy || string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(phone) || password.Length < 8 || confirmPassword != password)" @onclick="Submit">
+                <button class="btn btn-primary w-100 mt-4" disabled="@(busy || string.IsNullOrWhiteSpace(fullName) || !IsValidPstsId || password.Length < 8 || confirmPassword != password)" @onclick="Submit">
                     @(busy ? "…" : "መለያ ፍጠር")
                 </button>
                 <p class="text-center mt-3 mb-0">
@@ -105,6 +109,8 @@
     private string? institutionPhotoPreview;
     private bool busy;
     private string error = "";
+
+    private bool IsValidPstsId => System.Text.RegularExpressions.Regex.IsMatch(phone.Trim(), @"^\d{8}$");
 
     private void OnPhotoSelected(InputFileChangeEventArgs e)
     {
@@ -137,6 +143,12 @@
         if (password != confirmPassword)
         {
             error = "የይለፍ ቃሎች አይዛመዱም።";
+            busy = false;
+            return;
+        }
+        if (!IsValidPstsId)
+        {
+            error = "PSTS ID ትክክለኛ 8 ቁምፊ መሆን አለበት።";
             busy = false;
             return;
         }

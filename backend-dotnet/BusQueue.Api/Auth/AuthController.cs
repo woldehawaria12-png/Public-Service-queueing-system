@@ -76,7 +76,7 @@ public class AuthController : ControllerBase
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Phone == dto.Phone.Trim(), ct);
         if (user is null || user.Status != UserStatus.ACTIVE || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-            return Unauthorized(new { message = "Invalid phone number or password." });
+            return Unauthorized(new { message = "Invalid PSTS ID or password." });
 
         return Ok(new
         {
@@ -119,7 +119,7 @@ public class AuthController : ControllerBase
 public class RegisterRequest
 {
     [Required] public string? FullName { get; set; }
-    [Required] public string? Phone { get; set; }
+    [Required, RegularExpression(@"^\d{8}$", ErrorMessage = "PSTS ID must be exactly 8 digits.")] public string? Phone { get; set; }
     public string? Organization { get; set; }
     [Required, MinLength(8)] public string? Password { get; set; }
 }
