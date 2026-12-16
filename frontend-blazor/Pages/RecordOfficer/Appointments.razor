@@ -55,7 +55,7 @@ else
                             <td>
                                 @if (!string.IsNullOrEmpty(r.AttachmentUrl))
                                 {
-                                    <a href="@r.AttachmentUrl" target="_blank">📎 ክፍያ</a>
+                                    <a href="@FileUrl(r.AttachmentUrl)" target="_blank">📎 ክፍያ</a>
                                 }
                             </td>
                             <td><input type="date" class="form-control form-control-sm" @bind="r.AppointmentDate" style="width:140px" /></td>
@@ -157,6 +157,14 @@ else
             else error = err;
         }
         finally { busy = false; }
+    }
+
+    private string? FileUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url)) return null;
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
+        if (url.StartsWith("/")) return $"{Api.RootOrigin}{url}";
+        return $"{Api.RootOrigin}/uploads/{url}";
     }
 
     private static string StatusBadge(string s) => s switch
