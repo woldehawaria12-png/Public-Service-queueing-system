@@ -203,7 +203,7 @@ public class PublicBusIdRequestsController : ControllerBase
             return BadRequest(new { message = "Appointment location is required." });
 
         request.Status = PublicBusIdRequestStatus.APPOINTMENT_SET;
-        request.AppointmentDate = dto.AppointmentDate.Value;
+        request.AppointmentDate = DateTime.SpecifyKind(dto.AppointmentDate.Value.Date, DateTimeKind.Utc);
         request.AppointmentTime = dto.AppointmentTime.Trim();
         request.AppointmentLocation = dto.AppointmentLocation.Trim();
         request.RecordOfficerId = AuthUser?.Id;
