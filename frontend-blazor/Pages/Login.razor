@@ -85,6 +85,32 @@
                     <button class="btn btn-outline-primary w-100 mt-3" disabled="@(busIdBusy || string.IsNullOrWhiteSpace(busIdFullName) || string.IsNullOrWhiteSpace(busIdPhone) || string.IsNullOrWhiteSpace(busIdInstitution))" @onclick="SubmitBusIdRequest">
                         @(busIdBusy ? "…" : "ጥያቄ ላክ")
                     </button>
+
+                    <button class="btn btn-outline-success w-100 mt-2" disabled="@(busIdBusy || string.IsNullOrWhiteSpace(busIdPhone))" @onclick="TrackAppointment">
+                        📅 ቀጠሮ መከታተያ
+                    </button>
+                    @if (!string.IsNullOrEmpty(trackError))
+                    {
+                        <div class="alert alert-danger py-2 mt-2">@trackError</div>
+                    }
+                    @if (trackedRequest is not null)
+                    {
+                        <div class="card mt-2 border-success">
+                            <div class="card-body p-3">
+                                <h6 class="mb-2">🪪 @trackedRequest.RequestNumber</h6>
+                                <div>ስም: <b>@trackedRequest.FullName</b></div>
+                                <div>ሁኔታ: <span class="badge @StatusBadge(trackedRequest.Status)">@StatusLabel(trackedRequest.Status)</span></div>
+                                @if (trackedRequest.Status == "APPOINTMENT_SET" || trackedRequest.Status == "COMPLETED")
+                                {
+                                    <div class="mt-2 p-2 bg-light rounded">
+                                        📅 ቀጠሮ ቀን: <b>@FormatDate(trackedRequest.AppointmentDate)</b><br />
+                                        🕐 ሰዓት: <b>@trackedRequest.AppointmentTime</b><br />
+                                        📍 ቦታ: <b>@trackedRequest.AppointmentLocation</b>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
                 }
             </div>
         </div>
@@ -107,6 +133,8 @@
     private string busIdError = "";
     private string busIdSuccess = "";
     private PublicBusIdRequest? myRequest;
+    private PublicBusIdRequest? trackedRequest;
+    private string trackError = "";
 
     private async Task Submit()
     {
@@ -145,6 +173,20 @@
         finally { busIdBusy = false; }
     }
 
+    private async Task TrackAppointment()
+    {
+        trackError = ""; trackedRequest = null;
+        if (string.IsNullOrWhiteSpace(busIdPhone)) { trackError = "እባክዎ ስልክ ቁጥር ያስገቡ።"; return; }
+        busIdBusy = true;
+        try
+        {
+            trackedRequest = await Api.GetMyBusIdRequestAsync(busIdPhone.Trim());
+            if (trackedRequest is null) trackError = "ለዚህ ስልክ ቁጥር ምንም ጥያቄ አልተገኘም።";
+        }
+        catch { trackError = "ጥያቄውን ማምጣት አልተቻለም።"; }
+        finally { busIdBusy = false; }
+    }
+
     protected override async Task OnInitializedAsync()
     {
         await LoadMyRequest();
@@ -155,6 +197,16 @@
         if (!string.IsNullOrWhiteSpace(busIdPhone))
             myRequest = await Api.GetMyBusIdRequestAsync(busIdPhone.Trim());
     }
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "PENDING_ORG_HEAD" => "bg-warning text-dark",
+        "PENDING_RECORD_OFFICER" => "bg-info text-dark",
+        "APPOINTMENT_SET" => "bg-primary",
+        "COMPLETED" => "bg-success",
+        "REJECTED" => "bg-danger",
+        _ => "bg-secondary"
+    };
 
     private static string StatusLabel(string s) => s switch
     {
