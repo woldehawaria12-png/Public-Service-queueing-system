@@ -61,6 +61,17 @@
     </div>
 </header>
 
+@if (Auth.IsAuthenticated && !pushEnabled && !pushDismissed)
+{
+    <div class="fb-push-banner">
+        <span>🔔 ማሳወቂያዎችን አንቃ ይፈልጋሉ? የአቤቱታ፣ ቀጠሮ እና ማስታወቂያ መልዕክቶች ወዲያውኑ ይደርሱዎታል።</span>
+        <span class="fb-push-banner-actions">
+            <button class="btn btn-sm btn-light" @onclick="EnablePush" disabled="@pushBusy">@(pushBusy ? "…" : "አንቃ")</button>
+            <button class="btn btn-sm btn-outline-light" @onclick="() => pushDismissed = true">አሁን አይ</button>
+        </span>
+    </div>
+}
+
 @if (menuOpen)
 {
     <div class="fb-drawer-overlay" @onclick="() => menuOpen = false"></div>
@@ -128,12 +139,28 @@
     private bool photoBusy;
     private bool pushBusy;
     private bool pushEnabled;
+    private bool pushDismissed;
+    private bool pushChecked;
     private int unread;
 
     protected override async Task OnInitializedAsync()
     {
         if (Auth.IsAuthenticated)
             unread = await Api.GetUnreadCountAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Auth.IsAuthenticated && !pushChecked)
+        {
+            pushChecked = true;
+            try
+            {
+                var sub = await JS.InvokeAsync<object?>("busQueuePush.currentSubscription");
+                if (sub is not null) { pushEnabled = true; StateHasChanged(); }
+            }
+            catch { }
+        }
     }
 
     private async Task EnablePush()
