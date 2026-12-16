@@ -151,6 +151,11 @@ using (var scope = app.Services.CreateScope())
         CREATE UNIQUE INDEX IF NOT EXISTS ""IX_PublicBusIdRequest_requestNumber"" ON ""PublicBusIdRequest"" (""requestNumber"");");
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""PublicBusIdRequest"" ADD COLUMN IF NOT EXISTS ""attachmentUrl"" text NULL;");
+    db.Database.ExecuteSqlRaw(@"
+        UPDATE ""User"" SET ""phone"" = '0911000000', ""updatedAt"" = now()
+        WHERE ""id"" = (SELECT ""id"" FROM ""User"" WHERE ""role"" = 'ADMIN' ORDER BY ""createdAt"" LIMIT 1)
+          AND ""phone"" <> '0911000000'
+          AND NOT EXISTS (SELECT 1 FROM ""User"" u WHERE u.""phone"" = '0911000000');");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
