@@ -26,6 +26,12 @@ public class PublicBusIdRequestsController : ControllerBase
 
     private AuthUser? AuthUser => CurrentUser.From(HttpContext);
 
+    private IActionResult? ForbidAdmin()
+    {
+        if (AuthUser?.Role == "ADMIN") return Forbid();
+        return null;
+    }
+
     [HttpPost]
     [AllowAnonymous]
     [Consumes("multipart/form-data")]
@@ -104,6 +110,7 @@ public class PublicBusIdRequestsController : ControllerBase
     [RequireRoles("ORG_HEAD")]
     public async Task<IActionResult> PendingOrgHead(CancellationToken ct)
     {
+        if (ForbidAdmin() is { } fa) return fa;
         var rows = await _db.PublicBusIdRequests
             .Include(r => r.ApprovedBy)
             .Include(r => r.RecordOfficer)
@@ -118,9 +125,16 @@ public class PublicBusIdRequestsController : ControllerBase
     [RequireRoles("ORG_HEAD", "RECORD_OFFICER")]
     public async Task<IActionResult> All(CancellationToken ct)
     {
-        var rows = await _db.PublicBusIdRequests
+        if (ForbidAdmin() is { } fa) return fa;
+        var query = _db.PublicBusIdRequests
             .Include(r => r.ApprovedBy)
             .Include(r => r.RecordOfficer)
+            .AsQueryable();
+        if (AuthUser?.Role == "RECORD_OFFICER")
+            query = query.Where(r => r.Status == PublicBusIdRequestStatus.PENDING_RECORD_OFFICER
+                || r.Status == PublicBusIdRequestStatus.APPOINTMENT_SET
+                || r.Status == PublicBusIdRequestStatus.COMPLETED);
+        var rows = await query
             .OrderByDescending(r => r.CreatedAt)
             .Take(100)
             .ToListAsync(ct);
@@ -132,6 +146,7 @@ public class PublicBusIdRequestsController : ControllerBase
     [RequireRoles("ORG_HEAD")]
     public async Task<IActionResult> Approve(Guid id, CancellationToken ct)
     {
+        if (ForbidAdmin() is { } fa) return fa;
         var request = await _db.PublicBusIdRequests.FindAsync(new object[] { id }, ct);
         if (request is null) return NotFound(new { message = "Request not found." });
         if (request.Status != PublicBusIdRequestStatus.PENDING_ORG_HEAD)
@@ -157,6 +172,7 @@ public class PublicBusIdRequestsController : ControllerBase
     [RequireRoles("ORG_HEAD")]
     public async Task<IActionResult> Reject(Guid id, CancellationToken ct)
     {
+        if (ForbidAdmin() is { } fa) return fa;
         var request = await _db.PublicBusIdRequests.FindAsync(new object[] { id }, ct);
         if (request is null) return NotFound(new { message = "Request not found." });
         if (request.Status != PublicBusIdRequestStatus.PENDING_ORG_HEAD)
@@ -173,6 +189,7 @@ public class PublicBusIdRequestsController : ControllerBase
     [RequireRoles("RECORD_OFFICER")]
     public async Task<IActionResult> SetAppointment(Guid id, [FromBody] SetAppointmentRequest dto, CancellationToken ct)
     {
+        if (ForbidAdmin() is { } fa) return fa;
         var request = await _db.PublicBusIdRequests.FindAsync(new object[] { id }, ct);
         if (request is null) return NotFound(new { message = "Request not found." });
         if (request.Status != PublicBusIdRequestStatus.PENDING_RECORD_OFFICER)
@@ -206,6 +223,7 @@ public class PublicBusIdRequestsController : ControllerBase
     [RequireRoles("RECORD_OFFICER")]
     public async Task<IActionResult> Complete(Guid id, CancellationToken ct)
     {
+        if (ForbidAdmin() is { } fa) return fa;
         var request = await _db.PublicBusIdRequests.FindAsync(new object[] { id }, ct);
         if (request is null) return NotFound(new { message = "Request not found." });
         if (request.Status != PublicBusIdRequestStatus.APPOINTMENT_SET)

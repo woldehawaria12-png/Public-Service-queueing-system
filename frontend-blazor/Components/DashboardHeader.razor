@@ -94,11 +94,11 @@
                 {
                     <NavLink class="fb-drawer-item" href="admin/public-service-reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርቶች አስተዳደር</NavLink>
                 }
-                @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
+                @if (Auth.HasRole("ORG_HEAD"))
                 {
                     <NavLink class="fb-drawer-item" href="public-bus-id-requests" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> Public Bus ID ጥያቄዎች</NavLink>
                 }
-                @if (Auth.HasRole("RECORD_OFFICER", "ADMIN"))
+                @if (Auth.HasRole("RECORD_OFFICER"))
                 {
                     <NavLink class="fb-drawer-item" href="record-officer/appointments" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የPublic Bus ID ቀጠሮዎች</NavLink>
                 }
