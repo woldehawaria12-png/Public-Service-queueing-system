@@ -11,8 +11,7 @@
                 <div class="text-center mb-3">
                     <img src="logo.jpg" class="auth-logo" alt="Bus Queue" />
                 </div>
-                <h2 class="text-center mb-1">📝 ይመዝገቡ</h2>
-                <p class="text-center text-muted mb-4">አዲስ መለያ ይፍጠሩ</p>
+                <h2 class="text-center mb-1">ይመዝገቡ</h2>
 
                 @if (!string.IsNullOrEmpty(error))
                 {
@@ -27,7 +26,7 @@
                             <input class="form-control" @bind="fullName" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">PSTS ID * (8 ቁምፊ)</label>
+                            <label class="form-label">PSTS ID *</label>
                             <input class="form-control" @bind="phone" inputmode="numeric" maxlength="8" placeholder="12345678" />
                             @if (!string.IsNullOrEmpty(phone) && !IsValidPstsId)
                             {
@@ -35,7 +34,7 @@
                             }
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">የይለፍ ቃል * (ቢያንስ 8 ቁምፊ)</label>
+                            <label class="form-label">የይለፍ ቃል *</label>
                             <div class="input-group">
                                 <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" />
                                 <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
