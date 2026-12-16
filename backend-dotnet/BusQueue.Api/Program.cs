@@ -152,10 +152,10 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""PublicBusIdRequest"" ADD COLUMN IF NOT EXISTS ""attachmentUrl"" text NULL;");
     db.Database.ExecuteSqlRaw(@"
-        UPDATE ""User"" SET ""phone"" = '0911000000', ""updatedAt"" = now()
+        UPDATE ""User"" SET ""phone"" = '80123456', ""updatedAt"" = now()
         WHERE ""id"" = (SELECT ""id"" FROM ""User"" WHERE ""role"" = 'ADMIN' ORDER BY ""createdAt"" LIMIT 1)
-          AND ""phone"" <> '0911000000'
-          AND NOT EXISTS (SELECT 1 FROM ""User"" u WHERE u.""phone"" = '0911000000');");
+          AND ""phone"" <> '80123456'
+          AND NOT EXISTS (SELECT 1 FROM ""User"" u WHERE u.""phone"" = '80123456');");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
