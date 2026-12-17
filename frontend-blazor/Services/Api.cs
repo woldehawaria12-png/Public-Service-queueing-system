@@ -462,6 +462,13 @@ public class Api
         return (ok, err);
     }
 
+    public async Task<(bool Ok, string Error)> TestPushAsync()
+    {
+        var req = Req(HttpMethod.Post, "push/test");
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     private class VapidKeyResponse
     {
         public string? PublicKey { get; set; }

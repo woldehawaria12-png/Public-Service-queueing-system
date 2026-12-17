@@ -50,6 +50,10 @@
                     <InputFile style="display:none" OnChange="OnPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
                 </label>
                 <button class="fb-usermenu-item" @onclick="EnablePush" disabled="@pushBusy">@(pushEnabled ? "🔔 ማሳወቂያ በርቷል" : "🔔 ማሳወቂያ አንቃ")</button>
+                @if (pushEnabled)
+                {
+                    <button class="fb-usermenu-item" @onclick="TestPush" disabled="@pushBusy">🧪 ሙከራ ላክ</button>
+                }
                 @if (!string.IsNullOrEmpty(pushMsg))
                 {
                     <div class="fb-usermenu-item" style="font-size:12px;color:#dc3545;cursor:default">@pushMsg</div>
@@ -185,6 +189,19 @@
             pushEnabled = ok;
         }
         catch { pushMsg = "ማሳወቂያ ማንቃት አልተቻለም።"; }
+        finally { pushBusy = false; }
+    }
+
+    private async Task TestPush()
+    {
+        if (pushBusy) return;
+        pushBusy = true; pushMsg = "";
+        try
+        {
+            var (ok, err) = await Api.TestPushAsync();
+            pushMsg = ok ? "ሙከራ ማሳወቂያ ተልኳል — ስልክዎን ያረጋግጡ።" : err;
+        }
+        catch { pushMsg = "ሙከራ ማሳወቂያ ላክ አልተቻለም።"; }
         finally { pushBusy = false; }
     }
 

@@ -59,6 +59,15 @@ public class PushController : ControllerBase
         return Ok(new { ok = true });
     }
 
+    [HttpPost("test")]
+    [Authorize]
+    public async Task<IActionResult> Test(CancellationToken ct)
+    {
+        if (AuthUser is null) return Unauthorized();
+        await _push.SendToUsersAsync(new[] { AuthUser.Id }, "🧪 የማሳወቂያ ሙከራ", "ይህ የሙከራ ማሳወቂያ ነው። ከዚህ በኋላ ሁሉም ማሳወቂያዎች ይደርሱዎታል።", "/", ct);
+        return Ok(new { ok = true });
+    }
+
     [HttpPost("unsubscribe")]
     [Authorize]
     public async Task<IActionResult> Unsubscribe([FromBody] UnsubscribeRequest dto, CancellationToken ct)
