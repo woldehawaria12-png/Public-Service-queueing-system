@@ -1,183 +1,186 @@
-# የአውቶቡስ ወረፋ መቁረጫ ስርዓት — የተጠቃሚ መመሪያ (User Manual)
+# Bus Queue & Ticketing System — User Manual
 
-## የተጠቃሚ ዓይነቶች (Roles)
+## User Roles
 
-| ሚና | መግለጫ |
+| Role | Description |
 |---|---|
-| **PASSENGER** | ተሳፋሪ — ወረፋ ይወስዳል፣ ቲኬት ያተምፋል፣ አቤቱታ ያቀርባል |
-| **DRIVER** | ሹፌር — የባለሙያ መረጃ ያስገባል |
-| **SUPERVISOR** | ተቆጣጣሪ — የወረፋ ስራዎችን ያቀናብራል |
-| **COMPLAINTS_OFFICER** | የአቤቱታ ባለሙያ — አቤቱታዎችን ይቀበላል/ያስተናግዳል |
-| **COMPLAINTS_MANAGER** | የአቤቱታ ሥራ አስኪያጅ — ጉዳዮችን ያስተዳድራል፣ ሪፖርቶች ያወጣል |
-| **ORG_HEAD** | የተቋም ሀላፊ — የሕዝብ ባለመታወቂያ ጥያቄዎችን ያጸድቃል/ውድቅ ያደርጋል |
-| **RECORD_OFFICER** | የመዝገብ ባለሙያ — ቀጠሮ ያዘጋጃል፣ አባላትን ያስተናግዳል |
-| **ADMIN** | ስርዓት አስተዳዳሪ — ተጠቃሚዎችን፣ አውቶቡሶችን፣ ሪፖርቶችን ያስተዳድራል |
+| **PASSENGER** | Regular user — takes a queue ticket, files complaints, tracks reports |
+| **DRIVER** | Bus driver — enters professional/driver information |
+| **SUPERVISOR** | Supervisor — monitors and manages daily queue operations |
+| **COMPLAINTS_OFFICER** | Complaint officer — receives and responds to complaints |
+| **COMPLAINTS_MANAGER** | Complaint manager — manages cases, exports reports |
+| **ORG_HEAD** | Organization head — approves or rejects Public Bus ID requests |
+| **RECORD_OFFICER** | Record officer — schedules appointments for approved Bus ID requests |
+| **ADMIN** | System administrator — manages users, buses, and report approvals |
 
 ---
 
-## 1. መግቢያ እና ምዝገባ (Login & Register)
+## 1. Login & Registration
 
-### መግባት
-1. ድረ-ገጹን ይክፈቱ → **መግባት** ይምረጡ
-2. ስልክ ቁጥር (username) እና የይለፍ ቃል ያስገቡ
-3. **ግባ** የሚለውን ይጫኑ → ወደ ዳሽቦርድዎ ይወስድዎታል
+### Log In
+1. Open the website and click **Login**
+2. Enter your phone number (username) and password
+3. Click **Sign In** — you will be taken to your dashboard
 
-### ምዝገባ
-1. **ምዝገባ** ይምረጡ
-2. ሙሉ ስም፣ ስልክ፣ የሚከተሉትን ይምረጡ
-3. **ይመዝገቡ** → ወዲያውኑ መግባት ይችላሉ
+### Register
+1. Click **Register**
+2. Enter your full name, phone number, and select your role
+3. Click **Register** — you can log in immediately
 
-### የሕዝብ ባለመታወቂያ ጥያቄ (Public Bus ID Request)
-1. በመግቢያ ገጽ ላይ **ፐፕሊክ መታወቂያ መጠየቂያ** ይምረጡ
-2. ስም፣ ስልክ፣ አድራሻ እና አስፈላጊ ሰነዶችን (ፎቶ ወዘተ) ይስቀሉ
-3. **ጥያቄ ላክ** → የጥያቄ ቁጥር (ምሳሌ: `PBI-20261216-0001`) ይሰጥዎታል — ይቅረጹት
-4. ORG_HEAD ጥያቄውን ካጸደቀ በኋላ RECORD_OFFICER ቀጠሮ ያዘጋጃል
+### Public Bus ID Request
+1. On the login page, click **Public Bus ID Request**
+2. Fill in your name, phone number, address, and upload required documents (photo, ID, etc.)
+3. Click **Submit Request** — you will receive a request number (e.g. `PBI-20261216-0001`). **Save this number**
+4. After ORG_HEAD approves the request, RECORD_OFFICER will schedule an appointment
 
-### ቀጠሮ መከታተያ
-1. በመግቢያ ገጽ **ቀጠሮ መከታተያ** ይጫኑ
-2. የጥያቄ ቁጥር (PBI-...) ያስገቡ
-3. የቀጠሮ ቀን እና ሰዓት ይታያል
-
----
-
-## 2. ወረፋ ሰሌዳ እና ቲኬት (Queue Board & Ticket)
-
-### ወረፋ ሰሌዳ (`/queues`)
-1. ዛሬ ያሉ ሁሉንም ወረፋዎች ያሳያል
-2. የመቀመጫ ቁጥር፣ ስም፣ ሰዓት እና ሁኔታ ይታያል
-3. ማንኛውንም ረድፍ ይጫኑ → የያዥነት ቲኬቱ ይከፈታል
-
-### ቲኬት (`/ticket`)
-1. ቲኬቱ የተቋሙን ስም፣ ፎቶ እና የወረፋ ቁጥር ያሳያል
-2. **አትም** ወይም ስክሪንሾት ያንሱ → ወረፋ ሰሌዳ ላይ ለማሳየት
-3. ከ60 በላይ ወረፋ አይፈቀድም (በጀርባ ይተገበራል)
+### Track Appointment
+1. On the login page, click **Track Appointment**
+2. Enter your request number (PBI-...)
+3. Your appointment date and time will be displayed
 
 ---
 
-## 3. ማስታወቂያዎች (Announcements)
+## 2. Queue Board & Ticket
 
-- **ማየት**: ሁሉም ተጠቃሚዎች ማስታወቂያዎችን ማንበብ ይችላሉ
-- **ፍቺ**: አዲስ ማስታወቂያ ሲፈጠር ሁሉም ተጠቃሚዎች ማሳወቂያ ይቀበላሉ
-- **አንቃ**: ADMIN አዲስ ማስታወቂያ ይፈጥራል (ርዕስ + ይዘት)
+### Queue Board (`/queues`)
+1. Shows all of today's queues
+2. Displays queue number, passenger name, time, and status
+3. Click any row to open that passenger's ticket
 
----
-
-## 4. ማሳወቂያዎች (Notifications)
-
-- የእርስዎን ማሳወቂያዎች ያሳያል (አቤቱታ ሁኔታ፣ ቀጠሮ፣ ማስታወቂያ)
-- ያልተነበቡት ቁጥር 🔔 በራሱ ይታያል
-- ማንኛውንም ማሳወቂያ ይጫኑ → ወደ ተዛማጅ ገጽ ይወስዳል
-- **ሁሉንም እንደተነበበ** ማስወገድ ይቻላል
+### Ticket (`/ticket`)
+1. Shows the institution name, photo, and queue number
+2. Click **Print** or take a screenshot to show at the boarding area
+3. Maximum 60 queues per bus per day (enforced by the system)
 
 ---
 
-## 5. አቤቱታዎች (Complaints)
+## 3. Announcements
 
-### አቤቱታ ማቅረብ (PASSENGER እና ሁሉም)
-1. **አቤቱታ ያስገቡ** → ርዕስ፣ ዝርዝር መግለጫ፣ ምድብ ይምረጡ
-2. አስፈላጊ ከሆነ ፎቶ/ሰነድ ይስቀሉ
-3. **አስገባ** → የክትትል ቁጥር ይሰጥዎታል
-
-### አቤቱታ ክትትል
-1. **አቤቱታ ክትትል** → የክትትል ቁጥር ያስገቡ
-2. የአቤቱታውን ሁኔታ እና ምላሾችን ያረጋግጡ
-
-### የአቤቱታ ሥራ አስኪያጅ (COMPLAINTS_OFFICER / MANAGER)
-1. **አቤቱታዎች** → የተቀበሉ አቤቱታዎችን ያሳያል
-2. አቤቱታ ይጫኑ → ዝርዝር ይታያል
-3. **ተቀበል** → እየተሰራ ላይ
-4. **መልስ ስጥ** → ምላሽ ጻፍ → ተጠቃሚው ማሳወቂያ ይቀበላል
-5. **ዝጋ** → ጉዳዩ ተጠናቋል
-6. **ሪፖርት ያውጡ** → በወር/በቀን ሪፖርት (Excel/PDF)
+- **View**: All users can read announcements
+- **Notify**: When ADMIN creates a new announcement, all users receive a notification
+- **Create**: ADMIN creates announcements with a title and content
 
 ---
 
-## 6. ሪፖርቶች (Reports)
+## 4. Notifications
 
-### ሪፖርት ማቅረብ (`/reports/new`)
-1. የሕዝብ አገልግሎት ሪፖርት ያስገቡ (ቀጠሮ ቀን፣ ማስታወቂያ ወዘተ)
-2. **አስገባ** → ADMIN ያጸድቃል
-
-### ሪፖርት ክትትል (`/reports/track`)
-1. የሪፖርት ቁጥር ያስገቡ → ሁኔታ ይታያል
-
-### የሕዝብ አገልግሎት ሪፖርቶች (ADMIN)
-1. **ሪፖርቶች** → የተቀበሉ ሪፖርቶችን ያሳያል
-2. **አጽድቅ** ወይም **ውድቅ** ያድርጉ
-3. አጽድቆ ቀጠሮ ቀን ከተቀመጠ ለተጠቃሚው ማሳወቂያ ይሄዳል
+- Shows your personal notifications (complaint updates, appointments, announcements)
+- The unread count 🔔 appears automatically on the bell icon
+- Click any notification to go to the related page
+- You can mark all as read
 
 ---
 
-## 7. የተቋም ሀላፊ (ORG_HEAD) — የባለመታወቂያ ጥያቄዎች
+## 5. Complaints
 
-1. **ፐፕሊክ መታወቂያ መጠየቂያዎች** ይክፈቱ
-2. የተላኩ ጥያቄዎችን ያሳያል (ስም፣ ሰነዶች፣ ሁኔታ)
-3. **አጽድቅ** → ጥያቄው RECORD_OFFICER ግርጌ ይታያል
-4. **ውድቅ** → ምክንያት ይጻፉ → ተጠቃሚው ማሳወቂያ ይቀበላል
+### File a Complaint (PASSENGER and all users)
+1. Click **File Complaint**
+2. Enter subject, detailed description, and select a category
+3. Upload photo/document if needed
+4. Click **Submit** — you will get a tracking number
 
-> ADMIN ይህን ገጽ ማየት አይችልም።
+### Track a Complaint
+1. Click **Track Complaint**
+2. Enter your tracking number
+3. View the complaint status and officer responses
 
----
-
-## 8. የመዝገብ ባለሙያ (RECORD_OFFICER) — ቀጠሮዎች
-
-1. **ቀጠሮዎች** ይክፈቱ → ከORG_HEAD የጸደቁ ጥያቄዎችን ያሳያል
-2. ጥያቄ ይጫኑ → ሰነዶችን ይመልከቱ
-3. **ቀጠሮ ያዝጋጁ** → ቀን እና ሰዓት ይምረጡ → **አስቀምጥ**
-4. ተጠቃሚው ማሳወቂያ እና ስልክ መልዕክት ይቀበላል
-
----
-
-## 9. ተቆጣጣሪ (SUPERVISOR)
-
-1. **ዳሽቦርድ** → የዛሬ ወረፋዎችን ያሳያል
-2. ወረፋ ሁኔታ ይቀይራሉ (Active / Completed / Cancelled)
-3. **ሪፖርቶች** → የወረፋ ስታቲስቲክስ ያሳያል
+### For Complaints Officer / Manager
+1. Click **Complaints** — shows all received complaints
+2. Click a complaint to see details
+3. **Accept** → moves to in-progress
+4. **Reply** → write a response → the user receives a notification
+5. **Close** → the case is resolved
+6. **Export Report** → download monthly/daily reports (Excel/PDF)
 
 ---
 
-## 10. አስተዳዳሪ (ADMIN)
+## 6. Reports
 
-### ተጠቃሚዎች
-1. **ተጠቃሚዎች** → ሁሉንም ተጠቃሚዎች ያሳያል
-2. **አዲስ ተጠቃሚ** → ስም፣ ስልክ፣ ሚና ይምረጡ → **ፍጠር**
-3. ተጠቃሚ ይጫኑ → ሚና ይቀይሩ ወይም **አግድ**
+### Submit a Report (`/reports/new`)
+1. Fill in the public service report (appointment date, announcement, etc.)
+2. Click **Submit** — ADMIN will review it
 
-### አውቶቡሶች
-1. **አውቶቡሶች** → የአውቶቡስ ዝርዝሮችን ያስተዳድራል
-2. **አዲስ አውቶቡስ** → የአውቶቡስ ቁጥር፣ መንገድ፣ ሰሌዳ ይምረጡ
-3. አውቶቡስ ይጫኑ → አሁን ያለውን ወረፋ ያሳያል
+### Track a Report (`/reports/track`)
+1. Enter your report number
+2. View the current status
 
-### ሪፖርቶች
-1. **ሪፖርቶች** → የሕዝብ አገልግሎት ሪፖርቶችን ያጸድቃል/ውድቅ ያደርጋል
-
----
-
-## 11. ማሳወቂያ ማንቃት (Push Notifications) — ሁሉም ተጠቃሚዎች
-
-> ማሳወቂያዎች እንደ SMS ወይም YouTube ሊንክ ሲል በስልክዎ ላይ ይታያሉ።
-
-### አንቃት (አንዴ ብቻ)
-1. ይግቡ → ላይኛው ሰሌዳ ላይ **🔔 ማሳወቂያዎችን አንቃ ይፈልጋሉ?** ባነንዴ ይታያል
-2. **አንቃ** ይጫኑ → ስልኩ **Allow** ይላል → **Allow** ይጫኑ
-3. ወይም ፎቶ ላይኛውን ይጫኑ → **🔔 ማሳወቂያ አንቃ**
-
-### ሙከራ
-- ፎቶ ላይኛውን ይጫኑ → **🧪 ሙከራ ላክ** → የሙከራ ማሳወቂያ ይደርሳል
-
-### ማሳወቂያ ሲደርስ
-- ማሳወቂያውን ይጫኑ → መተግበሪያው ይከፈታል በተዛማጅ ገጽ
-
-### ለiPhone ተጠቃሚዎች
-1. Safari ውስጥ ይክፈቱ → **Share** → **Add to Home Screen**
-2. ከHome Screen አዲሱን icon ይክፈቱ
-3. ከዚያ ማሳወቂያ ያንቃሉ
+### Public Service Reports (ADMIN)
+1. Click **Reports** — shows all submitted reports
+2. Click **Approve** or **Reject**
+3. Once approved with an appointment date, the user receives a notification
 
 ---
 
-## 12. ስርዓት ደንቦች (Important Rules)
+## 7. Organization Head (ORG_HEAD) — Bus ID Requests
 
-- ከ60 በላይ ወረፋ በአንድ አውቶቡስ ላይ አይፈቀድም
-- የወረፋ ቁጥሮች በቅደም ተከተል ይመደባሉ እና አይደገሙም
-- የይለፍ ቃሎች በጥሩ ሁኔታ ይመሰጣሉ (hashed)
-- ሁሉም አቤቱታዎች እና ሪፖርቶች በደህንነት ይቀመጣሉ
+1. Open **Public Bus ID Requests**
+2. Shows all submitted requests (name, documents, status)
+3. Click **Approve** → the request becomes visible to RECORD_OFFICER
+4. Click **Reject** → enter a reason → the user receives a notification
+
+> ADMIN cannot see this page.
+
+---
+
+## 8. Record Officer — Appointments
+
+1. Open **Appointments** — shows requests approved by ORG_HEAD
+2. Click a request to view the uploaded documents
+3. Click **Schedule Appointment** → pick a date and time → **Save**
+4. The user receives a notification and SMS with the appointment details
+
+---
+
+## 9. Supervisor
+
+1. Open **Dashboard** — shows today's queues
+2. Change queue status (Active / Completed / Cancelled)
+3. Open **Reports** — view queue statistics
+
+---
+
+## 10. Administrator (ADMIN)
+
+### Users
+1. Click **Users** — shows all registered users
+2. Click **New User** → enter name, phone, role → **Create**
+3. Click a user to change their role or **Deactivate** them
+
+### Buses
+1. Click **Buses** — manage bus details
+2. Click **New Bus** → enter bus number, route, and select a board
+3. Click a bus to see its current queue
+
+### Reports
+1. Click **Reports** — review and approve/reject public service reports
+
+---
+
+## 11. Push Notifications — All Users
+
+> Notifications appear on your phone like an SMS or YouTube link.
+
+### Enable (one-time)
+1. Log in → a banner appears at the top: **🔔 Enable notifications?**
+2. Click **Enable** → your phone asks for permission → tap **Allow**
+3. Or click your profile photo → **🔔 Enable Notifications**
+
+### Test
+- Click your profile photo → **🧪 Send Test** → a test notification arrives on your phone
+
+### When a notification arrives
+- Tap the notification → the app opens on the related page
+
+### For iPhone users
+1. Open the site in Safari → tap **Share** → **Add to Home Screen**
+2. Open the app from the new home screen icon
+3. Then enable notifications
+
+---
+
+## 12. System Rules
+
+- Maximum 60 queues per bus per service date
+- Queue numbers are assigned sequentially and never reused
+- Passwords are stored securely (hashed)
+- All complaints and reports are stored securely
