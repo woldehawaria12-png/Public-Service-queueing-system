@@ -40,6 +40,42 @@
             for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
             return outputArray;
         }
+        window.pwaInstall = {
+            deferred: null,
+            init: function () {
+                window.addEventListener('beforeinstallprompt', function (e) {
+                    e.preventDefault();
+                    window.pwaInstall.deferred = e;
+                });
+                window.addEventListener('appinstalled', function () {
+                    window.pwaInstall.deferred = null;
+                    window.pwaInstall.installed = true;
+                });
+            },
+            canInstall: function () {
+                return !!window.pwaInstall.deferred && !window.pwaInstall.installed;
+            },
+            isStandalone: function () {
+                return window.matchMedia('(display-mode: standalone)').matches ||
+                    window.navigator.standalone === true;
+            },
+            isIOS: function () {
+                return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            },
+            isAndroid: function () {
+                return /android/i.test(navigator.userAgent);
+            },
+            prompt: async function () {
+                if (!window.pwaInstall.deferred) return 'unavailable';
+                var d = window.pwaInstall.deferred;
+                window.pwaInstall.deferred = null;
+                d.prompt();
+                var choice = await d.userChoice;
+                return choice.outcome;
+            }
+        };
+        window.pwaInstall.init();
         window.busQueuePush = {
             subscribe: async function (vapidKey) {
                 if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return null;
