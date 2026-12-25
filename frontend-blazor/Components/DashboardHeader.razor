@@ -118,6 +118,7 @@
                 @if (Auth.HasRole("ORG_HEAD"))
                 {
                     <NavLink class="fb-drawer-item" href="orghead" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ዳሽቦርድ</NavLink>
+                    <NavLink class="fb-drawer-item" href="orghead/buses" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አውቶቡሶች አስተዳደር</NavLink>
                     <NavLink class="fb-drawer-item" href="public-bus-id-requests" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> Public Bus ID ጥያቄዎች</NavLink>
                 }
                 @if (Auth.HasRole("RECORD_OFFICER"))

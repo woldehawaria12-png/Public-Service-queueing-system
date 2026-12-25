@@ -26,6 +26,12 @@
     margin: 0.25rem 0 0;
 }
 
+.oh-header-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
 .oh-loading {
     text-align: center;
     padding: 3rem;

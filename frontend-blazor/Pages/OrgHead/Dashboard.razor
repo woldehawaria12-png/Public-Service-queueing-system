@@ -21,7 +21,10 @@ else
             <h1 class="oh-title">የድርጅት ሀላፊ ዳሽቦርድ</h1>
             <p class="oh-subtitle">የአውቶቡስ እና ተሳፋሪ ሁኔታ አጠቃላይ እይታ</p>
         </div>
-        <button class="btn btn-outline-secondary btn-sm" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+        <div class="oh-header-actions">
+            <a class="btn btn-primary btn-sm" href="orghead/buses">🚌 አውቶቡሶች አስተዳደር</a>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+        </div>
     </div>
 
     @if (loading)

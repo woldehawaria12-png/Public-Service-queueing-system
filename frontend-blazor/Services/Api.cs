@@ -586,6 +586,28 @@ public class Api
         return await SendAsync<Bus>(req);
     }
 
+    // ---------- ORG_HEAD bus management ----------
+
+    public async Task<List<Bus>> GetOrgHeadBusesAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<Bus>>("orghead/buses", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error, Bus? Data)> CreateOrgHeadBusAsync(object payload)
+    {
+        var req = Req(HttpMethod.Post, "orghead/buses");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<Bus>(req);
+    }
+
+    public async Task<(bool Ok, string Error, Bus? Data)> UpdateOrgHeadBusAsync(string id, object payload)
+    {
+        var req = Req(HttpMethod.Patch, $"orghead/buses/{id}");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<Bus>(req);
+    }
+
     // ---------- Public Service Reports ----------
 
     public async Task<(bool Ok, string Error, PublicServiceReport? Data)> SubmitReportAsync(
