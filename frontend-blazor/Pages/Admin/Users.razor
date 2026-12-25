@@ -10,57 +10,109 @@
 }
 else
 {
-    <h1>👥 ተጠቃሚዎች</h1>
-
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5>አዲስ ሰራተኛ</h5>
-            <div class="row g-2">
-                <div class="col-md-3"><input class="form-control" @bind="form.fullName" placeholder="ሙሉ ስም" /></div>
-                <div class="col-md-3"><input class="form-control" @bind="form.phone" placeholder="8 ቁምፊ ቁጥር" inputmode="numeric" maxlength="8" /></div>
-                <div class="col-md-2"><input class="form-control" @bind="form.organization" placeholder="ድርጅት" /></div>
-                <div class="col-md-2">
-                    <select class="form-select" @bind="form.role">
-                        <option value="SUPERVISOR">ተቆጣጣሪ</option>
-                        <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
-                        <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
-                        <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
-                        <option value="RECORD_OFFICER">መዝገብ ኦፊሰር</option>
-                        <option value="DRIVER">ሾፌር</option>
-                        <option value="ADMIN">አስተዳዳሪ</option>
-                    </select>
-                </div>
-                <div class="col-md-2"><input class="form-control" type="password" @bind="form.password" placeholder="የይለፍ ቃል" /></div>
+    <div class="users-page">
+        <div class="users-header">
+            <div>
+                <h1 class="users-title">👥 ተጠቃሚዎች</h1>
+                <p class="users-subtitle">ሰራተኞችን ያስተዳድሩ እና አዲስ መለያዎችን ይፍጠሩ</p>
             </div>
-            <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || string.IsNullOrWhiteSpace(form.fullName) || !IsValidPhone() || form.password.Length < 8)" @onclick="Create">ፍጠር</button>
-            @if (!string.IsNullOrEmpty(error)) { <span class="text-danger ms-2">@error</span> }
-            @if (!string.IsNullOrEmpty(message)) { <span class="text-success ms-2">@message</span> }
+            <button class="btn btn-primary users-add-btn" @onclick="() => formOpen = !formOpen">
+                @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ተጠቃሚ")
+            </button>
         </div>
-    </div>
 
-    <div class="list-group">
-        @foreach (var u in users)
+        @if (formOpen)
         {
-            <div class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                    <b>@u.FullName</b> <span class="text-muted">@u.Phone · @u.Organization</span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-secondary">@RoleLabel(u.Role)</span>
-                    <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@u.Status</span>
-                    <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)">የይለፍ ቃል ዳግም አስጀምር</button>
+            <div class="card users-form-card">
+                <div class="card-body">
+                    <h5 class="users-form-title">🆕 አዲስ ሰራተኛ መለያ</h5>
+
+                    @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+                    @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success py-2">@message</div> }
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label users-label" for="uf-name">ሙሉ ስም <span class="text-danger">*</span></label>
+                            <input id="uf-name" class="form-control" @bind="form.fullName" placeholder="ስም እና የአባት ስም" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label users-label" for="uf-phone">የተጠቃሚ ስም (8 ቁጥር) <span class="text-danger">*</span></label>
+                            <input id="uf-phone" class="form-control" @bind="form.phone" placeholder="80123456" inputmode="numeric" maxlength="8" />
+                            @if (!string.IsNullOrEmpty(form.phone) && !IsValidPhone())
+                            {
+                                <div class="form-text text-danger">ትክክለኛ 8 አሃዞች ያስገቡ</div>
+                            }
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label users-label" for="uf-org">ድርጅት / ቢሮ</label>
+                            <input id="uf-org" class="form-control" @bind="form.organization" placeholder="አማራጭ" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label users-label" for="uf-role">ሚና <span class="text-danger">*</span></label>
+                            <select id="uf-role" class="form-select" @bind="form.role">
+                                <option value="SUPERVISOR">ተቆጣጣሪ</option>
+                                <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
+                                <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
+                                <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
+                                <option value="RECORD_OFFICER">መዝገብ ኦፊሰር</option>
+                                <option value="DRIVER">ሾፌር</option>
+                                <option value="ADMIN">አስተዳዳሪ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="users-default-pw">
+                        🔑 ነባሪ የይለፍ ቃል፦ <code>pscs@1234</code> — ሰራተኛው በመጀመሪያ ግብ ሲገባ ይህንን መጠቀም ይችላል፣ ከዚያም ሊቀይረው ይችላል።
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-primary users-submit" disabled="@(busy || !CanSubmit)" @onclick="Create">
+                            @(busy ? "⏳ በመፍጠር…" : "✅ መለያ ፍጠር")
+                        </button>
+                        <button class="btn btn-outline-secondary" @onclick="ResetForm" disabled="@busy">ሰርዝ</button>
+                    </div>
                 </div>
             </div>
         }
+
+        <div class="users-list-card card">
+            <div class="card-body p-0">
+                @if (users.Count == 0)
+                {
+                    <div class="users-empty">ምንም ተጠቃሚ አልተገኘም</div>
+                }
+                @foreach (var u in users)
+                {
+                    <div class="users-row">
+                        <div class="users-row-info">
+                            <div class="users-avatar">@Initials(u.FullName)</div>
+                            <div>
+                                <div class="users-row-name">@u.FullName</div>
+                                <div class="users-row-meta">@u.Phone · @(string.IsNullOrEmpty(u.Organization) ? "—" : u.Organization)</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge users-role-badge">@RoleLabel(u.Role)</span>
+                            <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@u.Status</span>
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)">የይለፍ ቃል ዳግም አስጀምር</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
     </div>
 }
 
 @code {
     private List<StaffUser> users = new();
-    private (string fullName, string phone, string organization, string role, string password) form = ("", "", "", "SUPERVISOR", "");
+    private (string fullName, string phone, string organization, string role) form = ("", "", "", "SUPERVISOR");
     private bool busy;
+    private bool formOpen;
     private string error = "";
     private string message = "";
+
+    private bool CanSubmit =>
+        !string.IsNullOrWhiteSpace(form.fullName) && IsValidPhone();
 
     protected override async Task OnInitializedAsync() => await Load();
 
@@ -74,12 +126,23 @@ else
         busy = true; error = ""; message = "";
         try
         {
-            var payload = new { fullName = form.fullName, phone = form.phone, organization = form.organization, role = form.role, password = form.password };
+            var payload = new { fullName = form.fullName, phone = form.phone, organization = form.organization, role = form.role };
             var (ok, err, _) = await Api.CreateStaffAsync(payload);
-            if (ok) { message = "ተፈጥሯል"; form = ("", "", "", "SUPERVISOR", ""); await Load(); }
+            if (ok)
+            {
+                message = "✅ ተጠቃሚው ተፈጥሯል። የመጀመሪያ የይለፍ ቃል፦ pscs@1234";
+                ResetForm();
+                await Load();
+            }
             else error = err;
         }
         finally { busy = false; }
+    }
+
+    private void ResetForm()
+    {
+        form = ("", "", "", "SUPERVISOR");
+        error = ""; message = "";
     }
 
     private async Task ResetPw(StaffUser u)
@@ -99,6 +162,12 @@ else
     {
         try { return await JS.InvokeAsync<string>("prompt", message); }
         catch { return null; }
+    }
+
+    private static string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 0 ? "?" : string.Concat(parts.Take(2).Select(p => char.ToUpper(p[0])));
     }
 
     private static string RoleLabel(string role) => role switch

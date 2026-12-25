@@ -1,0 +1,138 @@
+.users-page {
+    max-width: 960px;
+}
+
+.users-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.users-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.users-subtitle {
+    color: #6c757d;
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+}
+
+.users-add-btn {
+    white-space: nowrap;
+    padding: 0.5rem 1.1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+}
+
+.users-form-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.users-form-title {
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.users-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #343a40;
+    margin-bottom: 0.35rem;
+}
+
+.users-default-pw {
+    margin-top: 1rem;
+    padding: 0.65rem 0.9rem;
+    background: #f1f8ff;
+    border: 1px solid #cfe3ff;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    color: #0d3b66;
+}
+
+.users-default-pw code {
+    background: #e3edfb;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.3rem;
+    font-weight: 700;
+    color: #0a58ca;
+}
+
+.users-submit {
+    padding: 0.5rem 1.4rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+}
+
+.users-list-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.users-empty {
+    padding: 2rem;
+    text-align: center;
+    color: #6c757d;
+}
+
+.users-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.users-row:last-child {
+    border-bottom: none;
+}
+
+.users-row-info {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.users-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0d6efd, #6610f2);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.users-row-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.users-row-meta {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.users-role-badge {
+    background: #e7f1ff;
+    color: #084298;
+    font-weight: 600;
+    padding: 0.4em 0.7em;
+    border-radius: 0.4rem;
+}

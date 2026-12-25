@@ -40,13 +40,17 @@ public class AdminController : ControllerBase
         if (await _db.Users.AnyAsync(u => u.Phone == phone, ct))
             return Conflict(new { message = "An account with this phone number already exists." });
 
+        var password = string.IsNullOrWhiteSpace(dto.Password) ? "pscs@1234" : dto.Password;
+        if (password.Length < 8)
+            return BadRequest(new { message = "Password must be at least 8 characters." });
+
         var user = new User
         {
             Id = Guid.NewGuid(),
             FullName = dto.FullName.Trim(),
             Phone = phone,
             Organization = dto.Organization?.Trim() ?? "",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 10),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 10),
             Role = role,
             Status = UserStatus.ACTIVE,
             CreatedAt = DateTime.UtcNow,
@@ -126,7 +130,7 @@ public class CreateStaffRequest
     [Required] public string? FullName { get; set; }
     [Required] public string? Phone { get; set; }
     public string? Organization { get; set; }
-    [Required, MinLength(8)] public string? Password { get; set; }
+    public string? Password { get; set; }
     [Required] public string? Role { get; set; }
 }
 
