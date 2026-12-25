@@ -1452,54 +1452,54 @@ a {
 /* ===== Login page 2x — desktop only ===== */
 @media (min-width: 701px) {
     .login-card {
-        width: min(1300px, 96vw, 92vh);
-        height: min(1300px, 96vw, 92vh);
+        width: min(880px, 90vh, 96vw);
+        height: min(880px, 90vh, 96vw);
         border-radius: 8px !important;
     }
 
     .login-card .card-body {
-        padding: 56px !important;
+        padding: 44px !important;
     }
 
     .login-card .auth-logo {
-        width: 340px;
-        height: 340px;
-        border-radius: 28px;
-        border-width: 6px;
+        width: 240px;
+        height: 240px;
+        border-radius: 24px;
+        border-width: 5px;
     }
 
     .login-card .form-label {
-        font-size: 2rem;
-        margin-bottom: 14px;
+        font-size: 1.7rem;
+        margin-bottom: 12px;
     }
 
     .login-card .form-control {
-        font-size: 1.9rem;
-        padding: 28px 32px;
-        border-radius: 14px;
+        font-size: 1.6rem;
+        padding: 20px 26px;
+        border-radius: 12px;
     }
 
     .login-card .btn {
-        font-size: 1.8rem;
-        padding: 26px 40px;
-        border-radius: 14px;
+        font-size: 1.6rem;
+        padding: 20px 34px;
+        border-radius: 12px;
     }
 
     .login-card .mb-3 {
-        margin-bottom: 2.25rem !important;
+        margin-bottom: 1.75rem !important;
     }
 
     .login-card .mt-3,
     .login-card .mt-2 {
-        margin-top: 2rem !important;
+        margin-top: 1.5rem !important;
     }
 
     .login-card p {
-        font-size: 1.6rem;
+        font-size: 1.35rem;
     }
 
     .login-card .alert {
-        font-size: 1.4rem;
-        padding: 18px 22px;
+        font-size: 1.2rem;
+        padding: 14px 18px;
     }
 }
