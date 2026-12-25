@@ -1452,8 +1452,8 @@ a {
 /* ===== Login page 2x — desktop only ===== */
 @media (min-width: 701px) {
     .login-card {
-        width: min(880px, 90vh, 96vw);
-        height: min(880px, 90vh, 96vw);
+        width: min(1760px, 96vw);
+        height: min(880px, 90vh);
         border-radius: 8px !important;
     }
 
@@ -1501,5 +1501,11 @@ a {
     .login-card .alert {
         font-size: 1.2rem;
         padding: 14px 18px;
+    }
+
+    .login-secondary-card {
+        max-width: min(880px, 96vw);
+        margin-left: auto;
+        margin-right: auto;
     }
 }
