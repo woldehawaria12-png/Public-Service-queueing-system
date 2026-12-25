@@ -81,21 +81,55 @@ else
                 {
                     <div class="users-empty">ምንም ተጠቃሚ አልተገኘም</div>
                 }
-                @foreach (var u in users)
+                else
                 {
-                    <div class="users-row">
-                        <div class="users-row-info">
-                            <div class="users-avatar">@Initials(u.FullName)</div>
-                            <div>
-                                <div class="users-row-name">@u.FullName</div>
-                                <div class="users-row-meta">@u.Phone · @(string.IsNullOrEmpty(u.Organization) ? "—" : u.Organization)</div>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge users-role-badge">@RoleLabel(u.Role)</span>
-                            <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@u.Status</span>
-                            <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)">የይለፍ ቃል ዳግም አስጀምር</button>
-                        </div>
+                    <div class="table-responsive">
+                        <table class="table users-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ሙሉ ስም</th>
+                                    <th>የተጠቃሚ ስም</th>
+                                    <th>ድርጅት / ቢሮ</th>
+                                    <th>ሚና</th>
+                                    <th>ሁኔታ</th>
+                                    <th>የተፈጠረበት</th>
+                                    <th class="text-end">እርምጃ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var u in users)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="users-row-info">
+                                                <div class="users-avatar">@Initials(u.FullName)</div>
+                                                <span class="users-row-name">@u.FullName</span>
+                                            </div>
+                                        </td>
+                                        <td><code>@u.Phone</code></td>
+                                        <td>@(string.IsNullOrEmpty(u.Organization) ? "—" : u.Organization)</td>
+                                        <td><span class="badge users-role-badge">@RoleLabel(u.Role)</span></td>
+                                        <td>
+                                            <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@StatusLabel(u.Status)</span>
+                                        </td>
+                                        <td class="users-date">@FormatDate(u.CreatedAt)</td>
+                                        <td class="text-end">
+                                            <div class="d-flex gap-1 justify-content-end">
+                                                <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)" title="የይለፍ ቃል ዳግም አስጀምር">🔑</button>
+                                                @if (u.Status == "ACTIVE")
+                                                {
+                                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Deactivate(u)" title="አሰናክር">⛔</button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-sm btn-outline-success" @onclick="() => Activate(u)" title="አንቃ">✅</button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
                     </div>
                 }
             </div>
@@ -151,6 +185,30 @@ else
         if (string.IsNullOrEmpty(pw) || pw.Length < 8) return;
         var (ok, err, _) = await Api.ResetPasswordAsync(u.Id, pw);
         if (ok) message = "የይለፍ ቃል ተዳግሟል"; else error = err;
+    }
+
+    private Task Activate(StaffUser u) => ToggleStatus(u, "ACTIVE");
+    private Task Deactivate(StaffUser u) => ToggleStatus(u, "INACTIVE");
+
+    private async Task ToggleStatus(StaffUser u, string status)
+    {
+        var (ok, err, _) = await Api.SetUserStatusAsync(u.Id, status);
+        if (ok) { u.Status = status; message = status == "ACTIVE" ? "ተጠቃሚው ተነቅቷል" : "ተጠቃሚው ታግዷል"; }
+        else error = err;
+    }
+
+    private static string StatusLabel(string status) => status switch
+    {
+        "ACTIVE" => "ንቁ",
+        "INACTIVE" => "ታግዷል",
+        "SUSPENDED" => "ታግዷል",
+        _ => status
+    };
+
+    private static string FormatDate(string iso)
+    {
+        if (string.IsNullOrEmpty(iso) || iso.Length < 10) return iso;
+        return iso[..10];
     }
 
     [Inject] private IJSRuntime JS { get; set; } = default!;

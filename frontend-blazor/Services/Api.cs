@@ -552,6 +552,13 @@ public class Api
         return await SendAsync<object>(req);
     }
 
+    public async Task<(bool Ok, string Error, object? Data)> SetUserStatusAsync(string userId, string status)
+    {
+        var req = Req(HttpMethod.Patch, $"admin/users/{userId}/status");
+        req.Content = JsonContent.Create(new { status });
+        return await SendAsync<object>(req);
+    }
+
     public async Task<List<Bus>> GetAdminBusesAsync()
     {
         var res = await _http.GetFromJsonAsync<List<Bus>>("admin/buses", _json);

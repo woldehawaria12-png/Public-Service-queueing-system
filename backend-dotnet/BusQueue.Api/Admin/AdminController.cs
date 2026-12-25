@@ -73,6 +73,19 @@ public class AdminController : ControllerBase
         return Ok(new { message = "Password reset successfully." });
     }
 
+    [HttpPatch("users/{id:guid}/status")]
+    public async Task<IActionResult> UpdateUserStatus(Guid id, [FromBody] UpdateUserStatusRequest dto, CancellationToken ct)
+    {
+        if (!Enum.TryParse<UserStatus>(dto.Status, ignoreCase: true, out var status))
+            return BadRequest(new { message = "Invalid status." });
+        var user = await _db.Users.FindAsync(new object[] { id }, ct);
+        if (user is null) return NotFound(new { message = "User not found." });
+        user.Status = status;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { user.Id, Status = user.Status.ToString() });
+    }
+
     [HttpPost("buses")]
     public async Task<IActionResult> CreateBus([FromBody] CreateBusRequest dto, CancellationToken ct)
     {
@@ -132,6 +145,11 @@ public class CreateStaffRequest
     public string? Organization { get; set; }
     public string? Password { get; set; }
     [Required] public string? Role { get; set; }
+}
+
+public class UpdateUserStatusRequest
+{
+    [Required] public string? Status { get; set; }
 }
 
 public class ResetPasswordRequest
