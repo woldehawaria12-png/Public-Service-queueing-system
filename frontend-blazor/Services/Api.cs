@@ -266,6 +266,13 @@ public class Api
         return (ok, err);
     }
 
+    public async Task<(bool Ok, string Error)> DeleteAnnouncementCommentAsync(string commentId)
+    {
+        var req = Req(HttpMethod.Delete, $"announcements/comments/{commentId}");
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     private class LikeResult
     {
         public bool Liked { get; set; }

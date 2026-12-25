@@ -87,12 +87,27 @@ public class AnnouncementsController : ControllerBase
             .Select(c => new
             {
                 c.Id,
+                c.UserId,
                 c.Text,
                 c.CreatedAt,
                 UserName = c.User != null ? c.User.FullName : null
             })
             .ToListAsync(ct);
         return Ok(rows);
+    }
+
+    [HttpDelete("comments/{commentId:guid}")]
+    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+    public async Task<IActionResult> DeleteComment(Guid commentId, CancellationToken ct)
+    {
+        var comment = await _db.AnnouncementComments.FindAsync(new object[] { commentId }, ct);
+        if (comment is null) return NotFound(new { message = "Comment not found." });
+        if (comment.UserId != AuthUser.Id && AuthUser.Role != "ADMIN")
+            return StatusCode(403, new { message = "You can only delete your own comments." });
+
+        _db.AnnouncementComments.Remove(comment);
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { deleted = true });
     }
 
     [HttpPost("{id:guid}/comments")]

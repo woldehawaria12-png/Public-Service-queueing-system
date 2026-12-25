@@ -64,6 +64,10 @@
                                 <div class="ann-comment-head">
                                     <b>@(c.UserName ?? "ተጠቃሚ")</b>
                                     <small class="text-muted">@c.CreatedAt[..Math.Min(10, c.CreatedAt.Length)]</small>
+                                    @if (CanDeleteComment(c))
+                                    {
+                                        <button class="btn btn-sm btn-link text-danger p-0 ms-2" @onclick="() => DeleteComment(c)" disabled="@commentBusy">🗑</button>
+                                    }
                                 </div>
                                 <div>@c.Text</div>
                             </div>
@@ -100,6 +104,9 @@
     private string success = "";
 
     private bool CanCreate => Auth.HasRole("ORG_HEAD", "SUPERVISOR", "DRIVER");
+
+    private bool CanDeleteComment(AnnouncementComment c) =>
+        Auth.HasRole("ADMIN") || (Auth.Current is not null && c.UserId == Auth.Current.User.Id);
 
     protected override async Task OnInitializedAsync()
     {
@@ -156,6 +163,23 @@
     private async Task OnCommentKey(KeyboardEventArgs e)
     {
         if (e.Key == "Enter") await AddComment();
+    }
+
+    private async Task DeleteComment(AnnouncementComment c)
+    {
+        if (commentBusy) return;
+        commentBusy = true;
+        try
+        {
+            var (ok, _) = await Api.DeleteAnnouncementCommentAsync(c.Id);
+            if (ok)
+            {
+                comments.Remove(c);
+                var a = announcements.FirstOrDefault(x => x.Id == commentsOpenId);
+                if (a is not null) a.CommentCount = comments.Count;
+            }
+        }
+        finally { commentBusy = false; }
     }
 
     private async Task Create()
