@@ -24,7 +24,7 @@
 }
 
 .ent-role-badge {
-    background: #1877f2;
+    background: #4f46e5;
     color: #fff;
     font-weight: 600;
     padding: 5px 12px;
@@ -138,7 +138,7 @@
 .ent-panel-link {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #1877f2;
+    color: #4f46e5;
     text-decoration: none;
 }
 
@@ -215,7 +215,7 @@
 
 .ent-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #1877f2, #42a5f5);
+    background: linear-gradient(90deg, #4f46e5, #42a5f5);
     border-radius: 4px;
     transition: width 0.4s ease;
 }
@@ -252,7 +252,7 @@
 }
 
 .dot-gray { background: #9e9e9e; }
-.dot-blue { background: #1877f2; }
+.dot-blue { background: #4f46e5; }
 .dot-orange { background: #ff9800; }
 .dot-green { background: #43a047; }
 .dot-red { background: #e53935; }
