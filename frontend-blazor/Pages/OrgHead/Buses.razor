@@ -10,43 +10,156 @@
 }
 else
 {
-    <h1>🚌 አውቶቡሶች አስተዳደር</h1>
-
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5>አዲስ አውቶቡስ</h5>
-            <div class="row g-2">
-                <div class="col-md-3"><input class="form-control" @bind="form.name" placeholder="ስም" /></div>
-                <div class="col-md-2"><input class="form-control" @bind="form.sideNumber" placeholder="ጎን ቁጥር" /></div>
-                <div class="col-md-2"><input class="form-control" @bind="form.plateNumber" placeholder="የፕሌት ቁጥር" /></div>
-                <div class="col-md-2"><input class="form-control" @bind="form.route" placeholder="መንገድ" /></div>
-                <div class="col-md-1"><input class="form-control" type="number" @bind="form.capacity" placeholder="አቅም" /></div>
-                <div class="col-md-2">
-                    <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.sideNumber) || string.IsNullOrWhiteSpace(form.plateNumber) || string.IsNullOrWhiteSpace(form.route))" @onclick="Create">ጨምር</button>
-                </div>
+    <div class="bus-page">
+        <!-- Header -->
+        <div class="bus-header">
+            <div>
+                <h1 class="bus-title">🚌 አውቶቡሶች አስተዳደር</h1>
+                <p class="bus-subtitle">የተመዝገቡ አውቶቡሶችን ያስተዳድሩ እና አዲስ ይመዝግቡ</p>
             </div>
-            <div class="row g-2 mt-1">
-                <div class="col-md-3"><input class="form-control" @bind="form.driverFullName" placeholder="ሾፌር ስም" /></div>
-                <div class="col-md-3"><input class="form-control" @bind="form.driverPhone" placeholder="ሾፌር ስልክ" /></div>
-            </div>
-            @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
-            @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success mt-2 mb-0">@message</div> }
+            <button class="btn btn-primary bus-add-btn" @onclick="() => showForm = !showForm">
+                @(showForm ? "✕ ዝጋ" : "＋ አዲስ አውቶቡስ")
+            </button>
         </div>
-    </div>
 
-    <div class="list-group">
-        @foreach (var b in buses)
+        <!-- Stats -->
+        <div class="bus-stats">
+            <div class="bus-stat">
+                <span class="bus-stat-value">@buses.Count</span>
+                <span class="bus-stat-label">ጠቅላላ አውቶቡሶች</span>
+            </div>
+            <div class="bus-stat bus-stat-active">
+                <span class="bus-stat-value">@buses.Count(b => b.Active)</span>
+                <span class="bus-stat-label">ንቁ አውቶቡሶች</span>
+            </div>
+            <div class="bus-stat bus-stat-inactive">
+                <span class="bus-stat-value">@buses.Count(b => !b.Active)</span>
+                <span class="bus-stat-label">ተሰናክለዋል</span>
+            </div>
+            <div class="bus-stat">
+                <span class="bus-stat-value">@buses.Sum(b => b.Capacity)</span>
+                <span class="bus-stat-label">ጠቅላላ ተሳፋሪ አቅም</span>
+            </div>
+        </div>
+
+        <!-- Add form -->
+        @if (showForm)
         {
-            <div class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                    <b>@b.SideNumber</b> — @b.Name
-                    <span class="text-muted">@b.Route · @b.PlateNumber · አቅም @b.Capacity</span>
-                    @if (!string.IsNullOrEmpty(b.DriverFullName)) { <span class="text-muted">· ሾፌር: @b.DriverFullName</span> }
+            <div class="card bus-form-card">
+                <div class="card-body">
+                    <h5 class="bus-form-title">📝 አዲስ አውቶቡስ መዝግብ</h5>
+
+                    <div class="bus-form-grid">
+                        <div class="bus-field">
+                            <label>ስም *</label>
+                            <input class="form-control" @bind="form.name" placeholder="ለምሳሌ: አዲስ አበባ 01" />
+                        </div>
+                        <div class="bus-field">
+                            <label>ጎን ቁጥር *</label>
+                            <input class="form-control" @bind="form.sideNumber" placeholder="ለምሳሌ: አ-101" />
+                        </div>
+                        <div class="bus-field">
+                            <label>የፕሌት ቁጥር *</label>
+                            <input class="form-control" @bind="form.plateNumber" placeholder="ለምሳሌ: 2-12345AA" />
+                        </div>
+                        <div class="bus-field">
+                            <label>መንገድ *</label>
+                            <input class="form-control" @bind="form.route" placeholder="ለምሳሌ: ሰሜን → ደቡብ" />
+                        </div>
+                        <div class="bus-field">
+                            <label>አቅም</label>
+                            <input class="form-control" type="number" @bind="form.capacity" placeholder="60" />
+                        </div>
+                        <div class="bus-field">
+                            <label>የአውቶቡስ አይነት</label>
+                            <select class="form-select" @bind="form.busType">
+                                <option value="STANDARD">መደበኛ</option>
+                                <option value="MINIBUS">ሚኒባስ</option>
+                                <option value="COACH">ኮች</option>
+                                <option value="OTHER">ሌላ</option>
+                            </select>
+                        </div>
+                        <div class="bus-field">
+                            <label>ሾፌር ስም</label>
+                            <input class="form-control" @bind="form.driverFullName" placeholder="አማራጭ" />
+                        </div>
+                        <div class="bus-field">
+                            <label>ሾፌር ስልክ</label>
+                            <input class="form-control" @bind="form.driverPhone" placeholder="አማራጭ" />
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-3 mb-0">@error</div> }
+                    @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success mt-3 mb-0">@message</div> }
+
+                    <div class="bus-form-actions">
+                        <button class="btn btn-outline-secondary" @onclick="CloseForm">ዝጋ</button>
+                        <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.sideNumber) || string.IsNullOrWhiteSpace(form.plateNumber) || string.IsNullOrWhiteSpace(form.route))" @onclick="Create">
+                            @(busy ? "…" : "💾 አስቀምጥ")
+                        </button>
+                    </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge @(b.Active ? "bg-success" : "bg-secondary")">@(b.Active ? "ንቁ" : "ተሰናክሏል")</span>
-                    <button class="btn btn-sm btn-outline-primary" @onclick="() => Toggle(b)">@(b.Active ? "አሰናክል" : "አንቃ")</button>
-                </div>
+            </div>
+        }
+
+        <!-- Search -->
+        <div class="bus-toolbar">
+            <input class="form-control bus-search" @bind="search" placeholder="🔍 በስም፣ መንገድ ወይም ፕሌት ቁጥር ፈልግ…" />
+            <span class="bus-count">@FilteredBuses.Count አውቶቡስ</span>
+        </div>
+
+        <!-- Bus cards -->
+        @if (FilteredBuses.Count == 0)
+        {
+            <div class="bus-empty">
+                <div class="bus-empty-icon">🚌</div>
+                <p>@(string.IsNullOrWhiteSpace(search) ? "ምንም አውቶቡስ አልተመዘገበም" : "ምንም ውጤት አልተገኘም")</p>
+            </div>
+        }
+        else
+        {
+            <div class="bus-grid">
+                @foreach (var b in FilteredBuses)
+                {
+                    <div class="bus-card @(b.Active ? "" : "bus-card-inactive")">
+                        <div class="bus-card-top">
+                            <div class="bus-avatar">@b.SideNumber</div>
+                            <div class="bus-card-heading">
+                                <div class="bus-card-name">@b.Name</div>
+                                <div class="bus-card-route">🛣️ @b.Route</div>
+                            </div>
+                            <span class="bus-status @(b.Active ? "bus-status-on" : "bus-status-off")">@(b.Active ? "ንቁ" : "ተሰናክሏል")</span>
+                        </div>
+
+                        <div class="bus-card-details">
+                            <div class="bus-detail">
+                                <span class="bus-detail-label">የፕሌት ቁጥር</span>
+                                <span class="bus-detail-value">@b.PlateNumber</span>
+                            </div>
+                            <div class="bus-detail">
+                                <span class="bus-detail-label">አይነት</span>
+                                <span class="bus-detail-value">@BusTypeLabel(b.BusType)</span>
+                            </div>
+                            <div class="bus-detail">
+                                <span class="bus-detail-label">አቅም</span>
+                                <span class="bus-detail-value">@b.Capacity ተሳፋሪ</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(b.DriverFullName))
+                            {
+                                <div class="bus-detail">
+                                    <span class="bus-detail-label">ሾፌር</span>
+                                    <span class="bus-detail-value">@b.DriverFullName @(string.IsNullOrEmpty(b.DriverPhone) ? "" : $"· {b.DriverPhone}")</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="bus-card-footer">
+                            <button class="btn btn-sm @(b.Active ? "btn-outline-danger" : "btn-outline-success")" @onclick="() => Toggle(b)">
+                                @(b.Active ? "⏸ አሰናክል" : "▶ አንቃ")
+                            </button>
+                        </div>
+                    </div>
+                }
             </div>
         }
     </div>
@@ -54,10 +167,20 @@ else
 
 @code {
     private List<Bus> buses = new();
-    private (string name, string sideNumber, string plateNumber, string route, int capacity, string driverFullName, string driverPhone) form = ("", "", "", "", 60, "", "");
+    private (string name, string sideNumber, string plateNumber, string route, int capacity, string busType, string driverFullName, string driverPhone) form = ("", "", "", "", 60, "STANDARD", "", "");
     private bool busy;
+    private bool showForm;
+    private string search = "";
     private string error = "";
     private string message = "";
+
+    private List<Bus> FilteredBuses => string.IsNullOrWhiteSpace(search)
+        ? buses
+        : buses.Where(b =>
+            (b.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (b.Route?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (b.PlateNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (b.SideNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
 
     protected override async Task OnInitializedAsync() => await Load();
 
@@ -74,12 +197,18 @@ else
             var payload = new
             {
                 name = form.name, sideNumber = form.sideNumber, plateNumber = form.plateNumber,
-                route = form.route, capacity = form.capacity,
+                route = form.route, capacity = form.capacity, busType = form.busType,
                 driverFullName = string.IsNullOrWhiteSpace(form.driverFullName) ? null : form.driverFullName,
                 driverPhone = string.IsNullOrWhiteSpace(form.driverPhone) ? null : form.driverPhone
             };
             var (ok, err, _) = await Api.CreateOrgHeadBusAsync(payload);
-            if (ok) { message = "ተፈጥሯል"; form = ("", "", "", "", 60, "", ""); await Load(); }
+            if (ok)
+            {
+                message = "አውቶቡሱ ተፈጥሯል";
+                form = ("", "", "", "", 60, "STANDARD", "", "");
+                showForm = false;
+                await Load();
+            }
             else error = err;
         }
         finally { busy = false; }
@@ -96,4 +225,19 @@ else
         }
         else error = err;
     }
+
+    private void CloseForm()
+    {
+        showForm = false;
+        error = "";
+        message = "";
+    }
+
+    private static string BusTypeLabel(string t) => t switch
+    {
+        "MINIBUS" => "ሚኒባስ",
+        "COACH" => "ኮች",
+        "OTHER" => "ሌላ",
+        _ => "መደበኛ"
+    };
 }
