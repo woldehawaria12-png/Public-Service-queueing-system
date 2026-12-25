@@ -161,6 +161,19 @@
     background: #f8f9fa;
 }
 
+.users-role-select {
+    min-width: 150px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.82rem;
+    border-radius: 0.4rem;
+    border-color: #dee2e6;
+}
+
+.users-role-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.15);
+}
+
 .users-date {
     color: #6c757d;
     white-space: nowrap;

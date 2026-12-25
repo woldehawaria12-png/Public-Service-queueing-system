@@ -126,7 +126,17 @@ else
                                         </td>
                                         <td><code>@u.Phone</code></td>
                                         <td>@(string.IsNullOrEmpty(u.Organization) ? "—" : u.Organization)</td>
-                                        <td><span class="badge users-role-badge">@RoleLabel(u.Role)</span></td>
+                                        <td>
+                                            <select class="form-select form-select-sm users-role-select" @onchange="(e) => ChangeRole(u, e.Value?.ToString())">
+                                                <option value="SUPERVISOR" selected="@(u.Role == "SUPERVISOR")">ተቆጣጣሪ</option>
+                                                <option value="COMPLAINTS_OFFICER" selected="@(u.Role == "COMPLAINTS_OFFICER")">የቅሬታ ኦፊሰር</option>
+                                                <option value="COMPLAINTS_MANAGER" selected="@(u.Role == "COMPLAINTS_MANAGER")">የቅሬታ ሥራ አስኪያጅ</option>
+                                                <option value="ORG_HEAD" selected="@(u.Role == "ORG_HEAD")">የድርጅት ሀላፊ</option>
+                                                <option value="RECORD_OFFICER" selected="@(u.Role == "RECORD_OFFICER")">መዝገብ ኦፊሰር</option>
+                                                <option value="DRIVER" selected="@(u.Role == "DRIVER")">ሾፌር</option>
+                                                <option value="ADMIN" selected="@(u.Role == "ADMIN")">አስተዳዳሪ</option>
+                                            </select>
+                                        </td>
                                         <td>
                                             <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@StatusLabel(u.Status)</span>
                                         </td>
@@ -244,6 +254,14 @@ else
         form = ("", "", "", "SUPERVISOR");
         editingId = null;
         error = ""; message = "";
+    }
+
+    private async Task ChangeRole(StaffUser u, string? role)
+    {
+        if (string.IsNullOrEmpty(role) || role == u.Role) return;
+        var (ok, err, _) = await Api.UpdateUserAsync(u.Id, new { role });
+        if (ok) { u.Role = role; message = "✅ ሚናው ተሻሽሏል"; }
+        else error = err;
     }
 
     private async Task ResetPw(StaffUser u)
