@@ -1,0 +1,340 @@
+@page "/orghead"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>የድርጅት ሀላፊ ዳሽቦርድ</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+    <p class="text-muted">እባክዎ ይግቡ።</p>
+}
+else if (!Auth.HasRole("ORG_HEAD", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለድርጅት ሀላፊዎች ብቻ ነው።</p>
+}
+else
+{
+<div class="oh-wrap">
+    <div class="oh-header">
+        <div>
+            <h1 class="oh-title">የድርጅት ሀላፊ ዳሽቦርድ</h1>
+            <p class="oh-subtitle">የአውቶቡስ እና ተሳፋሪ ሁኔታ አጠቃላይ እይታ</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+    </div>
+
+    @if (loading)
+    {
+        <div class="oh-loading">በመጫን ላይ…</div>
+    }
+    else
+    {
+        <!-- ===== KPI cards ===== -->
+        <div class="oh-kpis">
+            <div class="oh-kpi">
+                <div class="oh-kpi-icon">🚌</div>
+                <div>
+                    <div class="oh-kpi-value">@activeBuses.Count</div>
+                    <div class="oh-kpi-label">ንቁ አውቶቡሶች</div>
+                </div>
+            </div>
+            <div class="oh-kpi">
+                <div class="oh-kpi-icon">👥</div>
+                <div>
+                    <div class="oh-kpi-value">@totalPassengers</div>
+                    <div class="oh-kpi-label">ዛሬ ተሳፋሪዎች</div>
+                </div>
+            </div>
+            <div class="oh-kpi">
+                <div class="oh-kpi-icon">⏳</div>
+                <div>
+                    <div class="oh-kpi-value">@waitingCount</div>
+                    <div class="oh-kpi-label">በመጠባበቅ ላይ</div>
+                </div>
+            </div>
+            <div class="oh-kpi">
+                <div class="oh-kpi-icon">✅</div>
+                <div>
+                    <div class="oh-kpi-value">@boardedCount</div>
+                    <div class="oh-kpi-label">የተሳፈሩ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Direction breakdown ===== -->
+        <div class="oh-panel">
+            <div class="oh-panel-header">
+                <h2>አውቶቡሶች በአቅጣጫ</h2>
+                <span class="oh-panel-hint">የመንገድ ስም መሰረት የተወሰነ</span>
+            </div>
+            <div class="oh-directions">
+                @foreach (var d in directionStats)
+                {
+                    <div class="oh-dir-card">
+                        <div class="oh-dir-icon">@d.Icon</div>
+                        <div class="oh-dir-value">@d.Count</div>
+                        <div class="oh-dir-label">@d.Label</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- ===== Bus selector + detail ===== -->
+        <div class="oh-panel">
+            <div class="oh-panel-header">
+                <h2>የአውቶቡር ዝርዝር</h2>
+            </div>
+            <div class="oh-bus-picker">
+                <label class="oh-picker-label" for="busSelect">አውቶቡር ይምረጡ፦</label>
+                <select id="busSelect" class="form-select oh-bus-select" @bind="selectedBusId" @bind:after="OnBusChanged">
+                    <option value="">— አውቶቡር ምረጥ —</option>
+                    @foreach (var b in activeBuses.OrderBy(b => b.SideNumber))
+                    {
+                        <option value="@b.Id">@b.Name (@b.SideNumber) — @b.Route</option>
+                    }
+                </select>
+            </div>
+
+            @if (selectedBus is not null)
+            {
+                var stats = BusStats(selectedBus.Id);
+                <div class="oh-bus-detail">
+                    <div class="oh-bus-info">
+                        <div class="oh-bus-name">@selectedBus.Name <span class="oh-bus-side">(@selectedBus.SideNumber)</span></div>
+                        <div class="oh-bus-meta">
+                            <span>🛣️ @selectedBus.Route</span>
+                            <span>🔢 የሰሌዳ ቁጥር፦ @selectedBus.PlateNumber</span>
+                            <span>🧭 @BusTypeLabel(selectedBus.BusType)</span>
+                            <span>👤 ሾፌር፦ @(string.IsNullOrEmpty(selectedBus.DriverFullName) ? "—" : $"{selectedBus.DriverFullName} ({selectedBus.DriverPhone})")</span>
+                            <span>🪑 አቅም፦ @stats.Total / @selectedBus.Capacity</span>
+                        </div>
+                    </div>
+                    <div class="oh-bus-stats">
+                        <div class="oh-mini-stat"><span class="oh-mini-value waiting">@stats.Waiting</span><span class="oh-mini-label">በመጠባበቅ</span></div>
+                        <div class="oh-mini-stat"><span class="oh-mini-value boarded">@stats.Boarded</span><span class="oh-mini-label">የተሳፈሩ</span></div>
+                        <div class="oh-mini-stat"><span class="oh-mini-value cancelled">@stats.Cancelled</span><span class="oh-mini-label">የተሰረዙ</span></div>
+                    </div>
+                    <div class="oh-capacity">
+                        <div class="oh-capacity-bar">
+                            <div class="oh-capacity-fill" style="width: @CapacityPct(stats.Total, selectedBus.Capacity)%"></div>
+                        </div>
+                        <span class="oh-capacity-text">@CapacityPct(stats.Total, selectedBus.Capacity)% አቅም ላይ</span>
+                    </div>
+                </div>
+
+                @if (stats.Entries.Count > 0)
+                {
+                    <div class="oh-table-wrap">
+                        <table class="oh-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>ተሳፋሪ</th>
+                                    <th>ድርጅት</th>
+                                    <th>ሁኔታ</th>
+                                    <th class="text-end">ሰዓት</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var q in stats.Entries.OrderBy(q => q.QueueNumber))
+                                {
+                                    <tr>
+                                        <td><strong>#@q.QueueNumber</strong></td>
+                                        <td>@(q.Passenger?.FullName ?? "—")</td>
+                                        <td>@(string.IsNullOrEmpty(q.Passenger?.Organization) ? "—" : q.Passenger.Organization)</td>
+                                        <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
+                                        <td class="text-end">@FormatTime(q.CreatedAt)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="oh-empty">ይህ አውቶቡር ዛሬ ምንም ተሳፋሪ የለውም</div>
+                }
+            }
+        </div>
+
+        <!-- ===== All buses overview table ===== -->
+        <div class="oh-panel">
+            <div class="oh-panel-header">
+                <h2>ሁሉም አውቶቡሮች</h2>
+            </div>
+            <div class="oh-table-wrap">
+                <table class="oh-table">
+                    <thead>
+                        <tr>
+                            <th>አውቶቡር</th>
+                            <th>የጎን ቁጥር</th>
+                            <th>መንገድ</th>
+                            <th>አቅጣጫ</th>
+                            <th class="text-end">ተሳፋሪዎች</th>
+                            <th class="text-end">በመጠባበቅ</th>
+                            <th style="width: 22%">ክብደት</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in activeBuses.OrderBy(b => b.SideNumber))
+                        {
+                            var s = BusStats(b.Id);
+                            <tr class="@(b.Id == selectedBusId ? "oh-row-selected" : "")" @onclick="() => selectedBusId = b.Id" style="cursor:pointer">
+                                <td><strong>@b.Name</strong></td>
+                                <td>@b.SideNumber</td>
+                                <td>@b.Route</td>
+                                <td>@DirectionLabel(b.Route)</td>
+                                <td class="text-end">@s.Total</td>
+                                <td class="text-end"><span class="oh-count waiting">@s.Waiting</span></td>
+                                <td>
+                                    <div class="oh-mini-bar"><div class="oh-mini-bar-fill" style="width: @CapacityPct(s.Total, b.Capacity)%"></div></div>
+                                </td>
+                            </tr>
+                        }
+                        @if (activeBuses.Count == 0)
+                        {
+                            <tr><td colspan="7" class="oh-empty">ምንም ንቁ አውቶቡር የለም</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+}
+
+@code {
+    private List<Bus> buses = new();
+    private List<QueueEntry> queues = new();
+    private string selectedBusId = "";
+    private bool loading = true;
+
+    private List<Bus> activeBuses => buses.Where(b => b.Active).ToList();
+    private Bus? selectedBus => activeBuses.FirstOrDefault(b => b.Id == selectedBusId);
+
+    private int totalPassengers => queues.Count(q => q.Status != "CANCELLED" && q.Status != "EXPIRED");
+    private int waitingCount => queues.Count(q => q.Status == "WAITING" || q.Status == "BOARDING");
+    private int boardedCount => queues.Count(q => q.Status == "BOARDED" || q.Status == "COMPLETED");
+
+    private List<DirectionStat> directionStats = new();
+
+    private class DirectionStat
+    {
+        public string Label { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public int Count { get; set; }
+    }
+
+    private class BusQueueStats
+    {
+        public int Total;
+        public int Waiting;
+        public int Boarded;
+        public int Cancelled;
+        public List<QueueEntry> Entries = new();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("login"); return; }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            buses = await Api.GetBusesAsync();
+            queues = await Api.GetQueuesAsync();
+            BuildDirectionStats();
+            if (string.IsNullOrEmpty(selectedBusId) && activeBuses.Count > 0)
+                selectedBusId = activeBuses.OrderBy(b => b.SideNumber).First().Id;
+        }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private void OnBusChanged() { /* selection drives UI via binding */ }
+
+    private void BuildDirectionStats()
+    {
+        var dirs = new (string Label, string Icon, string[] Keys)[]
+        {
+            ("ሰሜን", "🧭", new[] { "north", "ሰሜን", "northbound" }),
+            ("ደቡብ", "🧭", new[] { "south", "ደቡብ", "southbound" }),
+            ("ምስራቅ", "🧭", new[] { "east", "ምስራቅ", "eastbound" }),
+            ("ምዕራብ", "🧭", new[] { "west", "ምዕራብ", "westbound" }),
+        };
+        directionStats = dirs.Select(d => new DirectionStat
+        {
+            Label = d.Label,
+            Icon = d.Icon,
+            Count = activeBuses.Count(b => d.Keys.Any(k => b.Route.Contains(k, StringComparison.OrdinalIgnoreCase)))
+        }).ToList();
+        var matched = directionStats.Sum(d => d.Count);
+        directionStats.Add(new DirectionStat { Label = "ሌሎች", Icon = "🗺️", Count = Math.Max(0, activeBuses.Count - matched) });
+    }
+
+    private BusQueueStats BusStats(string busId)
+    {
+        var entries = queues.Where(q => q.BusId == busId).ToList();
+        return new BusQueueStats
+        {
+            Total = entries.Count(q => q.Status != "CANCELLED" && q.Status != "EXPIRED"),
+            Waiting = entries.Count(q => q.Status == "WAITING" || q.Status == "BOARDING"),
+            Boarded = entries.Count(q => q.Status == "BOARDED" || q.Status == "COMPLETED"),
+            Cancelled = entries.Count(q => q.Status == "CANCELLED" || q.Status == "EXPIRED"),
+            Entries = entries
+        };
+    }
+
+    private static int CapacityPct(int used, int capacity) =>
+        capacity <= 0 ? 0 : Math.Min(100, used * 100 / capacity);
+
+    private static string DirectionLabel(string route)
+    {
+        if (route.Contains("north", StringComparison.OrdinalIgnoreCase) || route.Contains("ሰሜን")) return "ሰሜን";
+        if (route.Contains("south", StringComparison.OrdinalIgnoreCase) || route.Contains("ደቡብ")) return "ደቡብ";
+        if (route.Contains("east", StringComparison.OrdinalIgnoreCase) || route.Contains("ምስራቅ")) return "ምስራቅ";
+        if (route.Contains("west", StringComparison.OrdinalIgnoreCase) || route.Contains("ምዕራብ")) return "ምዕራብ";
+        return "—";
+    }
+
+    private static string BusTypeLabel(string t) => t switch
+    {
+        "MINIBUS" => "ሚኒባስ",
+        "COACH" => "ኮች",
+        "STANDARD" => "መደበኛ",
+        _ => t
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "WAITING" => "bg-warning text-dark",
+        "BOARDING" => "bg-info text-dark",
+        "BOARDED" => "bg-success",
+        "COMPLETED" => "bg-success",
+        "CANCELLED" => "bg-danger",
+        "EXPIRED" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "WAITING" => "በመጠባበቅ ላይ",
+        "BOARDING" => "በመሳፈር ላይ",
+        "BOARDED" => "ተሳፍሯል",
+        "COMPLETED" => "ተጠናቋል",
+        "CANCELLED" => "ተሰርዟል",
+        "EXPIRED" => "ጊዜው አልፏል",
+        _ => s
+    };
+
+    private static string FormatTime(string iso)
+    {
+        if (string.IsNullOrEmpty(iso) || iso.Length < 16) return iso;
+        return iso[11..16];
+    }
+}
