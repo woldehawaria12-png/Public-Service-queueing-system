@@ -16,7 +16,7 @@ else
                 <h1 class="users-title">👥 ተጠቃሚዎች</h1>
                 <p class="users-subtitle">ሰራተኞችን ያስተዳድሩ እና አዲስ መለያዎችን ይፍጠሩ</p>
             </div>
-            <button class="btn btn-primary users-add-btn" @onclick="() => formOpen = !formOpen">
+            <button class="btn btn-primary users-add-btn" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
                 @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ተጠቃሚ")
             </button>
         </div>
@@ -25,7 +25,7 @@ else
         {
             <div class="card users-form-card">
                 <div class="card-body">
-                    <h5 class="users-form-title">🆕 አዲስ ሰራተኛ መለያ</h5>
+                    <h5 class="users-form-title">@(editingId is null ? "🆕 አዲስ ሰራተኛ መለያ" : "✏️ ተጠቃሚ አርትዕ")</h5>
 
                     @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
                     @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success py-2">@message</div> }
@@ -61,13 +61,16 @@ else
                         </div>
                     </div>
 
-                    <div class="users-default-pw">
-                        🔑 ነባሪ የይለፍ ቃል፦ <code>pscs@1234</code> — ሰራተኛው በመጀመሪያ ግብ ሲገባ ይህንን መጠቀም ይችላል፣ ከዚያም ሊቀይረው ይችላል።
-                    </div>
+                    @if (editingId is null)
+                    {
+                        <div class="users-default-pw">
+                            🔑 ነባሪ የይለፍ ቃል፦ <code>pscs@1234</code> — ሰራተኛው በመጀመሪያ ግብ ሲገባ ይህንን መጠቀም ይችላል፣ ከዚያም ሊቀይረው ይችላል።
+                        </div>
+                    }
 
                     <div class="d-flex gap-2 mt-3">
-                        <button class="btn btn-primary users-submit" disabled="@(busy || !CanSubmit)" @onclick="Create">
-                            @(busy ? "⏳ በመፍጠር…" : "✅ መለያ ፍጠር")
+                        <button class="btn btn-primary users-submit" disabled="@(busy || !CanSubmit)" @onclick="Save">
+                            @(busy ? "⏳ በማስኬድ…" : (editingId is null ? "✅ መለያ ፍጠር" : "💾 ለውጥ አስቀምጥ"))
                         </button>
                         <button class="btn btn-outline-secondary" @onclick="ResetForm" disabled="@busy">ሰርዝ</button>
                     </div>
@@ -75,9 +78,24 @@ else
             </div>
         }
 
+        <div class="users-toolbar">
+            <span class="users-toolbar-label">ሚና ማጣሪያ፦</span>
+            <select class="form-select users-role-filter" @bind="roleFilter" @bind:after="OnFilterChanged">
+                <option value="">ሁሉም ሚናዎች</option>
+                <option value="SUPERVISOR">ተቆጣጣሪ</option>
+                <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
+                <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
+                <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
+                <option value="RECORD_OFFICER">መዝገብ ኦፊሰር</option>
+                <option value="DRIVER">ሾፌር</option>
+                <option value="ADMIN">አስተዳዳሪ</option>
+            </select>
+            <span class="users-toolbar-count">@FilteredUsers.Count ተጠቃሚዎች</span>
+        </div>
+
         <div class="users-list-card card">
             <div class="card-body p-0">
-                @if (users.Count == 0)
+                @if (FilteredUsers.Count == 0)
                 {
                     <div class="users-empty">ምንም ተጠቃሚ አልተገኘም</div>
                 }
@@ -97,7 +115,7 @@ else
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var u in users)
+                                @foreach (var u in PagedUsers)
                                 {
                                     <tr>
                                         <td>
@@ -115,6 +133,7 @@ else
                                         <td class="users-date">@FormatDate(u.CreatedAt)</td>
                                         <td class="text-end">
                                             <div class="d-flex gap-1 justify-content-end">
+                                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => Edit(u)" title="አርትዕ">✏️</button>
                                                 <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)" title="የይለፍ ቃል ዳግም አስጀምር">🔑</button>
                                                 @if (u.Status == "ACTIVE")
                                                 {
@@ -131,6 +150,21 @@ else
                             </tbody>
                         </table>
                     </div>
+                    @if (TotalPages > 1)
+                    {
+                        <div class="users-pager">
+                            <span class="users-pager-info">ገጽ @(page) ከ @TotalPages</span>
+                            <div class="d-flex gap-1 align-items-center">
+                                <button class="btn btn-sm btn-outline-secondary" disabled="@(page <= 1)" @onclick="() => page--">‹ ቀዳሚ</button>
+                                @for (var i = 1; i <= TotalPages; i++)
+                                {
+                                    var p = i;
+                                    <button class="btn btn-sm @(p == page ? "btn-primary" : "btn-outline-secondary") users-page-btn" @onclick="() => page = p">@p</button>
+                                }
+                                <button class="btn btn-sm btn-outline-secondary" disabled="@(page >= TotalPages)" @onclick="() => page++">ቀጣይ ›</button>
+                            </div>
+                        </div>
+                    }
                 }
             </div>
         </div>
@@ -144,9 +178,31 @@ else
     private bool formOpen;
     private string error = "";
     private string message = "";
+    private string? editingId;
+    private string roleFilter = "";
+    private int page = 1;
+    private const int PageSize = 10;
+
+    private List<StaffUser> FilteredUsers =>
+        string.IsNullOrEmpty(roleFilter) ? users : users.Where(u => u.Role == roleFilter).ToList();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredUsers.Count / (double)PageSize));
+
+    private List<StaffUser> PagedUsers =>
+        FilteredUsers.Skip((page - 1) * PageSize).Take(PageSize).ToList();
 
     private bool CanSubmit =>
         !string.IsNullOrWhiteSpace(form.fullName) && IsValidPhone();
+
+    private void OnFilterChanged() => page = 1;
+
+    private void Edit(StaffUser u)
+    {
+        editingId = u.Id;
+        form = (u.FullName, u.Phone, u.Organization, u.Role);
+        formOpen = true;
+        error = ""; message = "";
+    }
 
     protected override async Task OnInitializedAsync() => await Load();
 
@@ -155,20 +211,30 @@ else
         try { users = await Api.GetAdminUsersAsync(); } catch { }
     }
 
-    private async Task Create()
+    private async Task Save()
     {
         busy = true; error = ""; message = "";
         try
         {
-            var payload = new { fullName = form.fullName, phone = form.phone, organization = form.organization, role = form.role };
-            var (ok, err, _) = await Api.CreateStaffAsync(payload);
-            if (ok)
+            if (editingId is not null)
             {
-                message = "✅ ተጠቃሚው ተፈጥሯል። የመጀመሪያ የይለፍ ቃል፦ pscs@1234";
-                ResetForm();
-                await Load();
+                var payload = new { fullName = form.fullName, phone = form.phone, organization = form.organization, role = form.role };
+                var (ok, err, _) = await Api.UpdateUserAsync(editingId, payload);
+                if (ok) { message = "✅ ተጠቃሚው ተሻሽሏል"; ResetForm(); await Load(); }
+                else error = err;
             }
-            else error = err;
+            else
+            {
+                var payload = new { fullName = form.fullName, phone = form.phone, organization = form.organization, role = form.role };
+                var (ok, err, _) = await Api.CreateStaffAsync(payload);
+                if (ok)
+                {
+                    message = "✅ ተጠቃሚው ተፈጥሯል። የመጀመሪያ የይለፍ ቃል፦ pscs@1234";
+                    ResetForm();
+                    await Load();
+                }
+                else error = err;
+            }
         }
         finally { busy = false; }
     }
@@ -176,6 +242,7 @@ else
     private void ResetForm()
     {
         form = ("", "", "", "SUPERVISOR");
+        editingId = null;
         error = ""; message = "";
     }
 

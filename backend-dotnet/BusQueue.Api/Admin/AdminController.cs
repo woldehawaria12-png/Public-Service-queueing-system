@@ -73,6 +73,39 @@ public class AdminController : ControllerBase
         return Ok(new { message = "Password reset successfully." });
     }
 
+    [HttpPatch("users/{id:guid}")]
+    public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserRequest dto, CancellationToken ct)
+    {
+        var user = await _db.Users.FindAsync(new object[] { id }, ct);
+        if (user is null) return NotFound(new { message = "User not found." });
+
+        if (dto.FullName is not null)
+        {
+            var name = dto.FullName.Trim();
+            if (name.Length == 0) return BadRequest(new { message = "Full name is required." });
+            user.FullName = name;
+        }
+        if (dto.Phone is not null)
+        {
+            var phone = dto.Phone.Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^\d{8}$"))
+                return BadRequest(new { message = "Username must be exactly 8 digits." });
+            if (phone != user.Phone && await _db.Users.AnyAsync(u => u.Phone == phone, ct))
+                return Conflict(new { message = "An account with this phone number already exists." });
+            user.Phone = phone;
+        }
+        if (dto.Organization is not null) user.Organization = dto.Organization.Trim();
+        if (dto.Role is not null)
+        {
+            if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role) || role == UserRole.PASSENGER)
+                return BadRequest(new { message = "Invalid role." });
+            user.Role = role;
+        }
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), Status = user.Status.ToString() });
+    }
+
     [HttpPatch("users/{id:guid}/status")]
     public async Task<IActionResult> UpdateUserStatus(Guid id, [FromBody] UpdateUserStatusRequest dto, CancellationToken ct)
     {
@@ -150,6 +183,14 @@ public class CreateStaffRequest
 public class UpdateUserStatusRequest
 {
     [Required] public string? Status { get; set; }
+}
+
+public class UpdateUserRequest
+{
+    public string? FullName { get; set; }
+    public string? Phone { get; set; }
+    public string? Organization { get; set; }
+    public string? Role { get; set; }
 }
 
 public class ResetPasswordRequest
