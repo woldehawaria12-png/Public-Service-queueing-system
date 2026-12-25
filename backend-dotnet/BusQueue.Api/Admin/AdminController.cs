@@ -131,6 +131,7 @@ public class AdminController : ControllerBase
             SideNumber = dto.SideNumber.Trim(),
             PlateNumber = dto.PlateNumber.Trim(),
             BusType = busType,
+            Direction = string.IsNullOrWhiteSpace(dto.Direction) ? null : dto.Direction.Trim().ToUpperInvariant(),
             Route = dto.Route.Trim(),
             Capacity = dto.Capacity,
             DriverFullName = dto.DriverFullName?.Trim(),
@@ -160,6 +161,7 @@ public class AdminController : ControllerBase
         if (dto.SideNumber is not null) bus.SideNumber = dto.SideNumber.Trim();
         if (dto.PlateNumber is not null) bus.PlateNumber = dto.PlateNumber.Trim();
         if (dto.BusType is not null && Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var bt)) bus.BusType = bt;
+        if (dto.Direction is not null) bus.Direction = string.IsNullOrWhiteSpace(dto.Direction) ? null : dto.Direction.Trim().ToUpperInvariant();
         if (dto.Route is not null) bus.Route = dto.Route.Trim();
         if (dto.Capacity.HasValue) bus.Capacity = dto.Capacity.Value;
         if (dto.DriverFullName is not null) bus.DriverFullName = string.IsNullOrWhiteSpace(dto.DriverFullName) ? null : dto.DriverFullName.Trim();
@@ -205,6 +207,7 @@ public class CreateBusRequest
     [Required] public string? SideNumber { get; set; }
     [Required] public string? PlateNumber { get; set; }
     public string? BusType { get; set; }
+    public string? Direction { get; set; }
     [Required] public string? Route { get; set; }
     public int Capacity { get; set; } = 60;
     public string? DriverFullName { get; set; }
@@ -217,6 +220,7 @@ public class UpdateBusRequest
     public string? SideNumber { get; set; }
     public string? PlateNumber { get; set; }
     public string? BusType { get; set; }
+    public string? Direction { get; set; }
     public string? Route { get; set; }
     public int? Capacity { get; set; }
     public string? DriverFullName { get; set; }

@@ -153,6 +153,8 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""PublicBusIdRequest"" ADD COLUMN IF NOT EXISTS ""attachmentUrl"" text NULL;");
     db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""direction"" text NULL;");
+    db.Database.ExecuteSqlRaw(@"
         UPDATE ""User"" SET ""phone"" = '80123456', ""updatedAt"" = now()
         WHERE ""id"" = (SELECT ""id"" FROM ""User"" WHERE ""role"" = 'ADMIN' ORDER BY ""createdAt"" LIMIT 1)
           AND ""phone"" <> '80123456'

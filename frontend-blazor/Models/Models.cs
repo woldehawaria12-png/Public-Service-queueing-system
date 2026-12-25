@@ -24,6 +24,7 @@ public class Bus
     public string SideNumber { get; set; } = "";
     public string PlateNumber { get; set; } = "";
     public string BusType { get; set; } = "";
+    public string? Direction { get; set; }
     public string Route { get; set; } = "";
     public int Capacity { get; set; }
     public string? DriverFullName { get; set; }

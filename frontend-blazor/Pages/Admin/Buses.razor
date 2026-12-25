@@ -80,6 +80,16 @@ else
                             </select>
                         </div>
                         <div class="bus-field">
+                            <label>አቅጣጫ</label>
+                            <select class="form-select" @bind="form.direction">
+                                <option value="">-- ምረጥ --</option>
+                                <option value="NORTH">ሰሜን ክልል</option>
+                                <option value="SOUTH">ደቡብ ክልል</option>
+                                <option value="EAST">ምስራቅ ክልል</option>
+                                <option value="WEST">ምዕራብ ክልል</option>
+                            </select>
+                        </div>
+                        <div class="bus-field">
                             <label>ሾፌር ስም</label>
                             <input class="form-control" @bind="form.driverFullName" placeholder="አማራጭ" />
                         </div>
@@ -140,6 +150,13 @@ else
                                 <span class="bus-detail-label">አይነት</span>
                                 <span class="bus-detail-value">@BusTypeLabel(b.BusType)</span>
                             </div>
+                            @if (!string.IsNullOrEmpty(b.Direction))
+                            {
+                                <div class="bus-detail">
+                                    <span class="bus-detail-label">አቅጣጫ</span>
+                                    <span class="bus-detail-value">@DirectionLabel(b.Direction)</span>
+                                </div>
+                            }
                             <div class="bus-detail">
                                 <span class="bus-detail-label">አቅም</span>
                                 <span class="bus-detail-value">@b.Capacity ተሳፋሪ</span>
@@ -167,7 +184,7 @@ else
 
 @code {
     private List<Bus> buses = new();
-    private (string name, string sideNumber, string plateNumber, string route, int capacity, string busType, string driverFullName, string driverPhone) form = ("", "", "", "", 60, "STANDARD", "", "");
+    private (string name, string sideNumber, string plateNumber, string route, int capacity, string busType, string direction, string driverFullName, string driverPhone) form = ("", "", "", "", 60, "STANDARD", "", "", "");
     private bool busy;
     private bool showForm;
     private string search = "";
@@ -198,6 +215,7 @@ else
             {
                 name = form.name, sideNumber = form.sideNumber, plateNumber = form.plateNumber,
                 route = form.route, capacity = form.capacity, busType = form.busType,
+                direction = string.IsNullOrWhiteSpace(form.direction) ? null : form.direction,
                 driverFullName = string.IsNullOrWhiteSpace(form.driverFullName) ? null : form.driverFullName,
                 driverPhone = string.IsNullOrWhiteSpace(form.driverPhone) ? null : form.driverPhone
             };
@@ -205,7 +223,7 @@ else
             if (ok)
             {
                 message = "አውቶቡሱ ተፈጥሯል";
-                form = ("", "", "", "", 60, "STANDARD", "", "");
+                form = ("", "", "", "", 60, "STANDARD", "", "", "");
                 showForm = false;
                 await Load();
             }
@@ -232,6 +250,15 @@ else
         error = "";
         message = "";
     }
+
+    private static string DirectionLabel(string? d) => d?.ToUpperInvariant() switch
+    {
+        "NORTH" => "ሰሜን ክልል",
+        "SOUTH" => "ደቡብ ክልል",
+        "EAST" => "ምስራቅ ክልል",
+        "WEST" => "ምዕራብ ክልል",
+        _ => d ?? "-"
+    };
 
     private static string BusTypeLabel(string t) => t switch
     {
