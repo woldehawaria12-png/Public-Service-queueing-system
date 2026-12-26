@@ -173,6 +173,16 @@ public class Api
         return res;
     }
 
+    public async Task<byte[]?> DownloadPassengerStatsAsync(string format, string period, string? busId = null, string? direction = null)
+    {
+        var q = new List<string> { $"format={format}", $"period={period}" };
+        if (!string.IsNullOrEmpty(busId)) q.Add($"busId={busId}");
+        if (!string.IsNullOrEmpty(direction)) q.Add($"direction={direction}");
+        var res = await _http.GetAsync($"queues/stats/export?{string.Join("&", q)}");
+        if (!res.IsSuccessStatusCode) return null;
+        return await res.Content.ReadAsByteArrayAsync();
+    }
+
     public async Task<(bool Ok, string Error)> RequestBoardAsync(string queueId, string passengerId)
     {
         var req = Req(HttpMethod.Post, $"queues/{queueId}/board");

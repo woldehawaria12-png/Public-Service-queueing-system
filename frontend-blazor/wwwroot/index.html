@@ -79,6 +79,19 @@
             }
         };
         window.pwaInstall.init();
+        window.downloadFile = function (fileName, base64, mime) {
+            var bin = atob(base64);
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            var blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        };
         window.busQueuePush = {
             subscribe: async function (vapidKey) {
                 if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return null;

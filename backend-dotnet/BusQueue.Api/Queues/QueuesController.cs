@@ -1,7 +1,18 @@
 using BusQueue.Api.Auth;
 using BusQueue.Api.Data;
+using ClosedXML.Excel;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using WpBody = DocumentFormat.OpenXml.Wordprocessing.Body;
+using WpDocument = DocumentFormat.OpenXml.Wordprocessing.Document;
+using WpParagraph = DocumentFormat.OpenXml.Wordprocessing.Paragraph;
+using WpRun = DocumentFormat.OpenXml.Wordprocessing.Run;
+using WpText = DocumentFormat.OpenXml.Wordprocessing.Text;
 
 namespace BusQueue.Api.Queues;
 
@@ -158,6 +169,55 @@ public class QueuesController : ControllerBase
     [RequireRoles("ORG_HEAD", "ADMIN", "SUPERVISOR")]
     public async Task<IActionResult> Stats([FromQuery] string? period, [FromQuery] string? busId, [FromQuery] string? direction, CancellationToken ct)
     {
+        var stats = await ComputeStatsAsync(period, busId, direction, ct);
+        return Ok(stats);
+    }
+
+    [HttpGet("stats/export")]
+    [RequireRoles("ORG_HEAD", "ADMIN", "SUPERVISOR")]
+    public async Task<IActionResult> ExportStats([FromQuery] string? format, [FromQuery] string? period, [FromQuery] string? busId, [FromQuery] string? direction, CancellationToken ct)
+    {
+        var stats = await ComputeStatsAsync(period, busId, direction, ct);
+        var f = (format ?? "pdf").Trim().ToLowerInvariant();
+        var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmm");
+        return f switch
+        {
+            "xlsx" or "excel" => File(ExcelBytes(stats), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"passenger-report-{stamp}.xlsx"),
+            "docx" or "word" => File(WordBytes(stats), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"passenger-report-{stamp}.docx"),
+            _ => File(PdfBytes(stats), "application/pdf", $"passenger-report-{stamp}.pdf")
+        };
+    }
+
+    private sealed class StatRow
+    {
+        public DateOnly ServiceDate { get; set; }
+        public string? Direction { get; set; }
+        public string? Route { get; set; }
+    }
+
+    private sealed class StatBucket
+    {
+        public string Key { get; set; } = "";
+        public string Label { get; set; } = "";
+        public int Count { get; set; }
+    }
+
+    private sealed class StatDir
+    {
+        public string Direction { get; set; } = "";
+        public int Count { get; set; }
+    }
+
+    private sealed class StatsResult
+    {
+        public string Period { get; set; } = "";
+        public int Total { get; set; }
+        public List<StatBucket> Buckets { get; set; } = new();
+        public List<StatDir> ByDirection { get; set; } = new();
+    }
+
+    private async Task<StatsResult> ComputeStatsAsync(string? period, string? busId, string? direction, CancellationToken ct)
+    {
         var p = (period ?? "daily").Trim().ToLowerInvariant();
         if (p is not ("daily" or "weekly" or "monthly" or "yearly")) p = "daily";
 
@@ -175,23 +235,8 @@ public class QueuesController : ControllerBase
             query = query.Where(q => q.BusId == bid);
 
         var rows = await query
-            .Select(q => new { q.ServiceDate, Direction = q.Bus!.Direction, Route = q.Bus.Route })
+            .Select(q => new StatRow { ServiceDate = q.ServiceDate, Direction = q.Bus!.Direction, Route = q.Bus.Route })
             .ToListAsync(ct);
-
-        string EffectiveDirection(string? direction, string? route)
-        {
-            if (!string.IsNullOrWhiteSpace(direction))
-            {
-                var d = direction.Trim().ToUpperInvariant();
-                if (d is "NORTH" or "SOUTH" or "EAST" or "WEST") return d;
-            }
-            var r = (route ?? "").ToLowerInvariant();
-            if (r.Contains("north") || r.Contains("ሰሜን")) return "NORTH";
-            if (r.Contains("south") || r.Contains("ደቡብ")) return "SOUTH";
-            if (r.Contains("east") || r.Contains("ምስራቅ")) return "EAST";
-            if (r.Contains("west") || r.Contains("ምዕራብ")) return "WEST";
-            return "OTHER";
-        }
 
         var dirFilter = direction?.Trim().ToUpperInvariant();
         if (!string.IsNullOrEmpty(dirFilter) && dirFilter is "NORTH" or "SOUTH" or "EAST" or "WEST" or "OTHER")
@@ -199,43 +244,182 @@ public class QueuesController : ControllerBase
 
         var byDirection = rows
             .GroupBy(r => EffectiveDirection(r.Direction, r.Route))
-            .Select(g => new { direction = g.Key, count = g.Count() })
-            .OrderByDescending(x => x.count)
+            .Select(g => new StatDir { Direction = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
             .ToList();
 
         var buckets = p switch
         {
             "daily" => rows.GroupBy(r => r.ServiceDate)
-                .Select(g => new { key = g.Key.ToString("yyyy-MM-dd"), label = g.Key.ToString("dd/MM"), count = g.Count() })
-                .OrderBy(x => x.key).ToList(),
+                .Select(g => new StatBucket { Key = g.Key.ToString("yyyy-MM-dd"), Label = g.Key.ToString("dd/MM"), Count = g.Count() })
+                .OrderBy(x => x.Key).ToList(),
             "weekly" => rows.GroupBy(r =>
                 {
                     var d = r.ServiceDate.ToDateTime(TimeOnly.MinValue);
                     var week = System.Globalization.ISOWeek.GetWeekOfYear(d);
                     return $"{System.Globalization.ISOWeek.GetYear(d)}-W{week:D2}";
                 })
-                .Select(g => new { key = g.Key, label = $"ሳምንት {g.Key[(g.Key.IndexOf('W') + 1)..]}", count = g.Count() })
-                .OrderBy(x => x.key).ToList(),
+                .Select(g => new StatBucket { Key = g.Key, Label = $"Week {g.Key[(g.Key.IndexOf('W') + 1)..]}", Count = g.Count() })
+                .OrderBy(x => x.Key).ToList(),
             "monthly" => rows.GroupBy(r => $"{r.ServiceDate.Year}-{r.ServiceDate.Month:D2}")
                 .Select(g =>
                 {
                     var parts = g.Key.Split('-');
                     var monthName = new DateTime(int.Parse(parts[0]), int.Parse(parts[1]), 1).ToString("MMM", System.Globalization.CultureInfo.InvariantCulture);
-                    return new { key = g.Key, label = $"{monthName} {parts[0]}", count = g.Count() };
+                    return new StatBucket { Key = g.Key, Label = $"{monthName} {parts[0]}", Count = g.Count() };
                 })
-                .OrderBy(x => x.key).ToList(),
+                .OrderBy(x => x.Key).ToList(),
             _ => rows.GroupBy(r => r.ServiceDate.Year.ToString())
-                .Select(g => new { key = g.Key, label = g.Key, count = g.Count() })
-                .OrderBy(x => x.key).ToList()
+                .Select(g => new StatBucket { Key = g.Key, Label = g.Key, Count = g.Count() })
+                .OrderBy(x => x.Key).ToList()
         };
 
-        return Ok(new
+        return new StatsResult { Period = p, Total = rows.Count, Buckets = buckets, ByDirection = byDirection };
+    }
+
+    private static string EffectiveDirection(string? direction, string? route)
+    {
+        if (!string.IsNullOrWhiteSpace(direction))
         {
-            period = p,
-            total = rows.Count,
-            buckets,
-            byDirection
-        });
+            var d = direction.Trim().ToUpperInvariant();
+            if (d is "NORTH" or "SOUTH" or "EAST" or "WEST") return d;
+        }
+        var r = (route ?? "").ToLowerInvariant();
+        if (r.Contains("north") || r.Contains("ሰሜን")) return "NORTH";
+        if (r.Contains("south") || r.Contains("ደቡብ")) return "SOUTH";
+        if (r.Contains("east") || r.Contains("ምስራቅ")) return "EAST";
+        if (r.Contains("west") || r.Contains("ምዕራብ")) return "WEST";
+        return "OTHER";
+    }
+
+    private static string PeriodName(string p) => p switch
+    {
+        "daily" => "Daily (last 30 days)",
+        "weekly" => "Weekly (last 12 weeks)",
+        "monthly" => "Monthly (last 12 months)",
+        "yearly" => "Yearly (all time)",
+        _ => p
+    };
+
+    private static string DirectionName(string d) => d switch
+    {
+        "NORTH" => "ሰሜን ክልል / North",
+        "SOUTH" => "ደቡብ ክልል / South",
+        "EAST" => "ምስራቅ ክልል / East",
+        "WEST" => "ምዕራብ ክልል / West",
+        _ => "ሌሎች / Other"
+    };
+
+    private static byte[] ExcelBytes(StatsResult s)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.AddWorksheet("Passengers");
+        ws.Cell(1, 1).Value = "Period";
+        ws.Cell(1, 2).Value = PeriodName(s.Period);
+        ws.Cell(2, 1).Value = "Total Passengers";
+        ws.Cell(2, 2).Value = s.Total;
+        ws.Cell(4, 1).Value = "Bucket";
+        ws.Cell(4, 2).Value = "Passengers";
+        var r = 5;
+        foreach (var b in s.Buckets) { ws.Cell(r, 1).Value = b.Label; ws.Cell(r, 2).Value = b.Count; r++; }
+        r += 2;
+        ws.Cell(r, 1).Value = "Direction";
+        ws.Cell(r, 2).Value = "Passengers";
+        r++;
+        foreach (var d in s.ByDirection) { ws.Cell(r, 1).Value = DirectionName(d.Direction); ws.Cell(r, 2).Value = d.Count; r++; }
+        ws.Columns().AdjustToContents();
+        using var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        return ms.ToArray();
+    }
+
+    private static byte[] WordBytes(StatsResult s)
+    {
+        static void Para(WpBody body, string text, bool bold = false, int size = 22)
+        {
+            var p = new WpParagraph();
+            var run = new WpRun();
+            run.Append(new WpText(text ?? "") { Space = SpaceProcessingModeValues.Preserve });
+            run.RunProperties = new RunProperties(
+                new Bold() { Val = bold },
+                new FontSize() { Val = (size * 2).ToString() });
+            p.Append(run);
+            body.Append(p);
+        }
+
+        using var ms = new MemoryStream();
+        using (var doc = WordprocessingDocument.Create(ms, WordprocessingDocumentType.Document))
+        {
+            var main = doc.AddMainDocumentPart();
+            main.Document = new WpDocument(new WpBody());
+            var body = main.Document.Body!;
+
+            Para(body, "Passenger Report", bold: true, size: 32);
+            Para(body, $"Period: {PeriodName(s.Period)}", size: 22);
+            Para(body, $"Total Passengers: {s.Total}", bold: true, size: 24);
+            Para(body, "", size: 18);
+            Para(body, "Breakdown", bold: true, size: 26);
+            foreach (var b in s.Buckets)
+                Para(body, $"{b.Label}: {b.Count}", size: 22);
+            Para(body, "", size: 18);
+            Para(body, "By Direction", bold: true, size: 26);
+            foreach (var d in s.ByDirection)
+                Para(body, $"{DirectionName(d.Direction)}: {d.Count}", size: 22);
+            Para(body, $"Generated: {DateTime.UtcNow:g}", size: 18);
+
+            main.Document.Save();
+        }
+        return ms.ToArray();
+    }
+
+    private static byte[] PdfBytes(StatsResult s)
+    {
+        using var stream = new MemoryStream();
+        QuestPDF.Fluent.Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(40);
+                page.Content().Column(col =>
+                {
+                    col.Item().AlignCenter().Text("Passenger Report").FontSize(20).Bold();
+                    col.Item().AlignCenter().Text($"Period: {PeriodName(s.Period)}  |  Total: {s.Total} passengers").FontSize(10).FontColor(Colors.Grey.Darken1);
+                    col.Item().PaddingTop(14).Text("Breakdown").FontSize(13).Bold();
+                    col.Item().PaddingTop(4).Table(table =>
+                    {
+                        table.ColumnsDefinition(c => { c.RelativeColumn(2); c.RelativeColumn(1); });
+                        table.Header(h =>
+                        {
+                            h.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Bucket").FontSize(9).Bold();
+                            h.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Passengers").FontSize(9).Bold();
+                        });
+                        foreach (var b in s.Buckets)
+                        {
+                            table.Cell().Padding(4).Text(b.Label).FontSize(9);
+                            table.Cell().Padding(4).Text(b.Count.ToString()).FontSize(9);
+                        }
+                    });
+                    col.Item().PaddingTop(14).Text("By Direction").FontSize(13).Bold();
+                    col.Item().PaddingTop(4).Table(table =>
+                    {
+                        table.ColumnsDefinition(c => { c.RelativeColumn(2); c.RelativeColumn(1); });
+                        table.Header(h =>
+                        {
+                            h.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Direction").FontSize(9).Bold();
+                            h.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text("Passengers").FontSize(9).Bold();
+                        });
+                        foreach (var d in s.ByDirection)
+                        {
+                            table.Cell().Padding(4).Text(d.Direction).FontSize(9);
+                            table.Cell().Padding(4).Text(d.Count.ToString()).FontSize(9);
+                        }
+                    });
+                    col.Item().PaddingTop(14).AlignRight().Text($"Generated: {DateTime.UtcNow:g}").FontSize(8).FontColor(Colors.Grey.Darken1);
+                });
+            });
+        }).GeneratePdf(stream);
+        return stream.ToArray();
     }
 
     [HttpGet("history")]

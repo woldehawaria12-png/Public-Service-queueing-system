@@ -2,6 +2,7 @@
 @inject Api Api
 @inject AuthState Auth
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <PageTitle>የተሳፋሪ ሪፖርት</PageTitle>
 
@@ -21,8 +22,28 @@ else
             <h1 class="pr-title">📊 የተሳፋሪ ሪፖርት</h1>
             <p class="pr-subtitle">ዕለታዊ፣ ሳምንታዊ፣ ወርሃዊ እና ዓመታዊ የተሳፋሪ ብዛት</p>
         </div>
-        <button class="pr-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+        <div class="pr-header-actions">
+            <div class="pr-export-wrap">
+                <button class="pr-refresh" @onclick="() => showExport = !showExport" disabled="@exportBusy">
+                    @(exportBusy ? "…" : "⬇ አውርድ")
+                </button>
+                @if (showExport)
+                {
+                    <div class="pr-export-menu">
+                        <button @onclick='() => ExportAsync("pdf")'>📄 PDF</button>
+                        <button @onclick='() => ExportAsync("xlsx")'>📊 Excel</button>
+                        <button @onclick='() => ExportAsync("docx")'>📝 Word</button>
+                    </div>
+                }
+            </div>
+            <button class="pr-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+        </div>
     </div>
+
+    @if (!string.IsNullOrEmpty(exportError))
+    {
+        <div class="alert alert-danger py-2">@exportError</div>
+    }
 
     <!-- ===== Filters ===== -->
     <div class="pr-panel pr-filters">
@@ -145,6 +166,9 @@ else
     private string selectedBusId = "";
     private string selectedDirection = "";
     private bool loading = true;
+    private bool showExport;
+    private bool exportBusy;
+    private string exportError = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -170,6 +194,36 @@ else
         }
         catch { stats = null; }
         finally { loading = false; }
+    }
+
+    private async Task ExportAsync(string format)
+    {
+        if (exportBusy) return;
+        exportBusy = true;
+        exportError = "";
+        showExport = false;
+        try
+        {
+            var bytes = await Api.DownloadPassengerStatsAsync(format, period,
+                string.IsNullOrEmpty(selectedBusId) ? null : selectedBusId,
+                string.IsNullOrEmpty(selectedDirection) ? null : selectedDirection);
+            if (bytes is null || bytes.Length == 0)
+            {
+                exportError = "ሪፖርቱን ማውረድ አልተቻለም።";
+                return;
+            }
+            var ext = format == "xlsx" ? "xlsx" : format == "docx" ? "docx" : "pdf";
+            var mime = format == "xlsx"
+                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                : format == "docx"
+                    ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    : "application/pdf";
+            var stamp = DateTime.Now.ToString("yyyyMMdd-HHmm");
+            var fileName = $"passenger-report-{stamp}.{ext}";
+            await JS.InvokeVoidAsync("downloadFile", fileName, Convert.ToBase64String(bytes), mime);
+        }
+        catch { exportError = "ሪፖርቱን ማውረድ አልተቻለም።"; }
+        finally { exportBusy = false; }
     }
 
     private static string PeriodLabel(string p) => p switch
