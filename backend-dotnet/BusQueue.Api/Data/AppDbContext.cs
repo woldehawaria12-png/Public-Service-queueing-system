@@ -53,6 +53,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.SideNumber).HasColumnName("sideNumber").HasMaxLength(4);
             e.Property(x => x.PlateNumber).HasColumnName("plateNumber");
             e.Property(x => x.BusType).HasColumnName("busType").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Direction).HasColumnName("direction").HasMaxLength(10);
             e.Property(x => x.Route).HasColumnName("route");
             e.Property(x => x.Capacity).HasColumnName("capacity");
             e.Property(x => x.DriverFullName).HasColumnName("driverFullName");
