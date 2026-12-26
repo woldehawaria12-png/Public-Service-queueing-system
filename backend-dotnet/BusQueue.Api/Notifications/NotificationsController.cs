@@ -9,7 +9,7 @@ namespace BusQueue.Api.Notifications;
 [ApiController]
 [Route("api/notifications")]
 [Authorize]
-[RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+[RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
 public class NotificationsController : ControllerBase
 {
     private readonly AppDbContext _db;

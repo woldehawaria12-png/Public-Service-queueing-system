@@ -572,7 +572,7 @@ public class Api
 
     // ---------- Supervisor ----------
 
-    public async Task<List<QueueEntry>> GetSupervisorQueuesAsync(string busId, string? date = null)
+    public async Task<List<QueueEntry>> GetSiteAdminQueuesAsync(string busId, string? date = null)
     {
         var url = $"supervisor/queues?busId={busId}" + (string.IsNullOrEmpty(date) ? "" : $"&date={date}");
         var res = await _http.GetFromJsonAsync<List<QueueEntry>>(url, _json);

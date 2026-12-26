@@ -18,16 +18,16 @@ namespace BusQueue.Api.Complaints;
 public class ComplaintsController : ControllerBase
 {
     private static readonly UserRole[] AllRoles =
-        { UserRole.PASSENGER, UserRole.DRIVER, UserRole.SUPERVISOR, UserRole.COMPLAINTS_OFFICER, UserRole.COMPLAINTS_MANAGER, UserRole.ORG_HEAD };
+        { UserRole.PASSENGER, UserRole.DRIVER, UserRole.SITE_ADMIN, UserRole.COMPLAINTS_OFFICER, UserRole.COMPLAINTS_MANAGER, UserRole.ORG_HEAD };
     private static readonly UserRole[] ManagerRoles = { UserRole.COMPLAINTS_MANAGER };
-    private static readonly UserRole[] InvestigatorRoles = { UserRole.SUPERVISOR, UserRole.COMPLAINTS_OFFICER, UserRole.COMPLAINTS_MANAGER };
-    private static readonly UserRole[] StaffRoles = { UserRole.COMPLAINTS_MANAGER, UserRole.COMPLAINTS_OFFICER, UserRole.SUPERVISOR, UserRole.ORG_HEAD, UserRole.DRIVER };
+    private static readonly UserRole[] InvestigatorRoles = { UserRole.SITE_ADMIN, UserRole.COMPLAINTS_OFFICER, UserRole.COMPLAINTS_MANAGER };
+    private static readonly UserRole[] StaffRoles = { UserRole.COMPLAINTS_MANAGER, UserRole.COMPLAINTS_OFFICER, UserRole.SITE_ADMIN, UserRole.ORG_HEAD, UserRole.DRIVER };
 
     private static readonly Dictionary<UserRole, ComplaintStatus[]> StatusPermissions = new()
     {
         [UserRole.COMPLAINTS_MANAGER] = new[] { ComplaintStatus.UNDER_REVIEW, ComplaintStatus.ACCEPTED, ComplaintStatus.REJECTED, ComplaintStatus.ASSIGNED, ComplaintStatus.ESCALATED, ComplaintStatus.RESOLVED, ComplaintStatus.CLOSED, ComplaintStatus.RETURNED_FOR_REVISION, ComplaintStatus.AWAITING_PASSENGER_INFORMATION },
         [UserRole.ORG_HEAD] = new[] { ComplaintStatus.ESCALATED, ComplaintStatus.RESOLVED, ComplaintStatus.CLOSED, ComplaintStatus.RETURNED_FOR_REVISION },
-        [UserRole.SUPERVISOR] = new[] { ComplaintStatus.UNDER_INVESTIGATION, ComplaintStatus.INVESTIGATION_COMPLETED, ComplaintStatus.AWAITING_DRIVER_RESPONSE },
+        [UserRole.SITE_ADMIN] = new[] { ComplaintStatus.UNDER_INVESTIGATION, ComplaintStatus.INVESTIGATION_COMPLETED, ComplaintStatus.AWAITING_DRIVER_RESPONSE },
         [UserRole.COMPLAINTS_OFFICER] = new[] { ComplaintStatus.UNDER_INVESTIGATION, ComplaintStatus.INVESTIGATION_COMPLETED, ComplaintStatus.AWAITING_DRIVER_RESPONSE, ComplaintStatus.RETURNED_FOR_REVISION }
     };
 
@@ -89,7 +89,7 @@ public class ComplaintsController : ControllerBase
     // ---------- Categories ----------
 
     [HttpGet("categories")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
     public async Task<IActionResult> Categories(CancellationToken ct)
     {
         var cats = await _db.ComplaintCategories.Where(c => c.Active).OrderBy(c => c.Name).ToListAsync(ct);
@@ -275,13 +275,13 @@ public class ComplaintsController : ControllerBase
     // ---------- Staff ----------
 
     [HttpGet("summary")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
     public async Task<IActionResult> Summary(CancellationToken ct)
     {
         var role = Role;
         var query = _db.Complaints.AsQueryable();
         if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == AuthUser.Id);
-        else if (role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER)
+        else if (role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER)
             query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
         else if (role == UserRole.PASSENGER) query = query.Where(c => c.PassengerId == AuthUser.Id);
 
@@ -307,7 +307,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpGet]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
     public async Task<IActionResult> List([FromQuery] string? status, [FromQuery] string? categoryId, [FromQuery] string? busId, CancellationToken ct)
     {
         var role = Role;
@@ -319,7 +319,7 @@ public class ComplaintsController : ControllerBase
         if (Guid.TryParse(busId, out var bid)) query = query.Where(c => c.BusId == bid);
 
         if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == AuthUser.Id);
-        else if (role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER)
+        else if (role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER)
             query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
 
         var rows = await query.OrderByDescending(c => c.CreatedAt).Take(200).ToListAsync(ct);
@@ -327,7 +327,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
     public async Task<IActionResult> GetOne(Guid id, CancellationToken ct)
     {
         var complaint = await WithIncludes().FirstOrDefaultAsync(c => c.Id == id, ct);
@@ -348,7 +348,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    [RequireRoles("COMPLAINTS_MANAGER", "ORG_HEAD", "SUPERVISOR", "COMPLAINTS_OFFICER")]
+    [RequireRoles("COMPLAINTS_MANAGER", "ORG_HEAD", "SITE_ADMIN", "COMPLAINTS_OFFICER")]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateStatusRequest dto, CancellationToken ct)
     {
         if (!Enum.TryParse<ComplaintStatus>(dto.Status, true, out var target))
@@ -389,7 +389,7 @@ public class ComplaintsController : ControllerBase
         if (!Guid.TryParse(dto.AssigneeId, out var assigneeId)) return BadRequest(new { message = "Invalid assigneeId." });
         var assignee = await _db.Users.FirstOrDefaultAsync(u => u.Id == assigneeId, ct);
         if (assignee is null || assignee.Status != UserStatus.ACTIVE) return BadRequest(new { message = "Assignee not found or inactive." });
-        if (!InvestigatorRoles.Contains(assignee.Role)) return BadRequest(new { message = "Assignee must be a supervisor, complaints officer, or manager." });
+        if (!InvestigatorRoles.Contains(assignee.Role)) return BadRequest(new { message = "Assignee must be a SITE_ADMIN, complaints officer, or manager." });
 
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
@@ -445,12 +445,12 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/investigation")]
-    [RequireRoles("SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER")]
+    [RequireRoles("SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER")]
     public async Task<IActionResult> Investigation(Guid id, [FromBody] InvestigationRequest dto, CancellationToken ct)
     {
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
-        if (Role is UserRole.SUPERVISOR or UserRole.COMPLAINTS_OFFICER && complaint.AssignedToId != AuthUser.Id)
+        if (Role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER && complaint.AssignedToId != AuthUser.Id)
             return StatusCode(403, new { message = "This complaint is not assigned to you." });
 
         var submit = dto.Submit is bool b ? b : string.Equals(dto.Submit?.ToString(), "SUBMITTED", StringComparison.OrdinalIgnoreCase);
@@ -552,7 +552,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/attachments")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
     public async Task<IActionResult> AddAttachment(Guid id, IFormFile? file, CancellationToken ct)
     {
         if (file is null || file.Length == 0) return BadRequest(new { message = "No file uploaded." });
@@ -579,7 +579,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpGet("reports/export")]
-    [RequireRoles("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD")]
+    [RequireRoles("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD")]
     public async Task<IActionResult> ExportReport([FromQuery] string format, [FromQuery] string? from, [FromQuery] string? to, CancellationToken ct)
     {
         if (format is not ("csv" or "pdf")) return BadRequest(new { message = "format must be csv or pdf." });

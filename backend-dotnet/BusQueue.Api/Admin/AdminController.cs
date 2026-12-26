@@ -32,7 +32,7 @@ public class AdminController : ControllerBase
     [HttpPost("users")]
     public async Task<IActionResult> CreateUser([FromBody] CreateStaffRequest dto, CancellationToken ct)
     {
-        if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role)) role = UserRole.SUPERVISOR;
+        if (!Enum.TryParse<UserRole>(dto.Role, ignoreCase: true, out var role)) role = UserRole.SITE_ADMIN;
         if (role == UserRole.PASSENGER) return BadRequest(new { message = "Invalid role." });
         var phone = dto.Phone?.Trim() ?? "";
         if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^\d{8}$"))

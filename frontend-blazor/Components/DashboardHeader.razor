@@ -12,7 +12,7 @@
     </nav>
     <div class="fb-topbar-right">
         <InstallButton />
-        @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN", "SUPER_ADMIN", "SITE_ADMIN"))
+        @if (Auth.HasRole("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN", "SUPER_ADMIN", "SITE_ADMIN"))
         {
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔@if (unread > 0) { <span class="fb-bell-badge">@unread</span> }</NavLink>
             <NavLink class="fb-topnav-item" href="announcements" title="ማስታወቂያዎች">📢</NavLink>
@@ -106,7 +106,7 @@
                 <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አዲስ አቤቱታ</NavLink>
                 <NavLink class="fb-drawer-item" href="complaints/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታ ክትትል</NavLink>
             }
-            @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+            @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
             {
                 <div class="fb-side-group-title">አቤቱታ ሥራ</div>
                 <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የአቤቱታ ጉዳዮች</NavLink>
@@ -116,19 +116,19 @@
                 }
             }
 
-            @if (Auth.HasRole("SUPERVISOR", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER", "RECORD_OFFICER"))
+            @if (Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER", "RECORD_OFFICER"))
             {
                 <div class="fb-side-group-title">ሥራ ክፍል</div>
-                @if (Auth.HasRole("SUPERVISOR", "ADMIN"))
+                @if (Auth.HasRole("SITE_ADMIN", "ADMIN"))
                 {
-                    <NavLink class="fb-drawer-item" href="supervisor" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የወረፋ ሰሌዳ</NavLink>
-                    <NavLink class="fb-drawer-item" href="supervisor/reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት</NavLink>
+                    <NavLink class="fb-drawer-item" href="SITE_ADMIN" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የወረፋ ሰሌዳ</NavLink>
+                    <NavLink class="fb-drawer-item" href="SITE_ADMIN/reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት</NavLink>
                 }
                 @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
                 {
                     <NavLink class="fb-drawer-item" href="admin/public-service-reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርቶች አስተዳደር</NavLink>
                 }
-                @if (Auth.HasRole("ORG_HEAD", "ADMIN", "SUPERVISOR"))
+                @if (Auth.HasRole("ORG_HEAD", "ADMIN", "SITE_ADMIN"))
                 {
                     <NavLink class="fb-drawer-item" href="passenger-report" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የተሳፋሪ ሪፖርት</NavLink>
                 }
@@ -274,7 +274,6 @@
         "SITE_ADMIN" => "የቦታ አስተዳዳሪ",
         "PASSENGER" => "ተሳፋሪ",
         "DRIVER" => "ሾፌር",
-        "SUPERVISOR" => "ተቆጣጣሪ",
         "COMPLAINTS_OFFICER" => "የቅሬታ ኦፊሰር",
         "COMPLAINTS_MANAGER" => "የቅሬታ ሥራ አስኪያጅ",
         "ORG_HEAD" => "የድርጅት ሀላፊ",

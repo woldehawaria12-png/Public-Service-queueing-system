@@ -1,10 +1,10 @@
-@page "/supervisor/reports"
+@page "/SITE_ADMIN/reports"
 @inject Api Api
 @inject AuthState Auth
 
 <PageTitle>ሪፖርት</PageTitle>
 
-@if (!Auth.HasRole("SUPERVISOR", "ADMIN"))
+@if (!Auth.HasRole("SITE_ADMIN", "ADMIN"))
 {
     <p class="text-muted">ይህ ገጽ ለተቆጣጣሪዎች ብቻ ነው።</p>
 }

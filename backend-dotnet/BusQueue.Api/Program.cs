@@ -158,6 +158,8 @@ using (var scope = app.Services.CreateScope())
         ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""direction"" text NULL;");
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""assignedBusId"" uuid NULL;");
+    db.Database.ExecuteSqlRaw(@"
+        UPDATE ""User"" SET ""role"" = 'SITE_ADMIN', ""updatedAt"" = now() WHERE ""role"" = 'SUPERVISOR';");
 
     // Seed the default SUPER_ADMIN account (static, created once).
     var superPhone = Environment.GetEnvironmentVariable("SUPER_ADMIN_PHONE") ?? "90000000";

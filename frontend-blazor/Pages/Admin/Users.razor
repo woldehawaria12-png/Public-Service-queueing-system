@@ -50,7 +50,7 @@ else
                         <div class="col-md-6">
                             <label class="form-label users-label" for="uf-role">ሚና <span class="text-danger">*</span></label>
                             <select id="uf-role" class="form-select" @bind="form.role">
-                                <option value="SUPERVISOR">ተቆጣጣሪ</option>
+                                <option value="SITE_ADMIN">የቦታ አስተዳዳሪ</option>
                                 <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
                                 <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
                                 <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
@@ -82,7 +82,7 @@ else
             <span class="users-toolbar-label">ሚና ማጣሪያ፦</span>
             <select class="form-select users-role-filter" @bind="roleFilter" @bind:after="OnFilterChanged">
                 <option value="">ሁሉም ሚናዎች</option>
-                <option value="SUPERVISOR">ተቆጣጣሪ</option>
+                <option value="SITE_ADMIN">የቦታ አስተዳዳሪ</option>
                 <option value="COMPLAINTS_OFFICER">የቅሬታ ኦፊሰር</option>
                 <option value="COMPLAINTS_MANAGER">የቅሬታ ሥራ አስኪያጅ</option>
                 <option value="ORG_HEAD">የድርጅት ሀላፊ</option>
@@ -173,7 +173,7 @@ else
 
 @code {
     private List<StaffUser> users = new();
-    private (string fullName, string phone, string organization, string role) form = ("", "", "", "SUPERVISOR");
+    private (string fullName, string phone, string organization, string role) form = ("", "", "", "SITE_ADMIN");
     private bool busy;
     private bool formOpen;
     private string error = "";
@@ -241,7 +241,7 @@ else
 
     private void ResetForm()
     {
-        form = ("", "", "", "SUPERVISOR");
+        form = ("", "", "", "SITE_ADMIN");
         editingId = null;
         error = ""; message = "";
     }
@@ -297,7 +297,7 @@ else
 
     private static string RoleLabel(string role) => role switch
     {
-        "SUPERVISOR" => "ተቆጣጣሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
+        "SITE_ADMIN" => "የቦታ አስተዳዳሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
         "ORG_HEAD" => "ሀላፊ", "RECORD_OFFICER" => "መዝገብ ኦፊሰር", "DRIVER" => "ሾፌር", "ADMIN" => "አስተዳዳሪ", "PASSENGER" => "ተሳፋሪ",
         _ => role
     };

@@ -5,7 +5,7 @@
 
 <PageTitle>የአቤቱታ ጉዳዮች</PageTitle>
 
-@if (!Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SUPERVISOR", "ORG_HEAD", "DRIVER"))
+@if (!Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
 {
     <p class="text-muted">ይህ ገጽ ለስታፍ ብቻ ነው።</p>
 }
@@ -131,7 +131,7 @@ else
 
                         @* ---------- Action panels ---------- *@
 
-                        @if (Auth.HasRole("COMPLAINTS_MANAGER", "ORG_HEAD", "SUPERVISOR", "COMPLAINTS_OFFICER") && StatusOptionsForRole().Length > 0)
+                        @if (Auth.HasRole("COMPLAINTS_MANAGER", "ORG_HEAD", "SITE_ADMIN", "COMPLAINTS_OFFICER") && StatusOptionsForRole().Length > 0)
                         {
                             <hr />
                             <h6>ሁኔታ ዘምን</h6>
@@ -183,7 +183,7 @@ else
                             <button class="btn btn-primary btn-sm mt-2" disabled="@(busy || driverExplanation.Length < 5)" @onclick="SubmitDriverResponse">መልስ አስገባ</button>
                         }
 
-                        @if (Auth.HasRole("SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER"))
+                        @if (Auth.HasRole("SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER"))
                         {
                             <hr />
                             <h6>ምርመራ</h6>
@@ -227,7 +227,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         await Load();
-        try { investigators = await Api.GetAdminUsersAsync(); investigators = investigators.Where(u => u.Role is "SUPERVISOR" or "COMPLAINTS_OFFICER" or "COMPLAINTS_MANAGER").ToList(); } catch { }
+        try { investigators = await Api.GetAdminUsersAsync(); investigators = investigators.Where(u => u.Role is "SITE_ADMIN" or "COMPLAINTS_OFFICER" or "COMPLAINTS_MANAGER").ToList(); } catch { }
     }
 
     private async Task Load()
@@ -250,7 +250,7 @@ else
     {
         "COMPLAINTS_MANAGER" => new[] { "UNDER_REVIEW", "ACCEPTED", "REJECTED", "ESCALATED", "RESOLVED", "CLOSED", "RETURNED_FOR_REVISION", "AWAITING_PASSENGER_INFORMATION" },
         "ORG_HEAD" => new[] { "ESCALATED", "RESOLVED", "CLOSED", "RETURNED_FOR_REVISION" },
-        "SUPERVISOR" => new[] { "UNDER_INVESTIGATION", "INVESTIGATION_COMPLETED", "AWAITING_DRIVER_RESPONSE" },
+        "SITE_ADMIN" => new[] { "UNDER_INVESTIGATION", "INVESTIGATION_COMPLETED", "AWAITING_DRIVER_RESPONSE" },
         "COMPLAINTS_OFFICER" => new[] { "UNDER_INVESTIGATION", "INVESTIGATION_COMPLETED", "AWAITING_DRIVER_RESPONSE", "RETURNED_FOR_REVISION" },
         _ => Array.Empty<string>()
     };
@@ -347,7 +347,7 @@ else
 
     private static string RoleLabel(string role) => role switch
     {
-        "SUPERVISOR" => "ተቆጣጣሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
+        "SITE_ADMIN" => "የቦታ አስተዳዳሪ", "COMPLAINTS_OFFICER" => "ኦፊሰር", "COMPLAINTS_MANAGER" => "ሥራ አስኪያጅ",
         _ => role
     };
 }

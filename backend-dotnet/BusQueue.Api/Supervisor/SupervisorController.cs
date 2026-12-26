@@ -9,17 +9,29 @@ namespace BusQueue.Api.Supervisor;
 [ApiController]
 [Route("api/supervisor")]
 [Authorize]
-[RequireRoles("SUPERVISOR", "ADMIN")]
+[RequireRoles("SITE_ADMIN", "ADMIN")]
 public class SupervisorController : ControllerBase
 {
     private readonly AppDbContext _db;
     public SupervisorController(AppDbContext db) => _db = db;
+
+    private AuthUser AuthUser => CurrentUser.From(HttpContext)!;
+
+    private async Task<Guid?> AssignedBusIdAsync(CancellationToken ct)
+    {
+        if (AuthUser.Role != "SITE_ADMIN") return null;
+        var user = await _db.Users.FindAsync(new object[] { AuthUser.Id }, ct);
+        return user?.AssignedBusId;
+    }
 
     [HttpGet("queues")]
     public async Task<IActionResult> ListQueues([FromQuery] string busId, [FromQuery] string? date, CancellationToken ct)
     {
         if (!Guid.TryParse(busId, out var bid))
             return BadRequest(new { message = "busId query parameter is required." });
+        var assigned = await AssignedBusIdAsync(ct);
+        if (assigned is not null && assigned.Value != bid)
+            return StatusCode(403, new { message = "You can only view your assigned bus." });
         var serviceDate = string.IsNullOrEmpty(date)
             ? DateOnly.FromDateTime(DateTime.UtcNow)
             : DateOnly.Parse(date);
@@ -44,6 +56,9 @@ public class SupervisorController : ControllerBase
             return BadRequest(new { message = "Invalid status." });
         var queue = await _db.Queues.FindAsync(new object[] { id }, ct);
         if (queue is null) return NotFound(new { message = "Queue entry not found." });
+        var assigned = await AssignedBusIdAsync(ct);
+        if (assigned is not null && queue.BusId != assigned.Value)
+            return StatusCode(403, new { message = "You can only manage your assigned bus." });
         if (queue.Status is QueueStatus.BOARDED or QueueStatus.CANCELLED)
             return BadRequest(new { message = $"Cannot change status of a {queue.Status.ToString().ToLowerInvariant()} entry." });
 
@@ -80,7 +95,10 @@ public class SupervisorController : ControllerBase
         };
 
         var query = _db.Queues.Where(q => q.ServiceDate >= from && q.ServiceDate <= today);
-        if (!string.IsNullOrEmpty(busId) && Guid.TryParse(busId, out var bid))
+        var assigned = await AssignedBusIdAsync(ct);
+        if (assigned is not null)
+            query = query.Where(q => q.BusId == assigned.Value);
+        else if (!string.IsNullOrEmpty(busId) && Guid.TryParse(busId, out var bid))
             query = query.Where(q => q.BusId == bid);
 
         var queues = await query

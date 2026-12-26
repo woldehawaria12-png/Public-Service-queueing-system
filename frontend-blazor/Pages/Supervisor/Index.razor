@@ -1,10 +1,10 @@
-@page "/supervisor"
+@page "/SITE_ADMIN"
 @inject Api Api
 @inject AuthState Auth
 
 <PageTitle>የወረፋ ሰሌዳ</PageTitle>
 
-@if (!Auth.HasRole("SUPERVISOR", "ADMIN"))
+@if (!Auth.HasRole("SITE_ADMIN", "ADMIN"))
 {
     <p class="text-muted">ይህ ገጽ ለተቆጣጣሪዎች ብቻ ነው።</p>
 }
@@ -72,12 +72,15 @@ else
     protected override async Task OnInitializedAsync()
     {
         try { buses = await Api.GetBusesAsync(); } catch { }
+        if (Auth.Role == "SITE_ADMIN" && !string.IsNullOrEmpty(Auth.Current?.User.AssignedBusId))
+            selectedBusId = Auth.Current.User.AssignedBusId;
+        await Load();
     }
 
     private async Task Load()
     {
         if (string.IsNullOrEmpty(selectedBusId)) { queues = new(); return; }
-        try { queues = await Api.GetSupervisorQueuesAsync(selectedBusId, selectedDate?.ToString("yyyy-MM-dd")); }
+        try { queues = await Api.GetSiteAdminQueuesAsync(selectedBusId, selectedDate?.ToString("yyyy-MM-dd")); }
         catch { queues = new(); }
     }
 

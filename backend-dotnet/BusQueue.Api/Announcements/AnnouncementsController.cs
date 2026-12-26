@@ -24,7 +24,7 @@ public class AnnouncementsController : ControllerBase
     private AuthUser AuthUser => CurrentUser.From(HttpContext)!;
 
     [HttpGet]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
     public async Task<IActionResult> List(CancellationToken ct)
     {
         var userId = AuthUser.Id;
@@ -49,7 +49,7 @@ public class AnnouncementsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/like")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
     public async Task<IActionResult> Like(Guid id, CancellationToken ct)
     {
         var exists = await _db.Announcements.AnyAsync(a => a.Id == id && a.Active, ct);
@@ -78,7 +78,7 @@ public class AnnouncementsController : ControllerBase
     }
 
     [HttpGet("{id:guid}/comments")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
     public async Task<IActionResult> Comments(Guid id, CancellationToken ct)
     {
         var rows = await _db.AnnouncementComments
@@ -97,7 +97,7 @@ public class AnnouncementsController : ControllerBase
     }
 
     [HttpDelete("comments/{commentId:guid}")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
     public async Task<IActionResult> DeleteComment(Guid commentId, CancellationToken ct)
     {
         var comment = await _db.AnnouncementComments.FindAsync(new object[] { commentId }, ct);
@@ -111,7 +111,7 @@ public class AnnouncementsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/comments")]
-    [RequireRoles("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN")]
     public async Task<IActionResult> AddComment(Guid id, [FromBody] AddCommentRequest dto, CancellationToken ct)
     {
         var text = dto.Text?.Trim() ?? "";
@@ -137,7 +137,7 @@ public class AnnouncementsController : ControllerBase
     }
 
     [HttpPost]
-    [RequireRoles("ORG_HEAD", "SUPERVISOR", "DRIVER")]
+    [RequireRoles("ORG_HEAD", "SITE_ADMIN", "DRIVER")]
     public async Task<IActionResult> Create([FromBody] CreateAnnouncementRequest dto, CancellationToken ct)
     {
         var title = dto.Title?.Trim() ?? "";

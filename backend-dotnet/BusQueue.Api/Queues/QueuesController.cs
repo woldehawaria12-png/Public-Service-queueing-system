@@ -166,17 +166,19 @@ public class QueuesController : ControllerBase
     }
 
     [HttpGet("stats")]
-    [RequireRoles("ORG_HEAD", "ADMIN", "SUPERVISOR")]
+    [RequireRoles("ORG_HEAD", "ADMIN", "SITE_ADMIN")]
     public async Task<IActionResult> Stats([FromQuery] string? period, [FromQuery] string? busId, [FromQuery] string? direction, CancellationToken ct)
     {
+        busId = await EffectiveBusIdAsync(busId, ct);
         var stats = await ComputeStatsAsync(period, busId, direction, ct);
         return Ok(stats);
     }
 
     [HttpGet("stats/export")]
-    [RequireRoles("ORG_HEAD", "ADMIN", "SUPERVISOR")]
+    [RequireRoles("ORG_HEAD", "ADMIN", "SITE_ADMIN")]
     public async Task<IActionResult> ExportStats([FromQuery] string? format, [FromQuery] string? period, [FromQuery] string? busId, [FromQuery] string? direction, CancellationToken ct)
     {
+        busId = await EffectiveBusIdAsync(busId, ct);
         var stats = await ComputeStatsAsync(period, busId, direction, ct);
         var f = (format ?? "pdf").Trim().ToLowerInvariant();
         var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmm");
@@ -214,6 +216,17 @@ public class QueuesController : ControllerBase
         public int Total { get; set; }
         public List<StatBucket> Buckets { get; set; } = new();
         public List<StatDir> ByDirection { get; set; } = new();
+    }
+
+    private async Task<string?> EffectiveBusIdAsync(string? busId, CancellationToken ct)
+    {
+        var user = CurrentUser.From(HttpContext);
+        if (user?.Role == "SITE_ADMIN")
+        {
+            var u = await _db.Users.FindAsync(new object[] { user.Id }, ct);
+            return u?.AssignedBusId?.ToString();
+        }
+        return busId;
     }
 
     private async Task<StatsResult> ComputeStatsAsync(string? period, string? busId, string? direction, CancellationToken ct)
