@@ -2,7 +2,14 @@
 
 @if (!hidden)
 {
-    <button class="fb-topnav-item fb-install-btn" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ">⬇</button>
+    @if (Floating)
+    {
+        <button class="fb-install-float" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ" aria-label="Install app">⬇</button>
+    }
+    else
+    {
+        <button class="fb-topnav-item fb-install-btn" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ">⬇</button>
+    }
 }
 
 @if (showHelp)
@@ -46,6 +53,8 @@
 }
 
 @code {
+    [Parameter] public bool Floating { get; set; }
+
     private bool hidden;
     private bool showHelp;
     private bool isIOS;
