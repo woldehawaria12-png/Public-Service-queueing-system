@@ -70,7 +70,7 @@ public class RequireRolesAttribute : Attribute, IAsyncAuthorizationFilter
             context.Result = new Microsoft.AspNetCore.Mvc.UnauthorizedResult();
             return Task.CompletedTask;
         }
-        if (user.Role == "ADMIN") return Task.CompletedTask;
+        if (user.Role == "ADMIN" || user.Role == "SUPER_ADMIN") return Task.CompletedTask;
         if (_roles.Length > 0 && !_roles.Contains(user.Role))
         {
             context.Result = new Microsoft.AspNetCore.Mvc.ForbidResult();

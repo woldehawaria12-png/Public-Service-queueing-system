@@ -1,0 +1,157 @@
+@page "/super-admin"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>ልዩ አስተዳዳሪ</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+    <p class="text-muted">እባክዎ ይግቡ።</p>
+}
+else if (!Auth.HasRole("SUPER_ADMIN", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለልዩ አስተዳዳሪዎች ብቻ ነው።</p>
+}
+else
+{
+<div class="sa-wrap">
+    <div class="sa-header">
+        <div>
+            <h1 class="sa-title">🛡️ ልዩ አስተዳዳሪ</h1>
+            <p class="sa-subtitle">የቦታ አስተዳዳሪዎችን ፍጠር እና ለአውቶቡስ ይመድባቸው</p>
+        </div>
+        <button class="sa-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+    </div>
+
+    <!-- ===== Create form ===== -->
+    <div class="sa-panel">
+        <h2 class="sa-panel-title">➕ አዲስ የቦታ አስተዳዳሪ ፍጠር</h2>
+        <div class="sa-form">
+            <div class="sa-field">
+                <label>ሙሉ ስም</label>
+                <input class="form-control" @bind="form.fullName" placeholder="ስም እና የአባት ስም" />
+            </div>
+            <div class="sa-field">
+                <label>PSTS መታወቂያ (8 አሃዝ)</label>
+                <input class="form-control" @bind="form.phone" placeholder="80123456" maxlength="8" />
+            </div>
+            <div class="sa-field">
+                <label>የይለፍ ቃል</label>
+                <input class="form-control" type="password" @bind="form.password" placeholder="ቢያንስ 8 ቁምፊዎች" />
+            </div>
+            <div class="sa-field">
+                <label>ድርጅት (አማራጭ)</label>
+                <input class="form-control" @bind="form.organization" placeholder="ድርጅት ስም" />
+            </div>
+            <div class="sa-field">
+                <label>አውቶቡስ ይምረጡ *</label>
+                <select class="form-select" @bind="form.busId">
+                    <option value="">— አውቶቡር ምረጥ —</option>
+                    @foreach (var b in buses.OrderBy(b => b.SideNumber))
+                    {
+                        <option value="@b.Id">@b.Name (@b.SideNumber) — @b.Route</option>
+                    }
+                </select>
+            </div>
+            <button class="sa-create-btn" @onclick="Create" disabled="@(busy || string.IsNullOrWhiteSpace(form.busId))">
+                @(busy ? "…" : "✅ ፍጠር")
+            </button>
+        </div>
+        @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-2 mb-0">@error</div> }
+        @if (!string.IsNullOrEmpty(success)) { <div class="alert alert-success mt-2 mb-0">@success</div> }
+    </div>
+
+    <!-- ===== Site admins list ===== -->
+    <div class="sa-panel">
+        <h2 class="sa-panel-title">👥 የቦታ አስተዳዳሪዎች (@admins.Count)</h2>
+        @if (admins.Count == 0)
+        {
+            <div class="sa-empty">ምንም የቦታ አስተዳዳሪ አልተፈጠረም</div>
+        }
+        else
+        {
+            <div class="sa-table-wrap">
+                <table class="sa-table">
+                    <thead>
+                        <tr>
+                            <th>ሙሉ ስም</th>
+                            <th>PSTS</th>
+                            <th>አውቶቡስ</th>
+                            <th>ሁኔታ</th>
+                            <th class="text-end">ተግባራዊ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in admins)
+                        {
+                            <tr>
+                                <td><strong>@a.FullName</strong></td>
+                                <td>@a.Phone</td>
+                                <td>@(a.BusName is null ? "—" : $"{a.BusName} ({a.BusSideNumber})")</td>
+                                <td><span class="badge @(a.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@(a.Status == "ACTIVE" ? "ንቁ" : "ታግዷል")</span></td>
+                                <td class="text-end">
+                                    <button class="sa-toggle" @onclick="() => ToggleStatus(a)">
+                                        @(a.Status == "ACTIVE" ? "⛔ አቦዝን" : "✅ አንቃ")
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+}
+
+@code {
+    private List<Bus> buses = new();
+    private List<SiteAdmin> admins = new();
+    private bool loading = true;
+    private bool busy;
+    private string error = "";
+    private string success = "";
+    private (string fullName, string phone, string password, string organization, string busId) form = ("", "", "", "", "");
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("login"); return; }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            buses = await Api.GetBusesAsync();
+            admins = await Api.GetSiteAdminsAsync();
+        }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private async Task Create()
+    {
+        if (busy) return;
+        busy = true; error = ""; success = "";
+        var (ok, err) = await Api.CreateSiteAdminAsync(form.fullName, form.phone, form.password, form.organization, form.busId);
+        if (ok)
+        {
+            success = "የቦታ አስተዳዳሪው ተፈጥሯል።";
+            form = ("", "", "", "", "");
+            await Load();
+        }
+        else error = err;
+        busy = false;
+    }
+
+    private async Task ToggleStatus(SiteAdmin a)
+    {
+        var newStatus = a.Status == "ACTIVE" ? "INACTIVE" : "ACTIVE";
+        var (ok, err) = await Api.UpdateSiteAdminAsync(a.Id, status: newStatus);
+        if (!ok) error = err;
+        await Load();
+    }
+}

@@ -1,0 +1,182 @@
+@page "/site-admin"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>የኔ አውቶቡስ</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+    <p class="text-muted">እባክዎ ይግቡ።</p>
+}
+else if (!Auth.HasRole("SITE_ADMIN", "SUPER_ADMIN", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለየቦታ አስተዳዳሪዎች ብቻ ነው።</p>
+}
+else
+{
+<div class="sb-wrap">
+    <div class="sb-header">
+        <div>
+            <h1 class="sb-title">🚌 የኔ አውቶቡስ ሰሌዳ</h1>
+            <p class="sb-subtitle">የተመደበልዎት አውቶቡር የዛሬ ወረፋ እና ሁኔታ አስተዳደር</p>
+        </div>
+        <button class="sb-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+    </div>
+
+    @if (loading)
+    {
+        <div class="sb-loading">በመጫን ላይ…</div>
+    }
+    else if (bus is null)
+    {
+        <div class="sb-panel"><div class="sb-empty">⚠️ ምንም አውቶቡር አልተመደበልዎትም። እባክዎ ልዩ አስተዳዳሪዎን ያነጋግሩ።</div></div>
+    }
+    else
+    {
+        <!-- ===== Bus info ===== -->
+        <div class="sb-bus-card">
+            <div class="sb-bus-main">
+                <div class="sb-bus-name">@bus.Name <span class="sb-bus-side">@bus.SideNumber</span></div>
+                <div class="sb-bus-meta">
+                    <span>🛣️ @bus.Route</span>
+                    <span>🔢 @bus.PlateNumber</span>
+                    @if (!string.IsNullOrEmpty(bus.Direction)) { <span>🧭 @DirectionLabel(bus.Direction)</span> }
+                    <span>🪑 @bus.Capacity አቅም</span>
+                </div>
+            </div>
+            <div class="sb-bus-stats">
+                <div class="sb-stat"><span class="sb-stat-value waiting">@waiting</span><span class="sb-stat-label">በመጠባበቅ</span></div>
+                <div class="sb-stat"><span class="sb-stat-value boarded">@boarded</span><span class="sb-stat-label">የተሳፈሩ</span></div>
+                <div class="sb-stat"><span class="sb-stat-value cancelled">@cancelled</span><span class="sb-stat-label">የተሰረዙ</span></div>
+            </div>
+        </div>
+
+        <!-- ===== Queue ===== -->
+        <div class="sb-panel">
+            <div class="sb-panel-header">
+                <h2>የዛሬ ወረፋ (@queues.Count)</h2>
+            </div>
+            @if (queues.Count == 0)
+            {
+                <div class="sb-empty">ዛሬ ምንም ተሳፋሪ አልተመዘገበም</div>
+            }
+            else
+            {
+                <div class="sb-table-wrap">
+                    <table class="sb-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>ተሳፋሪ</th>
+                                <th>ድርጅት</th>
+                                <th>ሁኔታ</th>
+                                <th>ሰዓት</th>
+                                <th class="text-end">እርምጃ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var q in queues.OrderBy(q => q.QueueNumber))
+                            {
+                                <tr>
+                                    <td><strong>#@q.QueueNumber</strong></td>
+                                    <td>@(q.Passenger?.FullName ?? "—")</td>
+                                    <td>@(string.IsNullOrEmpty(q.Passenger?.Organization) ? "—" : q.Passenger.Organization)</td>
+                                    <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
+                                    <td>@FormatTime(q.CreatedAt)</td>
+                                    <td class="text-end">
+                                        @if (q.Status == "WAITING" || q.Status == "BOARDING")
+                                        {
+                                            @if (q.Status == "WAITING")
+                                            {
+                                                <button class="sb-act sb-act-board" @onclick='() => SetStatus(q.Id, "BOARDING")' disabled="@busy">ሳፍራ</button>
+                                            }
+                                            <button class="sb-act sb-act-done" @onclick='() => SetStatus(q.Id, "BOARDED")' disabled="@busy">✅ ተሳፈረ</button>
+                                            <button class="sb-act sb-act-cancel" @onclick='() => SetStatus(q.Id, "CANCELLED")' disabled="@busy">❌ ሰርዝ</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+</div>
+}
+
+@code {
+    private Bus? bus;
+    private List<QueueEntry> queues = new();
+    private bool loading = true;
+    private bool busy;
+
+    private int waiting => queues.Count(q => q.Status == "WAITING" || q.Status == "BOARDING");
+    private int boarded => queues.Count(q => q.Status == "BOARDED" || q.Status == "COMPLETED");
+    private int cancelled => queues.Count(q => q.Status == "CANCELLED" || q.Status == "EXPIRED");
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("login"); return; }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            bus = await Api.GetSiteAdminBusAsync();
+            queues = await Api.GetSiteAdminQueueAsync();
+        }
+        catch { bus = null; }
+        finally { loading = false; }
+    }
+
+    private async Task SetStatus(string queueId, string status)
+    {
+        if (busy) return;
+        busy = true;
+        var (ok, _) = await Api.UpdateSiteAdminQueueStatusAsync(queueId, status);
+        if (ok) await Load();
+        busy = false;
+    }
+
+    private static string DirectionLabel(string d) => d?.ToUpperInvariant() switch
+    {
+        "NORTH" => "ሰሜን ክልል",
+        "SOUTH" => "ደቡብ ክልል",
+        "EAST" => "ምስራቅ ክልል",
+        "WEST" => "ምዕራብ ክልል",
+        _ => d ?? ""
+    };
+
+    private static string StatusBadge(string s) => s switch
+    {
+        "WAITING" => "bg-warning text-dark",
+        "BOARDING" => "bg-info text-dark",
+        "BOARDED" => "bg-success",
+        "COMPLETED" => "bg-success",
+        "CANCELLED" => "bg-danger",
+        "EXPIRED" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    private static string StatusLabel(string s) => s switch
+    {
+        "WAITING" => "በመጠባበቅ ላይ",
+        "BOARDING" => "በመሳፈር ላይ",
+        "BOARDED" => "ተሳፍሯል",
+        "COMPLETED" => "ተጠናቋል",
+        "CANCELLED" => "ተሰርዟል",
+        "EXPIRED" => "ጊዜው አልፏል",
+        _ => s
+    };
+
+    private static string FormatTime(string iso)
+    {
+        if (string.IsNullOrEmpty(iso) || iso.Length < 16) return iso;
+        return iso[11..16];
+    }
+}

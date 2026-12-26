@@ -157,6 +157,28 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""direction"" text NULL;");
     db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""assignedBusId"" uuid NULL;");
+
+    // Seed the default SUPER_ADMIN account (static, created once).
+    var superPhone = Environment.GetEnvironmentVariable("SUPER_ADMIN_PHONE") ?? "90000000";
+    var superPassword = Environment.GetEnvironmentVariable("SUPER_ADMIN_PASSWORD") ?? "SuperAdmin@123";
+    if (!db.Users.Any(u => u.Role == BusQueue.Api.Data.UserRole.SUPER_ADMIN))
+    {
+        db.Users.Add(new BusQueue.Api.Data.User
+        {
+            Id = Guid.NewGuid(),
+            FullName = "Super Admin",
+            Phone = superPhone,
+            Organization = "System",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(superPassword, 10),
+            Role = BusQueue.Api.Data.UserRole.SUPER_ADMIN,
+            Status = BusQueue.Api.Data.UserStatus.ACTIVE,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        });
+        db.SaveChanges();
+    }
+    db.Database.ExecuteSqlRaw(@"
         UPDATE ""User"" SET ""phone"" = '80123456', ""updatedAt"" = now()
         WHERE ""id"" = (SELECT ""id"" FROM ""User"" WHERE ""role"" = 'ADMIN' ORDER BY ""createdAt"" LIMIT 1)
           AND ""phone"" <> '80123456'

@@ -9,6 +9,7 @@ public class AuthUser
     public string Role { get; set; } = "";
     public string? PhotoUrl { get; set; }
     public string? InstitutionPhotoUrl { get; set; }
+    public string? AssignedBusId { get; set; }
 }
 
 public class AuthResponse
@@ -30,6 +31,19 @@ public class Bus
     public string? DriverFullName { get; set; }
     public string? DriverPhone { get; set; }
     public bool Active { get; set; }
+}
+
+public class SiteAdmin
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Organization { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string? AssignedBusId { get; set; }
+    public string? BusName { get; set; }
+    public string? BusSideNumber { get; set; }
+    public string CreatedAt { get; set; } = "";
 }
 
 public class PassengerStatsBucket

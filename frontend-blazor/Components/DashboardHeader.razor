@@ -12,7 +12,7 @@
     </nav>
     <div class="fb-topbar-right">
         <InstallButton />
-        @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN"))
+        @if (Auth.HasRole("PASSENGER", "DRIVER", "SUPERVISOR", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "RECORD_OFFICER", "ADMIN", "SUPER_ADMIN", "SITE_ADMIN"))
         {
             <NavLink class="fb-topnav-item" href="notifications" title="ማሳወቂያዎች">🔔@if (unread > 0) { <span class="fb-bell-badge">@unread</span> }</NavLink>
             <NavLink class="fb-topnav-item" href="announcements" title="ማስታወቂያዎች">📢</NavLink>
@@ -94,6 +94,11 @@
             <NavLink class="fb-drawer-item" href="reports/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት ያስገቡ</NavLink>
             <NavLink class="fb-drawer-item" href="reports/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት ክትትል</NavLink>
 
+            @if (Auth.HasRole("SITE_ADMIN"))
+            {
+                <NavLink class="fb-drawer-item" href="site-admin" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የኔ አውቶቡስ</NavLink>
+            }
+
             @if (Auth.HasRole("PASSENGER"))
             {
                 <div class="fb-side-group-title">አቤቱታ</div>
@@ -137,6 +142,12 @@
                 {
                     <NavLink class="fb-drawer-item" href="record-officer/appointments" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የPublic Bus ID ቀጠሮዎች</NavLink>
                 }
+            }
+
+            @if (Auth.HasRole("SUPER_ADMIN"))
+            {
+                <div class="fb-side-group-title">ልዩ አስተዳዳሪ</div>
+                <NavLink class="fb-drawer-item" href="super-admin" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የቦታ አስተዳዳሪዎች</NavLink>
             }
 
             @if (Auth.HasRole("ADMIN"))
@@ -259,6 +270,8 @@
 
     private static string RoleLabel(string role) => role switch
     {
+        "SUPER_ADMIN" => "ልዩ አስተዳዳሪ",
+        "SITE_ADMIN" => "የቦታ አስተዳዳሪ",
         "PASSENGER" => "ተሳፋሪ",
         "DRIVER" => "ሾፌር",
         "SUPERVISOR" => "ተቆጣጣሪ",

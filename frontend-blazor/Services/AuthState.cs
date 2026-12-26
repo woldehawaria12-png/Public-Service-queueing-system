@@ -31,7 +31,7 @@ public class AuthState
     public bool IsAuthenticated => Current is not null;
     public string Role => Current?.User.Role ?? "";
 
-    public bool HasRole(params string[] roles) => roles.Contains(Role);
+    public bool HasRole(params string[] roles) => roles.Contains(Role) || Role == "SUPER_ADMIN";
 
     public async Task InitializeAsync()
     {

@@ -1,6 +1,6 @@
 namespace BusQueue.Api.Data;
 
-public enum UserRole { ADMIN, SUPERVISOR, PASSENGER, DRIVER, COMPLAINTS_OFFICER, COMPLAINTS_MANAGER, ORG_HEAD, RECORD_OFFICER }
+public enum UserRole { SUPER_ADMIN, ADMIN, SUPERVISOR, PASSENGER, DRIVER, COMPLAINTS_OFFICER, COMPLAINTS_MANAGER, ORG_HEAD, RECORD_OFFICER, SITE_ADMIN }
 public enum UserStatus { ACTIVE, INACTIVE, SUSPENDED }
 public enum QueueStatus { WAITING, BOARDING, BOARDED, CANCELLED, EXPIRED }
 public enum BusType { STANDARD, MINIBUS, COACH, OTHER }
@@ -20,6 +20,7 @@ public class User
     public string PasswordHash { get; set; } = "";
     public UserRole Role { get; set; }
     public UserStatus Status { get; set; }
+    public Guid? AssignedBusId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

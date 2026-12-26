@@ -65,7 +65,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl },
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId },
             token = _jwt.Sign(user.Id, user.Role.ToString())
         });
     }
@@ -80,7 +80,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl },
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId },
             token = _jwt.Sign(user.Id, user.Role.ToString())
         });
     }

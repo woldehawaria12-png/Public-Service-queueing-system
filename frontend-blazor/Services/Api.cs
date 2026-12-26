@@ -183,6 +183,50 @@ public class Api
         return await res.Content.ReadAsByteArrayAsync();
     }
 
+    // ---------- Site Admins ----------
+
+    public async Task<List<SiteAdmin>> GetSiteAdminsAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<SiteAdmin>>("site-admins", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error)> CreateSiteAdminAsync(string fullName, string phone, string password, string? organization, string busId)
+    {
+        var req = Req(HttpMethod.Post, "site-admins");
+        req.Content = JsonContent.Create(new { fullName, phone, password, organization, busId });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    public async Task<(bool Ok, string Error)> UpdateSiteAdminAsync(string id, string? status = null, string? busId = null, string? password = null)
+    {
+        var req = Req(HttpMethod.Patch, $"site-admins/{id}");
+        req.Content = JsonContent.Create(new { status, busId, password });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    public async Task<Bus?> GetSiteAdminBusAsync()
+    {
+        var res = await _http.GetFromJsonAsync<Bus>("site-admin/my-bus", _json);
+        return res;
+    }
+
+    public async Task<List<QueueEntry>> GetSiteAdminQueueAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<QueueEntry>>("site-admin/queue", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error)> UpdateSiteAdminQueueStatusAsync(string queueId, string status)
+    {
+        var req = Req(HttpMethod.Patch, $"site-admin/queue/{queueId}");
+        req.Content = JsonContent.Create(new { status });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     public async Task<(bool Ok, string Error)> RequestBoardAsync(string queueId, string passengerId)
     {
         var req = Req(HttpMethod.Post, $"queues/{queueId}/board");

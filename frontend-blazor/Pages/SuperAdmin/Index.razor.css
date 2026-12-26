@@ -1,0 +1,148 @@
+.sa-wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.sa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.sa-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1a1a2e;
+}
+
+.sa-subtitle {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin: 0.25rem 0 0;
+}
+
+.sa-refresh {
+    border: 1px solid #e9ecef;
+    background: #fff;
+    border-radius: 0.6rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sa-refresh:hover {
+    border-color: #4f46e5;
+    color: #4f46e5;
+}
+
+.sa-panel {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.sa-panel-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+    color: #1a1a2e;
+}
+
+.sa-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.9rem;
+    align-items: end;
+}
+
+.sa-field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.35rem;
+}
+
+.sa-create-btn {
+    background: #4f46e5;
+    border: none;
+    color: #fff;
+    border-radius: 0.6rem;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    height: fit-content;
+}
+
+.sa-create-btn:hover:not(:disabled) {
+    background: #4338ca;
+}
+
+.sa-create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.sa-empty {
+    text-align: center;
+    padding: 1.5rem;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.sa-table-wrap {
+    overflow-x: auto;
+}
+
+.sa-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.sa-table th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 2px solid #e9ecef;
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.sa-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+.sa-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.sa-toggle {
+    border: 1px solid #e9ecef;
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.sa-toggle:hover {
+    border-color: #4f46e5;
+    color: #4f46e5;
+}
