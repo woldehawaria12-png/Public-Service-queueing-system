@@ -17,7 +17,7 @@
     <div class="fb-install-overlay" @onclick="() => showHelp = false">
         <div class="fb-install-card" @onclick:stopPropagation="true">
             <div class="fb-install-card-header">
-                <span>📲 መተግበሪያውን ይጫኑ</span>
+                <span>📲 Install app — መተግበሪያውን ይጫኑ</span>
                 <button class="fb-install-close" @onclick="() => showHelp = false">✕</button>
             </div>
             <div class="fb-install-card-body">
@@ -69,7 +69,18 @@
             hidden = await JS.InvokeAsync<bool>("pwaInstall.isStandalone");
             isIOS = await JS.InvokeAsync<bool>("pwaInstall.isIOS");
             isAndroid = await JS.InvokeAsync<bool>("pwaInstall.isAndroid");
-            if (hidden) StateHasChanged();
+            if (hidden) { StateHasChanged(); return; }
+
+            if (Floating && (isIOS || isAndroid))
+            {
+                var shown = await JS.InvokeAsync<string?>("sessionStorage.getItem", "pwaInstallPromptShown");
+                if (string.IsNullOrEmpty(shown))
+                {
+                    await JS.InvokeVoidAsync("sessionStorage.setItem", "pwaInstallPromptShown", "1");
+                    showHelp = true;
+                }
+            }
+            StateHasChanged();
         }
         catch { }
     }
