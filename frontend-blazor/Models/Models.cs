@@ -46,6 +46,23 @@ public class SiteAdmin
     public string CreatedAt { get; set; } = "";
 }
 
+public class RegistrationWindow
+{
+    public bool Open { get; set; }
+    public string? NextOpenUtc { get; set; }
+    public string? NextOpenLocal { get; set; }
+    public string Timezone { get; set; } = "";
+    public string EffectiveFromUtc { get; set; } = "";
+    public List<RegistrationWindowSlot> Windows { get; set; } = new();
+}
+
+public class RegistrationWindowSlot
+{
+    public string Label { get; set; } = "";
+    public string Start { get; set; } = "";
+    public string End { get; set; } = "";
+}
+
 public class SiteAdminPassenger
 {
     public string Id { get; set; } = "";

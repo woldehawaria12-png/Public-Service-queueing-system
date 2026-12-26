@@ -183,6 +183,11 @@ public class Api
         return await res.Content.ReadAsByteArrayAsync();
     }
 
+    public async Task<RegistrationWindow?> GetRegistrationWindowAsync()
+    {
+        return await _http.GetFromJsonAsync<RegistrationWindow>("queues/registration-window", _json);
+    }
+
     // ---------- Site Admins ----------
 
     public async Task<List<SiteAdmin>> GetSiteAdminsAsync()

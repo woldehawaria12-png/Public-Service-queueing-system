@@ -7,12 +7,29 @@
 <PageTitle>የወረፋ ሰሌዳ</PageTitle>
 
 <h1>🚌 የወረፋ ሰሌዳ</h1>
+<div class="queue-clock">
+    <span class="queue-clock-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
+    <span class="queue-clock-time">@DateTime.Now.ToString("hh:mm:ss tt")</span>
+</div>
 
 @if (Auth.HasRole("PASSENGER"))
 {
     <div class="card mb-4">
         <div class="card-body">
             <h5 class="card-title">አዲስ ወረፋ ያስይዙ</h5>
+            @if (window is not null)
+            {
+                @if (window.Open)
+                {
+                    <div class="alert alert-success py-2 mb-2">✅ ምዝገባ ክፍት ነው — ጠዋት 5:45–6:00 ጠላ ምሽት 5:30–5:45</div>
+                }
+                else
+                {
+                    <div class="alert alert-warning py-2 mb-2">
+                        🔒 ምዝገባ ተዘግቷል። ቀጣይ ምዝገባ፦ <b>@(window.NextOpenLocal ?? "—")</b>
+                    </div>
+                }
+            }
             <div class="row g-2 align-items-end">
                 <div class="col-md-6">
                     <label class="form-label">አውቶቡስ ይምረጡ</label>
@@ -25,8 +42,8 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrEmpty(selectedBusId))" @onclick="CreateQueue">
-                        @(busy ? "…" : "ወረፋ ያስይዙ")
+                    <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrEmpty(selectedBusId) || (window is not null && !window.Open))" @onclick="CreateQueue">
+                        @(busy ? "…" : (window is not null && !window.Open ? "ተዘግቷል" : "ወረፋ ያስይዙ"))
                     </button>
                 </div>
             </div>
@@ -108,6 +125,8 @@ else
     private QueueEntry? created;
     private System.Threading.Timer? timer;
     private bool boardBusy;
+    private RegistrationWindow? window;
+    private int windowTicks;
 
     protected override async Task OnInitializedAsync()
     {
@@ -117,7 +136,11 @@ else
             return;
         }
         await Load();
-        timer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 1000, 1000);
+        timer = new System.Threading.Timer(_ => InvokeAsync(async () =>
+        {
+            StateHasChanged();
+            if (++windowTicks % 30 == 0) await LoadWindow();
+        }), null, 1000, 1000);
         Auth.Changed += OnAuthChanged;
     }
 
@@ -150,8 +173,14 @@ else
         {
             buses = await Api.GetBusesAsync();
             queues = await Api.GetQueuesAsync();
+            await LoadWindow();
         }
         catch { }
+    }
+
+    private async Task LoadWindow()
+    {
+        try { window = await Api.GetRegistrationWindowAsync(); } catch { }
     }
 
     private async Task CreateQueue()

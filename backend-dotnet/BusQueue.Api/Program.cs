@@ -162,6 +162,18 @@ using (var scope = app.Services.CreateScope())
         ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""assignedSiteAdminId"" uuid NULL;");
     db.Database.ExecuteSqlRaw(@"
         UPDATE ""User"" SET ""role"" = 'SITE_ADMIN', ""updatedAt"" = now() WHERE ""role"" = 'SUPERVISOR';");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""QueueSetting"" (
+            ""key"" text NOT NULL PRIMARY KEY,
+            ""value"" text NOT NULL
+        );");
+    var windowStart = db.Database.SqlQuery<string>($"SELECT \"value\" FROM \"QueueSetting\" WHERE \"key\" = 'registrationWindowStartUtc'").FirstOrDefault();
+    if (windowStart is null)
+    {
+        var start = Environment.GetEnvironmentVariable("QUEUE_WINDOW_START_UTC");
+        var startUtc = DateTimeOffset.TryParse(start, out var parsed) ? parsed.UtcDateTime : DateTime.UtcNow.AddHours(34);
+        db.Database.ExecuteSqlRaw(@"INSERT INTO ""QueueSetting"" (""key"", ""value"") VALUES ('registrationWindowStartUtc', {0})", startUtc.ToString("O"));
+    }
 
     // Seed the default SUPER_ADMIN account (static, created once).
     var superPhone = Environment.GetEnvironmentVariable("SUPER_ADMIN_PHONE") ?? "90000000";

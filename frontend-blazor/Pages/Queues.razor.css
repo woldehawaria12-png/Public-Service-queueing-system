@@ -1,3 +1,22 @@
+/* ===== Queue clock ===== */
+.queue-clock {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    margin: -0.5rem 0 1rem;
+    font-size: 0.9rem;
+}
+
+.queue-clock-date {
+    color: #6c757d;
+}
+
+.queue-clock-time {
+    font-weight: 700;
+    color: #1a1a2e;
+    font-variant-numeric: tabular-nums;
+}
+
 /* ===== Queue ticket card ===== */
 .ticket-card {
     max-width: 420px;

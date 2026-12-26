@@ -22,16 +22,95 @@ public class QueuesController : ControllerBase
 {
     private const int MaxQueuePerBusPerDay = 60;
     private static readonly TimeSpan PublicVisibility = TimeSpan.FromHours(1);
+    private static readonly TimeSpan MorningStart = new(5, 45, 0);
+    private static readonly TimeSpan MorningEnd = new(6, 0, 0);
+    private static readonly TimeSpan AfternoonStart = new(17, 30, 0);
+    private static readonly TimeSpan AfternoonEnd = new(17, 45, 0);
+    private static readonly TimeZoneInfo QueueTz = GetQueueTimeZone();
 
     private readonly AppDbContext _db;
 
     public QueuesController(AppDbContext db) => _db = db;
+
+    private static TimeZoneInfo GetQueueTimeZone()
+    {
+        var id = Environment.GetEnvironmentVariable("QUEUE_TIMEZONE") ?? "Africa/Addis_Ababa";
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch { return TimeZoneInfo.Utc; }
+    }
+
+    private async Task<DateTime> RegistrationStartUtcAsync(CancellationToken ct)
+    {
+        const string key = "registrationWindowStartUtc";
+        var raw = await _db.Database
+            .SqlQuery<string>($"SELECT \"value\" FROM \"QueueSetting\" WHERE \"key\" = {key}")
+            .FirstOrDefaultAsync(ct);
+        return DateTime.TryParse(raw, null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt)
+            ? dt.ToUniversalTime()
+            : DateTime.UtcNow.AddHours(34);
+    }
+
+    private static DateTime LocalNow() => TimeZoneInfo.ConvertTime(DateTime.UtcNow, QueueTz);
+
+    private static bool IsRegistrationOpen(DateTime localNow)
+    {
+        var t = localNow.TimeOfDay;
+        return (t >= MorningStart && t < MorningEnd) || (t >= AfternoonStart && t < AfternoonEnd);
+    }
+
+    private static DateTime NextOpeningLocal(DateTime localNow)
+    {
+        foreach (var start in new[] { MorningStart, AfternoonStart })
+        {
+            var candidate = localNow.Date + start;
+            if (candidate > localNow) return candidate;
+        }
+        return localNow.Date.AddDays(1) + MorningStart;
+    }
+
+    private async Task<(bool Open, DateTime? NextOpenUtc, string? NextOpenLocal)> RegistrationWindowAsync(CancellationToken ct)
+    {
+        var startUtc = await RegistrationStartUtcAsync(ct);
+        if (DateTime.UtcNow < startUtc) return (true, null, null);
+
+        var local = LocalNow();
+        if (IsRegistrationOpen(local)) return (true, null, null);
+
+        var nextLocal = NextOpeningLocal(local);
+        var nextUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(nextLocal, DateTimeKind.Unspecified), QueueTz);
+        return (false, nextUtc, nextLocal.ToString("ddd, dd MMM yyyy hh:mm tt"));
+    }
+
+    [HttpGet("registration-window")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+    public async Task<IActionResult> RegistrationWindow(CancellationToken ct)
+    {
+        var (open, nextUtc, nextLocal) = await RegistrationWindowAsync(ct);
+        var startUtc = await RegistrationStartUtcAsync(ct);
+        return Ok(new
+        {
+            open,
+            nextOpenUtc = nextUtc?.ToString("O"),
+            nextOpenLocal = nextLocal,
+            timezone = QueueTz.Id,
+            effectiveFromUtc = startUtc.ToString("O"),
+            windows = new[]
+            {
+                new { label = "Morning Queue", start = "05:45", end = "06:00" },
+                new { label = "Afternoon Queue", start = "17:30", end = "17:45" }
+            }
+        });
+    }
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateQueueRequest dto, CancellationToken ct)
     {
         if (!Guid.TryParse(dto.BusId, out var busId) || !Guid.TryParse(dto.PassengerId, out var passengerId))
             return BadRequest(new { message = "Invalid busId or passengerId." });
+
+        var (open, nextUtc, nextLocal) = await RegistrationWindowAsync(ct);
+        if (!open)
+            return StatusCode(403, new { message = "Queue registration is currently closed.", nextOpenUtc = nextUtc?.ToString("O"), nextOpenLocal = nextLocal });
 
         try
         {
