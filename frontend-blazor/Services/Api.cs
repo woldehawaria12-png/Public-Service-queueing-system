@@ -164,6 +164,15 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<PassengerStats?> GetPassengerStatsAsync(string period, string? busId = null, string? direction = null)
+    {
+        var q = new List<string> { $"period={period}" };
+        if (!string.IsNullOrEmpty(busId)) q.Add($"busId={busId}");
+        if (!string.IsNullOrEmpty(direction)) q.Add($"direction={direction}");
+        var res = await _http.GetFromJsonAsync<PassengerStats>($"queues/stats?{string.Join("&", q)}", _json);
+        return res;
+    }
+
     public async Task<(bool Ok, string Error)> RequestBoardAsync(string queueId, string passengerId)
     {
         var req = Req(HttpMethod.Post, $"queues/{queueId}/board");

@@ -1,0 +1,192 @@
+@page "/passenger-report"
+@inject Api Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>የተሳፋሪ ሪፖርት</PageTitle>
+
+@if (!Auth.IsAuthenticated)
+{
+    <p class="text-muted">እባክዎ ይግቡ።</p>
+}
+else if (!Auth.HasRole("ORG_HEAD", "ADMIN", "SUPERVISOR"))
+{
+    <p class="text-muted">ይህ ገጽ ለሥራ ክፍል አባላት ብቻ ነው።</p>
+}
+else
+{
+<div class="pr-wrap">
+    <div class="pr-header">
+        <div>
+            <h1 class="pr-title">📊 የተሳፋሪ ሪፖርት</h1>
+            <p class="pr-subtitle">ዕለታዊ፣ ሳምንታዊ፣ ወርሃዊ እና ዓመታዊ የተሳፋሪ ብዛት</p>
+        </div>
+        <button class="pr-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+    </div>
+
+    <!-- ===== Filters ===== -->
+    <div class="pr-panel pr-filters">
+        <div class="pr-filter-group">
+            <label>ዘመን</label>
+            <div class="pr-periods">
+                @foreach (var p in Periods)
+                {
+                    <button class="pr-period @(period == p.Key ? "pr-period-active" : "")" @onclick="() => SetPeriod(p.Key)">
+                        @p.Label
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="pr-filter-row">
+            <div class="pr-filter-group">
+                <label for="busFilter">አውቶቡስ</label>
+                <select id="busFilter" class="form-select pr-select" @bind="selectedBusId" @bind:after="Load">
+                    <option value="">ሁሉም አውቶቡሮች</option>
+                    @foreach (var b in buses.OrderBy(b => b.SideNumber))
+                    {
+                        <option value="@b.Id">@b.Name (@b.SideNumber) — @b.Route</option>
+                    }
+                </select>
+            </div>
+            <div class="pr-filter-group">
+                <label for="dirFilter">አቅጣጫ</label>
+                <select id="dirFilter" class="form-select pr-select" @bind="selectedDirection" @bind:after="Load">
+                    <option value="">ሁሉም አቅጣጫዎች</option>
+                    <option value="NORTH">ሰሜን ክልል</option>
+                    <option value="SOUTH">ደቡብ ክልል</option>
+                    <option value="EAST">ምስራቅ ክልል</option>
+                    <option value="WEST">ምዕራብ ክልል</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (loading)
+    {
+        <div class="pr-loading">በመጫን ላይ…</div>
+    }
+    else if (stats is not null)
+    {
+        <!-- ===== Total ===== -->
+        <div class="pr-kpi">
+            <div class="pr-kpi-value">@stats.Total</div>
+            <div class="pr-kpi-label">ጠቅላላ ተሳፋሪዎች (@PeriodLabel(period))</div>
+        </div>
+
+        <!-- ===== Chart ===== -->
+        <div class="pr-panel">
+            <div class="pr-panel-header">
+                <h2>@PeriodLabel(period) የተሳፋሪ ብዛት</h2>
+            </div>
+            @if (stats.Buckets.Count == 0)
+            {
+                <div class="pr-empty">በዚህ ጊዜ ውስጥ ምንም ተሳፋሪ የለም</div>
+            }
+            else
+            {
+                var max = stats.Buckets.Max(b => b.Count);
+                <div class="pr-chart">
+                    @foreach (var b in stats.Buckets)
+                    {
+                        var pct = max == 0 ? 0 : b.Count * 100 / max;
+                        <div class="pr-bar-col" title="@b.Label: @b.Count">
+                            <div class="pr-bar-value">@b.Count</div>
+                            <div class="pr-bar" style="height: @(pct == 0 && b.Count > 0 ? 4 : Math.Max(4, pct))%"></div>
+                            <div class="pr-bar-label">@b.Label</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- ===== Direction breakdown ===== -->
+        <div class="pr-panel">
+            <div class="pr-panel-header">
+                <h2>በአቅጣጫ ተሳፋሪዎች</h2>
+            </div>
+            @if (stats.ByDirection.Count == 0)
+            {
+                <div class="pr-empty">ምንም ውሂብ የለም</div>
+            }
+            else
+            {
+                var dirTotal = stats.ByDirection.Sum(d => d.Count);
+                <div class="pr-dirs">
+                    @foreach (var d in stats.ByDirection)
+                    {
+                        var pct = dirTotal == 0 ? 0 : d.Count * 100 / dirTotal;
+                        <div class="pr-dir-row">
+                            <span class="pr-dir-name">@DirectionLabel(d.Direction)</span>
+                            <div class="pr-dir-bar-wrap">
+                                <div class="pr-dir-bar" style="width: @pct%"></div>
+                            </div>
+                            <span class="pr-dir-count">@d.Count (@pct%)</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+}
+
+@code {
+    private readonly (string Key, string Label)[] Periods = new[]
+    {
+        ("daily", "ዕለታዊ"),
+        ("weekly", "ሳምንታዊ"),
+        ("monthly", "ወርሃዊ"),
+        ("yearly", "ዓመታዊ")
+    };
+
+    private List<Bus> buses = new();
+    private PassengerStats? stats;
+    private string period = "daily";
+    private string selectedBusId = "";
+    private string selectedDirection = "";
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("login"); return; }
+        try { buses = await Api.GetBusesAsync(); } catch { }
+        await Load();
+    }
+
+    private async Task SetPeriod(string p)
+    {
+        period = p;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            stats = await Api.GetPassengerStatsAsync(period,
+                string.IsNullOrEmpty(selectedBusId) ? null : selectedBusId,
+                string.IsNullOrEmpty(selectedDirection) ? null : selectedDirection);
+        }
+        catch { stats = null; }
+        finally { loading = false; }
+    }
+
+    private static string PeriodLabel(string p) => p switch
+    {
+        "daily" => "ዕለታዊ",
+        "weekly" => "ሳምንታዊ",
+        "monthly" => "ወርሃዊ",
+        "yearly" => "ዓመታዊ",
+        _ => p
+    };
+
+    private static string DirectionLabel(string d) => d switch
+    {
+        "NORTH" => "ሰሜን ክልል",
+        "SOUTH" => "ደቡብ ክልል",
+        "EAST" => "ምስራቅ ክልል",
+        "WEST" => "ምዕራብ ክልል",
+        _ => "ሌሎች"
+    };
+}

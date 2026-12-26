@@ -32,6 +32,27 @@ public class Bus
     public bool Active { get; set; }
 }
 
+public class PassengerStatsBucket
+{
+    public string Key { get; set; } = "";
+    public string Label { get; set; } = "";
+    public int Count { get; set; }
+}
+
+public class PassengerStatsDirection
+{
+    public string Direction { get; set; } = "";
+    public int Count { get; set; }
+}
+
+public class PassengerStats
+{
+    public string Period { get; set; } = "";
+    public int Total { get; set; }
+    public List<PassengerStatsBucket> Buckets { get; set; } = new();
+    public List<PassengerStatsDirection> ByDirection { get; set; } = new();
+}
+
 public class QueuePassenger
 {
     public string FullName { get; set; } = "";

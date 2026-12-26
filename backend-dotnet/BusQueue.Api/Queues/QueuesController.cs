@@ -1,3 +1,4 @@
+using BusQueue.Api.Auth;
 using BusQueue.Api.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -151,6 +152,90 @@ public class QueuesController : ControllerBase
             .FirstOrDefaultAsync(ct);
         if (row is null) return NotFound(new { message = "Queue entry not found." });
         return Ok(row);
+    }
+
+    [HttpGet("stats")]
+    [RequireRoles("ORG_HEAD", "ADMIN", "SUPERVISOR")]
+    public async Task<IActionResult> Stats([FromQuery] string? period, [FromQuery] string? busId, [FromQuery] string? direction, CancellationToken ct)
+    {
+        var p = (period ?? "daily").Trim().ToLowerInvariant();
+        if (p is not ("daily" or "weekly" or "monthly" or "yearly")) p = "daily";
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var from = p switch
+        {
+            "weekly" => today.AddDays(-84),
+            "monthly" => today.AddDays(-365),
+            "yearly" => new DateOnly(2000, 1, 1),
+            _ => today.AddDays(-30)
+        };
+
+        var query = _db.Queues.Where(q => q.ServiceDate >= from);
+        if (Guid.TryParse(busId, out var bid))
+            query = query.Where(q => q.BusId == bid);
+
+        var rows = await query
+            .Select(q => new { q.ServiceDate, Direction = q.Bus!.Direction, Route = q.Bus.Route })
+            .ToListAsync(ct);
+
+        string EffectiveDirection(string? direction, string? route)
+        {
+            if (!string.IsNullOrWhiteSpace(direction))
+            {
+                var d = direction.Trim().ToUpperInvariant();
+                if (d is "NORTH" or "SOUTH" or "EAST" or "WEST") return d;
+            }
+            var r = (route ?? "").ToLowerInvariant();
+            if (r.Contains("north") || r.Contains("ሰሜን")) return "NORTH";
+            if (r.Contains("south") || r.Contains("ደቡብ")) return "SOUTH";
+            if (r.Contains("east") || r.Contains("ምስራቅ")) return "EAST";
+            if (r.Contains("west") || r.Contains("ምዕራብ")) return "WEST";
+            return "OTHER";
+        }
+
+        var dirFilter = direction?.Trim().ToUpperInvariant();
+        if (!string.IsNullOrEmpty(dirFilter) && dirFilter is "NORTH" or "SOUTH" or "EAST" or "WEST" or "OTHER")
+            rows = rows.Where(r => EffectiveDirection(r.Direction, r.Route) == dirFilter).ToList();
+
+        var byDirection = rows
+            .GroupBy(r => EffectiveDirection(r.Direction, r.Route))
+            .Select(g => new { direction = g.Key, count = g.Count() })
+            .OrderByDescending(x => x.count)
+            .ToList();
+
+        var buckets = p switch
+        {
+            "daily" => rows.GroupBy(r => r.ServiceDate)
+                .Select(g => new { key = g.Key.ToString("yyyy-MM-dd"), label = g.Key.ToString("dd/MM"), count = g.Count() })
+                .OrderBy(x => x.key).ToList(),
+            "weekly" => rows.GroupBy(r =>
+                {
+                    var d = r.ServiceDate.ToDateTime(TimeOnly.MinValue);
+                    var week = System.Globalization.ISOWeek.GetWeekOfYear(d);
+                    return $"{System.Globalization.ISOWeek.GetYear(d)}-W{week:D2}";
+                })
+                .Select(g => new { key = g.Key, label = $"ሳምንት {g.Key[(g.Key.IndexOf('W') + 1)..]}", count = g.Count() })
+                .OrderBy(x => x.key).ToList(),
+            "monthly" => rows.GroupBy(r => $"{r.ServiceDate.Year}-{r.ServiceDate.Month:D2}")
+                .Select(g =>
+                {
+                    var parts = g.Key.Split('-');
+                    var monthName = new DateTime(int.Parse(parts[0]), int.Parse(parts[1]), 1).ToString("MMM", System.Globalization.CultureInfo.InvariantCulture);
+                    return new { key = g.Key, label = $"{monthName} {parts[0]}", count = g.Count() };
+                })
+                .OrderBy(x => x.key).ToList(),
+            _ => rows.GroupBy(r => r.ServiceDate.Year.ToString())
+                .Select(g => new { key = g.Key, label = g.Key, count = g.Count() })
+                .OrderBy(x => x.key).ToList()
+        };
+
+        return Ok(new
+        {
+            period = p,
+            total = rows.Count,
+            buckets,
+            byDirection
+        });
     }
 
     [HttpGet("history")]
