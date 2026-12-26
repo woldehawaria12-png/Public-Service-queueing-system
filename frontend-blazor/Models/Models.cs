@@ -46,6 +46,20 @@ public class SiteAdmin
     public string CreatedAt { get; set; } = "";
 }
 
+public class SiteAdminPassenger
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string Organization { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string? BusId { get; set; }
+    public string? BusName { get; set; }
+    public string? BusSideNumber { get; set; }
+    public string ReassignTo { get; set; } = "";
+}
+
 public class PassengerStatsBucket
 {
     public string Key { get; set; } = "";

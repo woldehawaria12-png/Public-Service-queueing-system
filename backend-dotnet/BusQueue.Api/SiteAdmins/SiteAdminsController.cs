@@ -83,6 +83,69 @@ public class SiteAdminsController : ControllerBase
         });
     }
 
+    [HttpGet("{id:guid}/passengers")]
+    public async Task<IActionResult> Passengers(Guid id, CancellationToken ct)
+    {
+        var admin = await _db.Users.FindAsync(new object[] { id }, ct);
+        if (admin is null || admin.Role != UserRole.SITE_ADMIN) return NotFound(new { message = "Site admin not found." });
+
+        var passengers = await _db.Users
+            .Where(u => u.Role == UserRole.PASSENGER && u.AssignedSiteAdminId == id)
+            .OrderBy(u => u.FullName)
+            .Select(u => new { u.Id, u.FullName, u.Phone, u.Organization, Status = u.Status.ToString(), u.CreatedAt })
+            .ToListAsync(ct);
+
+        var ids = passengers.Select(p => p.Id).ToList();
+        var latestQueues = await _db.Queues
+            .Where(q => ids.Contains(q.PassengerId))
+            .OrderByDescending(q => q.CreatedAt)
+            .Select(q => new { q.PassengerId, q.BusId, BusName = q.Bus!.Name, BusSide = q.Bus.SideNumber })
+            .ToListAsync(ct);
+        var busByPassenger = latestQueues
+            .GroupBy(q => q.PassengerId)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        var rows = passengers.Select(p => new
+        {
+            p.Id,
+            p.FullName,
+            p.Phone,
+            p.Organization,
+            p.Status,
+            p.CreatedAt,
+            BusId = busByPassenger.TryGetValue(p.Id, out var bq) ? bq.BusId : (Guid?)null,
+            BusName = busByPassenger.TryGetValue(p.Id, out var bq2) ? bq2.BusName : null,
+            BusSideNumber = busByPassenger.TryGetValue(p.Id, out var bq3) ? bq3.BusSide : null
+        });
+        return Ok(rows);
+    }
+
+    [HttpPatch("{id:guid}/passengers/{passengerId:guid}")]
+    public async Task<IActionResult> ReassignPassenger(Guid id, Guid passengerId, [FromBody] ReassignPassengerRequest dto, CancellationToken ct)
+    {
+        var admin = await _db.Users.FindAsync(new object[] { id }, ct);
+        if (admin is null || admin.Role != UserRole.SITE_ADMIN) return NotFound(new { message = "Site admin not found." });
+
+        var passenger = await _db.Users.FindAsync(new object[] { passengerId }, ct);
+        if (passenger is null || passenger.Role != UserRole.PASSENGER) return NotFound(new { message = "Passenger not found." });
+
+        Guid? target = null;
+        if (!string.IsNullOrWhiteSpace(dto.SiteAdminId))
+        {
+            if (!Guid.TryParse(dto.SiteAdminId, out var tid))
+                return BadRequest(new { message = "Invalid siteAdminId." });
+            var targetAdmin = await _db.Users.FindAsync(new object[] { tid }, ct);
+            if (targetAdmin is null || targetAdmin.Role != UserRole.SITE_ADMIN)
+                return NotFound(new { message = "Target site admin not found." });
+            target = tid;
+        }
+
+        passenger.AssignedSiteAdminId = target;
+        passenger.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { passenger.Id, passenger.AssignedSiteAdminId });
+    }
+
     [HttpPatch("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateSiteAdminRequest dto, CancellationToken ct)
     {
@@ -122,4 +185,9 @@ public class UpdateSiteAdminRequest
     public string? Status { get; set; }
     public string? BusId { get; set; }
     public string? Password { get; set; }
+}
+
+public class ReassignPassengerRequest
+{
+    public string? SiteAdminId { get; set; }
 }

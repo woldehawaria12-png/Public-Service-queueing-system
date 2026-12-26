@@ -207,6 +207,20 @@ public class Api
         return (ok, err);
     }
 
+    public async Task<List<SiteAdminPassenger>> GetSiteAdminPassengersAsync(string siteAdminId)
+    {
+        var res = await _http.GetFromJsonAsync<List<SiteAdminPassenger>>($"site-admins/{siteAdminId}/passengers", _json);
+        return res ?? new();
+    }
+
+    public async Task<(bool Ok, string Error)> ReassignPassengerAsync(string siteAdminId, string passengerId, string? targetSiteAdminId)
+    {
+        var req = Req(HttpMethod.Patch, $"site-admins/{siteAdminId}/passengers/{passengerId}");
+        req.Content = JsonContent.Create(new { siteAdminId = targetSiteAdminId });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     public async Task<Bus?> GetSiteAdminBusAsync()
     {
         var res = await _http.GetFromJsonAsync<Bus>("site-admin/my-bus", _json);

@@ -41,6 +41,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Role).HasColumnName("role").HasConversion<string>().HasMaxLength(30);
             e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.AssignedBusId).HasColumnName("assignedBusId").HasColumnType("uuid");
+            e.Property(x => x.AssignedSiteAdminId).HasColumnName("assignedSiteAdminId").HasColumnType("uuid");
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");
             e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
         });

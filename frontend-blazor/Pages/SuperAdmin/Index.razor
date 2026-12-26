@@ -91,6 +91,9 @@ else
                                 <td>@(a.BusName is null ? "—" : $"{a.BusName} ({a.BusSideNumber})")</td>
                                 <td><span class="badge @(a.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@(a.Status == "ACTIVE" ? "ንቁ" : "ታግዷል")</span></td>
                                 <td class="text-end">
+                                    <button class="sa-toggle" @onclick="() => SelectPassengers(a)">
+                                        👥 ተሳፋሪዎች (@PassengerCount(a.Id))
+                                    </button>
                                     <button class="sa-toggle" @onclick="() => ToggleStatus(a)">
                                         @(a.Status == "ACTIVE" ? "⛔ አቦዝን" : "✅ አንቃ")
                                     </button>
@@ -102,12 +105,69 @@ else
             </div>
         }
     </div>
+
+    <!-- ===== Passengers of selected site admin ===== -->
+    @if (!string.IsNullOrEmpty(selectedAdminId))
+    {
+        var sel = admins.FirstOrDefault(a => a.Id == selectedAdminId);
+        <div class="sa-panel">
+            <div class="sa-panel-header-row">
+                <h2 class="sa-panel-title">👥 የ@sel?.FullName ተሳፋሪዎች (@passengers.Count)</h2>
+                <button class="sa-refresh" @onclick="() => SelectPassengers(admins.First(a => a.Id == selectedAdminId))">🔄</button>
+            </div>
+            @if (passengers.Count == 0)
+            {
+                <div class="sa-empty">ምንም ተሳፋሪ አልተመዘገበም</div>
+            }
+            else
+            {
+                <div class="sa-table-wrap">
+                    <table class="sa-table">
+                        <thead>
+                            <tr>
+                                <th>ሙሉ ስም</th>
+                                <th>PSTS</th>
+                                <th>ድርጅት</th>
+                                <th>የተመዘገበ አውቶቡር</th>
+                                <th>ሁኔታ</th>
+                                <th>ዳግም ምደብ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in passengers)
+                            {
+                                <tr>
+                                    <td><strong>@p.FullName</strong></td>
+                                    <td>@p.Phone</td>
+                                    <td>@(string.IsNullOrEmpty(p.Organization) ? "—" : p.Organization)</td>
+                                    <td>@(p.BusName is null ? "—" : $"{p.BusName} ({p.BusSideNumber})")</td>
+                                    <td><span class="badge @(p.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@(p.Status == "ACTIVE" ? "ንቁ" : "ታግዷል")</span></td>
+                                    <td>
+                                        <select class="form-select form-select-sm" style="min-width:150px" @bind="p.ReassignTo" @bind:after="() => Reassign(p)">
+                                            <option value="">— አርግዝ —</option>
+                                            @foreach (var a in admins.Where(a => a.Id != selectedAdminId))
+                                            {
+                                                <option value="@a.Id">@a.FullName (@a.BusSideNumber)</option>
+                                            }
+                                        </select>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
 </div>
 }
 
 @code {
     private List<Bus> buses = new();
     private List<SiteAdmin> admins = new();
+    private List<SiteAdminPassenger> passengers = new();
+    private string selectedAdminId = "";
+    private Dictionary<string, int> passengerCounts = new();
     private bool loading = true;
     private bool busy;
     private string error = "";
@@ -127,9 +187,44 @@ else
         {
             buses = await Api.GetBusesAsync();
             admins = await Api.GetSiteAdminsAsync();
+            passengerCounts = new();
+            foreach (var a in admins)
+            {
+                try
+                {
+                    var ps = await Api.GetSiteAdminPassengersAsync(a.Id);
+                    passengerCounts[a.Id] = ps.Count;
+                }
+                catch { passengerCounts[a.Id] = 0; }
+            }
+            if (!string.IsNullOrEmpty(selectedAdminId))
+                await LoadPassengers();
         }
         catch { }
         finally { loading = false; }
+    }
+
+    private int PassengerCount(string id) => passengerCounts.TryGetValue(id, out var c) ? c : 0;
+
+    private async Task SelectPassengers(SiteAdmin a)
+    {
+        selectedAdminId = a.Id;
+        await LoadPassengers();
+    }
+
+    private async Task LoadPassengers()
+    {
+        try { passengers = await Api.GetSiteAdminPassengersAsync(selectedAdminId); }
+        catch { passengers = new(); }
+    }
+
+    private async Task Reassign(SiteAdminPassenger p)
+    {
+        if (string.IsNullOrEmpty(p.ReassignTo)) return;
+        var (ok, err) = await Api.ReassignPassengerAsync(selectedAdminId, p.Id, p.ReassignTo);
+        if (!ok) { error = err; return; }
+        await LoadPassengers();
+        await Load();
     }
 
     private async Task Create()

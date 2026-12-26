@@ -50,6 +50,20 @@ public class QueuesController : ControllerBase
                 if (passenger is null || passenger.Role != UserRole.PASSENGER)
                     throw new QueueException(404, new { message = "Passenger account not found." });
 
+                // Categorize the passenger under the site admin responsible for this bus.
+                if (passenger.AssignedSiteAdminId is null)
+                {
+                    var siteAdminId = await _db.Users
+                        .Where(u => u.Role == UserRole.SITE_ADMIN && u.AssignedBusId == busId)
+                        .Select(u => (Guid?)u.Id)
+                        .FirstOrDefaultAsync(ct);
+                    if (siteAdminId is not null)
+                    {
+                        passenger.AssignedSiteAdminId = siteAdminId;
+                        passenger.UpdatedAt = DateTime.UtcNow;
+                    }
+                }
+
                 var now = DateTime.UtcNow;
                 var serviceDate = new DateOnly(now.Year, now.Month, now.Day);
                 var count = await _db.Queues.CountAsync(q => q.BusId == busId && q.ServiceDate == serviceDate, ct);
