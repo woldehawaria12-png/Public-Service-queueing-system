@@ -103,7 +103,7 @@
     private string error = "";
     private string success = "";
 
-    private bool CanCreate => Auth.HasRole("ORG_HEAD", "SITE_ADMIN", "DRIVER");
+    private bool CanCreate => Auth.HasRole("ORG_HEAD", "DRIVER");
 
     private bool CanDeleteComment(AnnouncementComment c) =>
         Auth.HasRole("ADMIN") || (Auth.Current is not null && c.UserId == Auth.Current.User.Id);

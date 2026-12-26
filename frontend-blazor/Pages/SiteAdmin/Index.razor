@@ -52,6 +52,45 @@ else
             </div>
         </div>
 
+        <!-- ===== Passengers ===== -->
+        <div class="sb-panel">
+            <div class="sb-panel-header">
+                <h2>የኔ ተሳፋሪዎች (@passengers.Count)</h2>
+            </div>
+            @if (passengers.Count == 0)
+            {
+                <div class="sb-empty">ምንም ተሳፋሪ አልተመዘገበም</div>
+            }
+            else
+            {
+                <div class="sb-table-wrap">
+                    <table class="sb-table">
+                        <thead>
+                            <tr>
+                                <th>ሙሉ ስም</th>
+                                <th>PSTS</th>
+                                <th>ድርጅት</th>
+                                <th>የተመዘገበ አውቶቡር</th>
+                                <th>ሁኔታ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in passengers)
+                            {
+                                <tr>
+                                    <td><strong>@p.FullName</strong></td>
+                                    <td>@p.Phone</td>
+                                    <td>@(string.IsNullOrEmpty(p.Organization) ? "—" : p.Organization)</td>
+                                    <td>@(p.BusName is null ? "—" : $"{p.BusName} ({p.BusSideNumber})")</td>
+                                    <td><span class="badge @(p.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@(p.Status == "ACTIVE" ? "ንቁ" : "ታግዷል")</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
         <!-- ===== Queue ===== -->
         <div class="sb-panel">
             <div class="sb-panel-header">
@@ -109,6 +148,7 @@ else
 @code {
     private Bus? bus;
     private List<QueueEntry> queues = new();
+    private List<SiteAdminPassenger> passengers = new();
     private bool loading = true;
     private bool busy;
 
@@ -129,6 +169,7 @@ else
         {
             bus = await Api.GetSiteAdminBusAsync();
             queues = await Api.GetSiteAdminQueueAsync();
+            try { passengers = await Api.GetMyPassengersAsync(); } catch { passengers = new(); }
         }
         catch { bus = null; }
         finally { loading = false; }

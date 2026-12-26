@@ -53,6 +53,34 @@ public class SiteAdminController : ControllerBase
         return Ok(rows);
     }
 
+    [HttpGet("passengers")]
+    public async Task<IActionResult> Passengers(CancellationToken ct)
+    {
+        var passengers = await _db.Users
+            .Where(u => u.Role == UserRole.PASSENGER && u.AssignedSiteAdminId == AuthUser.Id)
+            .OrderBy(u => u.FullName)
+            .Select(u => new { u.Id, u.FullName, u.Phone, u.Organization, Status = u.Status.ToString(), u.CreatedAt })
+            .ToListAsync(ct);
+
+        var ids = passengers.Select(p => p.Id).ToList();
+        var latestQueues = await _db.Queues
+            .Where(q => ids.Contains(q.PassengerId))
+            .OrderByDescending(q => q.CreatedAt)
+            .Select(q => new { q.PassengerId, BusName = q.Bus!.Name, BusSide = q.Bus.SideNumber })
+            .ToListAsync(ct);
+        var busByPassenger = latestQueues
+            .GroupBy(q => q.PassengerId)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        var rows = passengers.Select(p => new
+        {
+            p.Id, p.FullName, p.Phone, p.Organization, p.Status, p.CreatedAt,
+            BusName = busByPassenger.TryGetValue(p.Id, out var bq) ? bq.BusName : null,
+            BusSideNumber = busByPassenger.TryGetValue(p.Id, out var bq2) ? bq2.BusSide : null
+        });
+        return Ok(rows);
+    }
+
     [HttpPatch("queue/{id:guid}")]
     public async Task<IActionResult> UpdateQueueStatus(Guid id, [FromBody] UpdateQueueStatusRequest dto, CancellationToken ct)
     {

@@ -284,6 +284,11 @@ public class ComplaintsController : ControllerBase
         else if (role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER)
             query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
         else if (role == UserRole.PASSENGER) query = query.Where(c => c.PassengerId == AuthUser.Id);
+        if (role == UserRole.SITE_ADMIN)
+        {
+            var busId = await AssignedBusIdAsync(ct);
+            if (busId is not null) query = query.Where(c => c.BusId == busId);
+        }
 
         var grouped = await query.GroupBy(c => c.Status).Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(ct);
         var byCategory = await query.GroupBy(c => c.CategoryId).Select(g => new { CategoryId = g.Key, Count = g.Count() }).ToListAsync(ct);
@@ -321,6 +326,11 @@ public class ComplaintsController : ControllerBase
         if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == AuthUser.Id);
         else if (role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER)
             query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
+        if (role == UserRole.SITE_ADMIN)
+        {
+            var assignedBus = await AssignedBusIdAsync(ct);
+            if (assignedBus is not null) query = query.Where(c => c.BusId == assignedBus);
+        }
 
         var rows = await query.OrderByDescending(c => c.CreatedAt).Take(200).ToListAsync(ct);
         return Ok(rows.Select(Shape));
@@ -332,18 +342,31 @@ public class ComplaintsController : ControllerBase
     {
         var complaint = await WithIncludes().FirstOrDefaultAsync(c => c.Id == id, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
-        var err = AssertCanView(complaint);
+        var err = await AssertCanViewAsync(complaint, ct);
         if (err is not null) return err;
         return Ok(Shape(complaint));
     }
 
-    private IActionResult? AssertCanView(Complaint c)
+    private async Task<Guid?> AssignedBusIdAsync(CancellationToken ct)
+    {
+        if (Role != UserRole.SITE_ADMIN) return null;
+        var u = await _db.Users.FindAsync(new object[] { AuthUser.Id }, ct);
+        return u?.AssignedBusId;
+    }
+
+    private async Task<IActionResult?> AssertCanViewAsync(Complaint c, CancellationToken ct)
     {
         var role = Role;
         if (role == UserRole.PASSENGER && c.PassengerId != AuthUser.Id)
             return StatusCode(403, new { message = "You can only view your own complaints." });
         if (role == UserRole.DRIVER && c.DriverId != AuthUser.Id)
             return StatusCode(403, new { message = "You can only view complaints concerning you." });
+        if (role == UserRole.SITE_ADMIN)
+        {
+            var busId = await AssignedBusIdAsync(ct);
+            if (busId is not null && c.BusId != busId)
+                return StatusCode(403, new { message = "This complaint is not related to your assigned bus." });
+        }
         return null;
     }
 
@@ -355,6 +378,12 @@ public class ComplaintsController : ControllerBase
             return BadRequest(new { message = "Invalid status." });
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
+        if (Role == UserRole.SITE_ADMIN)
+        {
+            var busId = await AssignedBusIdAsync(ct);
+            if (busId is not null && complaint.BusId != busId)
+                return StatusCode(403, new { message = "This complaint is not related to your assigned bus." });
+        }
 
         var allowed = StatusPermissions.GetValueOrDefault(Role, Array.Empty<ComplaintStatus>());
         if (!allowed.Contains(target))
@@ -450,6 +479,12 @@ public class ComplaintsController : ControllerBase
     {
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
+        if (Role == UserRole.SITE_ADMIN)
+        {
+            var busId = await AssignedBusIdAsync(ct);
+            if (busId is not null && complaint.BusId != busId)
+                return StatusCode(403, new { message = "This complaint is not related to your assigned bus." });
+        }
         if (Role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER && complaint.AssignedToId != AuthUser.Id)
             return StatusCode(403, new { message = "This complaint is not assigned to you." });
 
@@ -558,7 +593,7 @@ public class ComplaintsController : ControllerBase
         if (file is null || file.Length == 0) return BadRequest(new { message = "No file uploaded." });
         var complaint = await _db.Complaints.FindAsync(new object[] { id }, ct);
         if (complaint is null) return NotFound(new { message = "Complaint not found." });
-        var err = AssertCanView(complaint);
+        var err = await AssertCanViewAsync(complaint, ct);
         if (err is not null) return err;
         if (Role == UserRole.PASSENGER && complaint.PassengerId != AuthUser.Id)
             return StatusCode(403, new { message = "You can only attach files to your own complaints." });
@@ -587,6 +622,11 @@ public class ComplaintsController : ControllerBase
         var query = _db.Complaints.AsQueryable();
         if (!string.IsNullOrEmpty(from) && DateTime.TryParse(from, out var f)) query = query.Where(c => c.CreatedAt >= f);
         if (!string.IsNullOrEmpty(to) && DateTime.TryParse(to, out var t)) query = query.Where(c => c.CreatedAt <= t);
+        if (Role == UserRole.SITE_ADMIN)
+        {
+            var busId = await AssignedBusIdAsync(ct);
+            if (busId is not null) query = query.Where(c => c.BusId == busId);
+        }
 
         var complaints = await query
             .OrderByDescending(c => c.CreatedAt).Take(5000)

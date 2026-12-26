@@ -227,6 +227,12 @@ public class Api
         return res;
     }
 
+    public async Task<List<SiteAdminPassenger>> GetMyPassengersAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<SiteAdminPassenger>>("site-admin/passengers", _json);
+        return res ?? new();
+    }
+
     public async Task<List<QueueEntry>> GetSiteAdminQueueAsync()
     {
         var res = await _http.GetFromJsonAsync<List<QueueEntry>>("site-admin/queue", _json);
