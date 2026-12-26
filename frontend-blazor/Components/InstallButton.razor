@@ -69,18 +69,7 @@
             hidden = await JS.InvokeAsync<bool>("pwaInstall.isStandalone");
             isIOS = await JS.InvokeAsync<bool>("pwaInstall.isIOS");
             isAndroid = await JS.InvokeAsync<bool>("pwaInstall.isAndroid");
-            if (hidden) { StateHasChanged(); return; }
-
-            if (Floating && (isIOS || isAndroid))
-            {
-                var shown = await JS.InvokeAsync<string?>("sessionStorage.getItem", "pwaInstallPromptShown");
-                if (string.IsNullOrEmpty(shown))
-                {
-                    await JS.InvokeVoidAsync("sessionStorage.setItem", "pwaInstallPromptShown", "1");
-                    showHelp = true;
-                }
-            }
-            StateHasChanged();
+            if (hidden) StateHasChanged();
         }
         catch { }
     }
