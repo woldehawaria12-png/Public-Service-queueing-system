@@ -12,53 +12,10 @@
     }
 }
 
-@if (showHelp)
-{
-    <div class="fb-install-overlay" @onclick="() => showHelp = false">
-        <div class="fb-install-card" @onclick:stopPropagation="true">
-            <div class="fb-install-card-header">
-                <span>📲 Install app — መተግበሪያውን ይጫኑ</span>
-                <button class="fb-install-close" @onclick="() => showHelp = false">✕</button>
-            </div>
-            <div class="fb-install-card-body">
-                @if (isIOS)
-                {
-                    <ol>
-                        <li>Safari ን ይክፈቱ (iPhone/iPad ላይ PWA በSafari ብቻ ይጫናል)</li>
-                        <li>ከታች ያለውን <b>Share</b> (⬆ በአሞሌ ውስጥ) ይንኩ</li>
-                        <li><b>Add to Home Screen</b> ይምረጡ</li>
-                        <li><b>Add</b> ይንኩ — አዶው በመነሻ ማያ ገጽ ላይ ይታያል</li>
-                    </ol>
-                }
-                else if (isAndroid)
-                {
-                    <ol>
-                        <li>Chrome ላይ በላይኛው ቀኝ <b>⋮</b> ምናሌን ይክፈቱ</li>
-                        <li><b>Install app</b> ወይም <b>Add to Home screen</b> ይምረጡ</li>
-                        <li><b>Install</b> ይንኩ</li>
-                    </ol>
-                    <p class="fb-install-note">Firefox ላይም፦ ምናሌ → <b>Install</b> / <b>Add to Home screen</b></p>
-                }
-                else
-                {
-                    <ol>
-                        <li>በአድራሻ አሞሌ ውስጥ የሚታየውን <b>Install</b> አዶን ይንኩ</li>
-                        <li>ወይም በምናሌ (<b>⋮</b>) ውስጥ <b>Install የአውቶቡስ ወረፋ መቁረጫ</b> / <b>Cast, save and share → Install page as app</b> ይምረጡ</li>
-                    </ol>
-                    <p class="fb-install-note">በSafari (Mac) ላይ፦ <b>File → Add to Dock</b></p>
-                }
-            </div>
-        </div>
-    </div>
-}
-
 @code {
     [Parameter] public bool Floating { get; set; }
 
     private bool hidden;
-    private bool showHelp;
-    private bool isIOS;
-    private bool isAndroid;
     private bool busy;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -67,8 +24,6 @@
         try
         {
             hidden = await JS.InvokeAsync<bool>("pwaInstall.isStandalone");
-            isIOS = await JS.InvokeAsync<bool>("pwaInstall.isIOS");
-            isAndroid = await JS.InvokeAsync<bool>("pwaInstall.isAndroid");
             if (hidden) StateHasChanged();
         }
         catch { }
@@ -87,15 +42,8 @@
                 if (outcome == "accepted")
                     hidden = true;
             }
-            else
-            {
-                showHelp = true;
-            }
         }
-        catch
-        {
-            showHelp = true;
-        }
+        catch { }
         finally { busy = false; }
     }
 }
