@@ -1,0 +1,50 @@
+.fb-splash {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #f4f6fb 0%, #eef4e4 100%);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.fb-splash-logo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    border-radius: 24px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    margin-bottom: 1.2rem;
+}
+
+.fb-splash-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1c2b0a;
+    margin-bottom: 0.2rem;
+}
+
+.fb-splash-sub {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #7AC140;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+}
+
+.fb-splash-note {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin: 0.5rem 0 1.2rem;
+}
+
+.fb-splash-browser {
+    margin-top: 1.5rem;
+    border: none;
+    background: transparent;
+    color: #6c757d;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
