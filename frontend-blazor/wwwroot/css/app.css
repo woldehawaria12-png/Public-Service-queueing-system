@@ -1720,27 +1720,41 @@ a {
     flex-wrap: wrap;
 }
 
-/* ===== Topbar centered brand ===== */
-.fb-topbar-center {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #1c2b0a;
-    font-weight: 700;
-    font-size: 1.05rem;
-    white-space: nowrap;
-    pointer-events: none;
-}
-
-@media (max-width: 640px) {
-    .fb-topbar-center {
-        display: none;
-    }
-}
 .ent-side-icon-img {
     width: 22px;
     height: 22px;
     border-radius: 6px;
     object-fit: cover;
     flex-shrink: 0;
+}
+/* ===== Topbar brand (left) ===== */
+.fb-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-width: 0;
+}
+
+.fb-brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.fb-brand-name {
+    color: #1c2b0a;
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+    .fb-brand-name {
+        display: none;
+    }
 }
