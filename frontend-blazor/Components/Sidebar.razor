@@ -17,7 +17,6 @@
         <div class="ent-side-group">ዋና ገጽ</div>
         <NavLink class="ent-side-item" href="" Match="NavLinkMatch.All" @onclick="Close"><span class="ent-side-icon">🏠</span> ዳሽቦርድ</NavLink>
         <NavLink class="ent-side-item" href="queues" @onclick="Close"><span class="ent-side-icon">🎫</span> ወረፋ ሰሌዳ</NavLink>
-        <NavLink class="ent-side-item" href="notifications" @onclick="Close"><span class="ent-side-icon">🔔</span> ማሳወቂያዎች</NavLink>
         <NavLink class="ent-side-item" href="announcements" @onclick="Close"><span class="ent-side-icon">📢</span> ማስታወቂያዎች</NavLink>
         <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
         <NavLink class="ent-side-item" href="reports/track" @onclick="Close"><span class="ent-side-icon">🔎</span> ሪፖርት ክትትል</NavLink>
@@ -25,9 +24,7 @@
         @if (Auth.HasRole("PASSENGER"))
         {
             <div class="ent-side-group">አቤቱታ</div>
-            <NavLink class="ent-side-item" href="complaints" @onclick="Close"><span class="ent-side-icon">📋</span> አቤቱታዎቼ</NavLink>
             <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
-            <NavLink class="ent-side-item" href="complaints/track" @onclick="Close"><span class="ent-side-icon">🔎</span> አቤቱታ ክትትል</NavLink>
         }
 
         @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
