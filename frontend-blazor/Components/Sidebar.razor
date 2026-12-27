@@ -5,15 +5,17 @@
 
 <aside class="ent-sidebar @(!ShellState.SidebarOpen ? "ent-sidebar-closed" : "")">
     <div class="ent-sidebar-brand">
-        <div class="ent-sidebar-brand-text">
-            <div class="ent-sidebar-brand-name">ምናሌ</div>
-        </div>
+        <NavLink class="ent-sidebar-brand-link" href="" Match="NavLinkMatch.All" @onclick="Close">
+            <img src="logo.jpg" alt="logo" class="ent-sidebar-logo" />
+            <div class="ent-sidebar-brand-text">
+                <div class="ent-sidebar-brand-name">ዳሽቦርድ</div>
+            </div>
+        </NavLink>
         <button class="ent-sidebar-close" @onclick="ShellState.CloseSidebar" title="ዝጋ">✕</button>
     </div>
 
     <nav class="ent-sidebar-nav">
         <div class="ent-side-group">ዋና ገጽ</div>
-        <NavLink class="ent-side-item" href="" Match="NavLinkMatch.All" @onclick="Close"><img src="logo.jpg" class="ent-side-icon-img" alt="" /> ዳሽቦርድ</NavLink>
         <NavLink class="ent-side-item" href="queues" @onclick="Close"><span class="ent-side-icon">🎫</span> ወረፋ ሰሌዳ</NavLink>
         <NavLink class="ent-side-item" href="announcements" @onclick="Close"><span class="ent-side-icon">📢</span> ማስታወቂያዎች</NavLink>
         <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
