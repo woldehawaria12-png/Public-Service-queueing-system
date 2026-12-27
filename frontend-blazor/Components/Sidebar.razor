@@ -20,13 +20,13 @@
         <NavLink class="ent-side-item" href="announcements" @onclick="Close"><span class="ent-side-icon">📢</span> ማስታወቂያዎች</NavLink>
         <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
 
-        @if (Auth.HasRole("PASSENGER"))
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("PASSENGER"))
         {
             <div class="ent-side-group">አቤቱታ</div>
             <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
         }
 
-        @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
         {
             <div class="ent-side-group">አቤቱታ ሥራ</div>
             <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
@@ -36,7 +36,7 @@
             }
         }
 
-        @if (Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "DRIVER", "RECORD_OFFICER"))
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "DRIVER", "RECORD_OFFICER"))
         {
             <div class="ent-side-group">ሥራ ክፍል</div>
             @if (Auth.HasRole("SITE_ADMIN", "ADMIN"))
@@ -64,7 +64,7 @@
             <NavLink class="ent-side-item" href="super-admin" @onclick="Close"><span class="ent-side-icon">🛡️</span> የቦታ አስተዳዳሪዎች</NavLink>
         }
 
-        @if (Auth.HasRole("ADMIN"))
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("ADMIN"))
         {
             <div class="ent-side-group">አስተዳደር</div>
             <NavLink class="ent-side-item" href="admin" @onclick="Close"><span class="ent-side-icon">⚙️</span> አስተዳዳሪ</NavLink>
