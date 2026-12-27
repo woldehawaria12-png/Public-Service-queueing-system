@@ -167,7 +167,7 @@ using (var scope = app.Services.CreateScope())
             ""key"" text NOT NULL PRIMARY KEY,
             ""value"" text NOT NULL
         );");
-    var windowStart = db.Database.SqlQuery<string>($"SELECT \"value\" FROM \"QueueSetting\" WHERE \"key\" = 'registrationWindowStartUtc'").FirstOrDefault();
+    var windowStart = db.Database.SqlQuery<string>($"SELECT \"value\" AS \"Value\" FROM \"QueueSetting\" WHERE \"key\" = 'registrationWindowStartUtc'").FirstOrDefault();
     if (windowStart is null)
     {
         var start = Environment.GetEnvironmentVariable("QUEUE_WINDOW_START_UTC");

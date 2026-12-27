@@ -43,7 +43,7 @@ public class QueuesController : ControllerBase
     {
         const string key = "registrationWindowStartUtc";
         var raw = await _db.Database
-            .SqlQuery<string>($"SELECT \"value\" FROM \"QueueSetting\" WHERE \"key\" = {key}")
+            .SqlQuery<string>($"SELECT \"value\" AS \"Value\" FROM \"QueueSetting\" WHERE \"key\" = {key}")
             .FirstOrDefaultAsync(ct);
         return DateTime.TryParse(raw, null, System.Globalization.DateTimeStyles.RoundtripKind, out var dt)
             ? dt.ToUniversalTime()
