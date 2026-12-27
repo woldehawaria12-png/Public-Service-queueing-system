@@ -10,17 +10,6 @@
         <div class="fb-splash-sub">PSTS</div>
     </div>
 }
-else if (installed == false && !browserMode)
-{
-    <div class="fb-splash">
-        <img src="logo.jpg" alt="logo" class="fb-splash-logo" />
-        <div class="fb-splash-title">የፐብሊክ ባስ አገልግሎት</div>
-        <div class="fb-splash-sub">PSTS</div>
-        <p class="fb-splash-note">ለመጠቀም መተግበሪያውን በስልክዎ ላይ ይጫኑ</p>
-        <InstallButton Floating="true" />
-        <button class="fb-splash-browser" @onclick="ContinueInBrowser">🌐 በብራውዘር ቀጥል</button>
-    </div>
-}
 else if (!Auth.IsAuthenticated)
 {
     <!-- Bare page before login: no topbar, no sidebar -->
@@ -49,7 +38,6 @@ else
 
 @code {
     private bool? installed;
-    private bool browserMode;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -60,12 +48,5 @@ else
             StateHasChanged();
         }
         catch { installed = true; }
-    }
-
-    private void ContinueInBrowser()
-    {
-        browserMode = true;
-        installed = true;
-        StateHasChanged();
     }
 }
