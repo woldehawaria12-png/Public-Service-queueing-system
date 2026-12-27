@@ -2,14 +2,34 @@
 
 @if (!hidden)
 {
-    @if (Floating)
-    {
-        <button class="fb-install-float" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ" aria-label="Install app">⬇</button>
-    }
-    else
-    {
-        <button class="fb-topnav-item fb-install-btn" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ">⬇</button>
-    }
+    <div class="fb-install-wrap">
+        @if (Floating)
+        {
+            <button class="fb-install-float" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ" aria-label="Install app">
+                <span class="fb-install-icon">⬇</span>
+                <span class="fb-install-text">Install App</span>
+            </button>
+        }
+        else
+        {
+            <button class="fb-topnav-item fb-install-btn" @onclick="OnInstallClick" title="መተግበሪያውን ይጫኑ">
+                <span>⬇</span><span class="fb-install-text-sm">Install App</span>
+            </button>
+        }
+
+        @if (showIOSHint)
+        {
+            <div class="fb-install-hint">
+                <strong>📲 ለ iPhone/iPad (Safari):</strong>
+                <ol>
+                    <li>የ <b>Share</b> (ማጋራት) አዝራሩን ይንኩ</li>
+                    <li><b>Add to Home Screen</b> ይምረጡ</li>
+                    <li><b>Add</b> ይጫኑ — መተግበሪያው ይጫናል</li>
+                </ol>
+                <button class="fb-install-hint-close" @onclick="() => showIOSHint = false">✕</button>
+            </div>
+        }
+    </div>
 }
 
 @code {
@@ -17,6 +37,7 @@
 
     private bool hidden;
     private bool busy;
+    private bool showIOSHint;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -41,6 +62,12 @@
                 var outcome = await JS.InvokeAsync<string>("pwaInstall.prompt");
                 if (outcome == "accepted")
                     hidden = true;
+            }
+            else
+            {
+                var isIOS = await JS.InvokeAsync<bool>("pwaInstall.isIOS");
+                if (isIOS)
+                    showIOSHint = !showIOSHint;
             }
         }
         catch { }

@@ -1,11 +1,11 @@
 {
-  "name": "PSTS",
-  "short_name": "PSTS",
+  "name": "የፐብሊክ ባስ አገልግሎት",
+  "short_name": "ፐብሊክ ባስ",
   "id": "./",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f6fb",
-  "theme_color": "#4f46e5",
+  "theme_color": "#7AC140",
   "prefer_related_applications": false,
   "icons": [
     {
