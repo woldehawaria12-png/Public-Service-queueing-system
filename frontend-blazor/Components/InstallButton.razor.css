@@ -24,6 +24,12 @@
     position: relative;
 }
 
+@media (min-width: 992px) {
+    .fb-install-wrap {
+        display: none !important;
+    }
+}
+
 .fb-install-float {
     position: fixed;
     right: 1rem;
