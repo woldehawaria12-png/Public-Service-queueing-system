@@ -119,6 +119,23 @@ public class AdminController : ControllerBase
         return Ok(new { user.Id, Status = user.Status.ToString() });
     }
 
+    [HttpDelete("users/{id:guid}")]
+    public async Task<IActionResult> DeleteUser(Guid id, CancellationToken ct)
+    {
+        var user = await _db.Users.FindAsync(new object[] { id }, ct);
+        if (user is null) return NotFound(new { message = "User not found." });
+        _db.Users.Remove(user);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new { message = "ይህ ተጠቃሚ በተያያዘ መረጃዎች ስለሚጠቀስ መሰረዝ አይቻልም። በምትኩ አሰናክር።" });
+        }
+        return Ok(new { message = "User deleted." });
+    }
+
     [HttpPost("buses")]
     public async Task<IActionResult> CreateBus([FromBody] CreateBusRequest dto, CancellationToken ct)
     {

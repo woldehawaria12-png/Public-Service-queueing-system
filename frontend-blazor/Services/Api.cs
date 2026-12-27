@@ -662,6 +662,12 @@ public class Api
         return await SendAsync<object>(req);
     }
 
+    public async Task<(bool Ok, string Error, object? Data)> DeleteUserAsync(string userId)
+    {
+        var req = Req(HttpMethod.Delete, $"admin/users/{userId}");
+        return await SendAsync<object>(req);
+    }
+
     public async Task<(bool Ok, string Error, object? Data)> UpdateUserAsync(string userId, object payload)
     {
         var req = Req(HttpMethod.Patch, $"admin/users/{userId}");
