@@ -118,7 +118,7 @@ else
             <span class="bus-count">@FilteredBuses.Count አውቶቡስ</span>
         </div>
 
-        <!-- Bus cards -->
+        <!-- Bus table -->
         @if (FilteredBuses.Count == 0)
         {
             <div class="bus-empty">
@@ -128,55 +128,44 @@ else
         }
         else
         {
-            <div class="bus-grid">
-                @foreach (var b in FilteredBuses)
-                {
-                    <div class="bus-card @(b.Active ? "" : "bus-card-inactive")">
-                        <div class="bus-card-top">
-                            <div class="bus-avatar">@b.SideNumber</div>
-                            <div class="bus-card-heading">
-                                <div class="bus-card-name">@b.Name</div>
-                                <div class="bus-card-route">🛣️ @b.Route</div>
-                            </div>
-                            <span class="bus-status @(b.Active ? "bus-status-on" : "bus-status-off")">@(b.Active ? "ንቁ" : "ተሰናክሏል")</span>
-                        </div>
-
-                        <div class="bus-card-details">
-                            <div class="bus-detail">
-                                <span class="bus-detail-label">የፕሌት ቁጥር</span>
-                                <span class="bus-detail-value">@b.PlateNumber</span>
-                            </div>
-                            <div class="bus-detail">
-                                <span class="bus-detail-label">አይነት</span>
-                                <span class="bus-detail-value">@BusTypeLabel(b.BusType)</span>
-                            </div>
-                            @if (!string.IsNullOrEmpty(b.Direction))
-                            {
-                                <div class="bus-detail">
-                                    <span class="bus-detail-label">አቅጣጫ</span>
-                                    <span class="bus-detail-value">@DirectionLabel(b.Direction)</span>
-                                </div>
-                            }
-                            <div class="bus-detail">
-                                <span class="bus-detail-label">አቅም</span>
-                                <span class="bus-detail-value">@b.Capacity ተሳፋሪ</span>
-                            </div>
-                            @if (!string.IsNullOrEmpty(b.DriverFullName))
-                            {
-                                <div class="bus-detail">
-                                    <span class="bus-detail-label">ሾፌር</span>
-                                    <span class="bus-detail-value">@b.DriverFullName @(string.IsNullOrEmpty(b.DriverPhone) ? "" : $"· {b.DriverPhone}")</span>
-                                </div>
-                            }
-                        </div>
-
-                        <div class="bus-card-footer">
-                            <button class="btn btn-sm @(b.Active ? "btn-outline-danger" : "btn-outline-success")" @onclick="() => Toggle(b)">
-                                @(b.Active ? "⏸ አሰናክል" : "▶ አንቃ")
-                            </button>
-                        </div>
-                    </div>
-                }
+            <div class="bus-table-wrap">
+                <table class="bus-table">
+                    <thead>
+                        <tr>
+                            <th>ስም</th>
+                            <th>ጎን ቁጥር</th>
+                            <th>የፕሌት ቁጥር</th>
+                            <th>መንገድ</th>
+                            <th>አይነት</th>
+                            <th>አቅጣጫ</th>
+                            <th>አቅም</th>
+                            <th>ሾፌር</th>
+                            <th>ሁኔታ</th>
+                            <th class="text-end">እርምጃ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in FilteredBuses)
+                        {
+                            <tr class="@(b.Active ? "" : "bus-row-inactive")">
+                                <td><strong>@b.Name</strong></td>
+                                <td><code>@b.SideNumber</code></td>
+                                <td>@b.PlateNumber</td>
+                                <td>@b.Route</td>
+                                <td>@BusTypeLabel(b.BusType)</td>
+                                <td>@(string.IsNullOrEmpty(b.Direction) ? "—" : DirectionLabel(b.Direction))</td>
+                                <td>@b.Capacity</td>
+                                <td>@(string.IsNullOrEmpty(b.DriverFullName) ? "—" : $"{b.DriverFullName} {(string.IsNullOrEmpty(b.DriverPhone) ? "" : $"· {b.DriverPhone}")}")</td>
+                                <td><span class="bus-status @(b.Active ? "bus-status-on" : "bus-status-off")">@(b.Active ? "ንቁ" : "ተሰናክሏል")</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm @(b.Active ? "btn-outline-danger" : "btn-outline-success")" @onclick="() => Toggle(b)">
+                                        @(b.Active ? "⏸ አሰናክል" : "▶ አንቃ")
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         }
     </div>

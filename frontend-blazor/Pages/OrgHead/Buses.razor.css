@@ -284,3 +284,45 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+.bus-table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.bus-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.bus-table thead th {
+    background: #f6f8fb;
+    color: #495057;
+    font-weight: 700;
+    text-align: left;
+    padding: 0.7rem 0.8rem;
+    border-bottom: 2px solid #e3e8ef;
+    white-space: nowrap;
+}
+
+.bus-table tbody td {
+    padding: 0.65rem 0.8rem;
+    border-bottom: 1px solid #eef1f5;
+    vertical-align: middle;
+}
+
+.bus-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.bus-table tbody tr:hover {
+    background: #f8faf3;
+}
+
+.bus-row-inactive {
+    opacity: 0.55;
+}
