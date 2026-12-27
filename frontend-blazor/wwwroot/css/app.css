@@ -1719,3 +1719,21 @@ a {
     gap: 8px;
     flex-wrap: wrap;
 }
+
+/* ===== Topbar centered brand ===== */
+.fb-topbar-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #1c2b0a;
+    font-weight: 700;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+@media (max-width: 640px) {
+    .fb-topbar-center {
+        display: none;
+    }
+}
