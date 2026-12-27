@@ -89,7 +89,7 @@ public class ComplaintsController : ControllerBase
     // ---------- Categories ----------
 
     [HttpGet("categories")]
-    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> Categories(CancellationToken ct)
     {
         var cats = await _db.ComplaintCategories.Where(c => c.Active).OrderBy(c => c.Name).ToListAsync(ct);
@@ -97,7 +97,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPost("categories")]
-    [RequireRoles("COMPLAINTS_MANAGER")]
+    [RequireRoles("COMPLAINTS_MANAGER", "SUPER_ADMIN")]
     public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryRequest dto, CancellationToken ct)
     {
         var name = dto.Name?.Trim() ?? "";
@@ -275,7 +275,7 @@ public class ComplaintsController : ControllerBase
     // ---------- Staff ----------
 
     [HttpGet("summary")]
-    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> Summary(CancellationToken ct)
     {
         var role = Role;
@@ -312,7 +312,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpGet]
-    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> List([FromQuery] string? status, [FromQuery] string? categoryId, [FromQuery] string? busId, CancellationToken ct)
     {
         var role = Role;
@@ -337,7 +337,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> GetOne(Guid id, CancellationToken ct)
     {
         var complaint = await WithIncludes().FirstOrDefaultAsync(c => c.Id == id, ct);
@@ -371,7 +371,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    [RequireRoles("COMPLAINTS_MANAGER", "ORG_HEAD", "SITE_ADMIN", "COMPLAINTS_OFFICER")]
+    [RequireRoles("COMPLAINTS_MANAGER", "ORG_HEAD", "SITE_ADMIN", "COMPLAINTS_OFFICER", "SUPER_ADMIN")]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateStatusRequest dto, CancellationToken ct)
     {
         if (!Enum.TryParse<ComplaintStatus>(dto.Status, true, out var target))
@@ -412,7 +412,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/assign")]
-    [RequireRoles("COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("COMPLAINTS_MANAGER", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> Assign(Guid id, [FromBody] AssignRequest dto, CancellationToken ct)
     {
         if (!Guid.TryParse(dto.AssigneeId, out var assigneeId)) return BadRequest(new { message = "Invalid assigneeId." });
@@ -587,7 +587,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpPost("{id:guid}/attachments")]
-    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD")]
+    [RequireRoles("PASSENGER", "DRIVER", "SITE_ADMIN", "COMPLAINTS_OFFICER", "COMPLAINTS_MANAGER", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> AddAttachment(Guid id, IFormFile? file, CancellationToken ct)
     {
         if (file is null || file.Length == 0) return BadRequest(new { message = "No file uploaded." });
@@ -614,7 +614,7 @@ public class ComplaintsController : ControllerBase
     }
 
     [HttpGet("reports/export")]
-    [RequireRoles("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD")]
+    [RequireRoles("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "SUPER_ADMIN")]
     public async Task<IActionResult> ExportReport([FromQuery] string format, [FromQuery] string? from, [FromQuery] string? to, CancellationToken ct)
     {
         if (format is not ("csv" or "pdf")) return BadRequest(new { message = "format must be csv or pdf." });

@@ -10,7 +10,7 @@ namespace BusQueue.Api.Admin;
 [ApiController]
 [Route("api/admin")]
 [Authorize]
-[RequireRoles("ADMIN")]
+[RequireRoles("ADMIN", "SUPER_ADMIN")]
 public class AdminController : ControllerBase
 {
     private readonly AppDbContext _db;
