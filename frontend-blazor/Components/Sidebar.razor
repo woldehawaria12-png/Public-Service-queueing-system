@@ -26,6 +26,12 @@
             <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
         }
 
+        @if (Auth.HasRole("ORG_HEAD"))
+        {
+            <div class="ent-side-group">አቤቱታ</div>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
+        }
+
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
         {
             <div class="ent-side-group">አቤቱታ ሥራ</div>
