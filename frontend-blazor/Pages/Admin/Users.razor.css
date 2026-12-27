@@ -246,3 +246,31 @@
     color: #dc3545;
     background: #f8d7da;
 }
+.users-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.users-tab {
+    border: 1px solid #dee2e6;
+    background: #fff;
+    color: #495057;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.users-tab:hover {
+    border-color: #7AC140;
+    color: #7AC140;
+}
+
+.users-tab-active {
+    background: #7AC140;
+    border-color: #7AC140;
+    color: #1c2b0a;
+}

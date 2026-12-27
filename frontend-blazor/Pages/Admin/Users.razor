@@ -14,14 +14,22 @@ else
         <div class="users-header">
             <div>
                 <h1 class="users-title">👥 ተጠቃሚዎች</h1>
-                <p class="users-subtitle">ሰራተኞችን ያስተዳድሩ እና አዲስ መለያዎችን ይፍጠሩ</p>
+                <p class="users-subtitle">ሰራተኞችን እና ተሳፋሪዎችን በተለያዩ ክፍሎች ያስተዳድሩ</p>
             </div>
-            <button class="btn btn-primary users-add-btn" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
-                @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ተጠቃሚ")
-            </button>
+            @if (activeTab == "staff")
+            {
+                <button class="btn btn-primary users-add-btn" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
+                    @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ተጠቃሚ")
+                </button>
+            }
         </div>
 
-        @if (formOpen)
+        <div class="users-tabs">
+            <button class="users-tab @(activeTab == "staff" ? "users-tab-active" : "")" @onclick='() => SetTab("staff")'>🧑‍💼 ሰራተኞች (@StaffUsers.Count)</button>
+            <button class="users-tab @(activeTab == "passengers" ? "users-tab-active" : "")" @onclick='() => SetTab("passengers")'>🚌 ተሳፋሪዎች (@PassengerUsers.Count)</button>
+        </div>
+
+        @if (activeTab == "staff" && formOpen)
         {
             <div class="card users-form-card">
                 <div class="card-body">
@@ -78,6 +86,8 @@ else
             </div>
         }
 
+        @if (activeTab == "staff")
+        {
         <div class="users-toolbar">
             <div class="users-search">
                 <span class="users-search-icon">🔍</span>
@@ -100,6 +110,21 @@ else
             </select>
             <span class="users-toolbar-count">@FilteredUsers.Count ተጠቃሚዎች</span>
         </div>
+        }
+        else
+        {
+        <div class="users-toolbar">
+            <div class="users-search">
+                <span class="users-search-icon">🔍</span>
+                <input class="form-control users-search-input" @bind="search" @bind:event="oninput" @bind:after="OnFilterChanged" placeholder="ስም፣ ስልክ ወይም ድርጅት ይፈልጉ…" />
+                @if (!string.IsNullOrEmpty(search))
+                {
+                    <button class="users-search-clear" @onclick="ClearSearch" title="አጽዳ">✕</button>
+                }
+            </div>
+            <span class="users-toolbar-count">@FilteredUsers.Count ተሳፋሪዎች</span>
+        </div>
+        }
 
         <div class="users-list-card card">
             <div class="card-body p-0">
@@ -141,7 +166,10 @@ else
                                         <td class="users-date">@FormatDate(u.CreatedAt)</td>
                                         <td class="text-end">
                                             <div class="d-flex gap-1 justify-content-end">
-                                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => Edit(u)" title="አርትዕ">✏️</button>
+                                                @if (activeTab == "staff")
+                                                {
+                                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => Edit(u)" title="አርትዕ">✏️</button>
+                                                }
                                                 <button class="btn btn-sm btn-outline-primary" @onclick="() => ResetPw(u)" title="የይለፍ ቃል ዳግም አስጀምር">🔑</button>
                                                 @if (u.Status == "ACTIVE")
                                                 {
@@ -189,15 +217,30 @@ else
     private string? editingId;
     private string roleFilter = "";
     private string search = "";
+    private string activeTab = "staff";
     private int page = 1;
     private const int PageSize = 10;
+
+    private List<StaffUser> StaffUsers => users.Where(u => u.Role != "PASSENGER").ToList();
+    private List<StaffUser> PassengerUsers => users.Where(u => u.Role == "PASSENGER").ToList();
+
+    private void SetTab(string tab)
+    {
+        activeTab = tab;
+        search = "";
+        roleFilter = "";
+        page = 1;
+        formOpen = false;
+    }
 
     private List<StaffUser> FilteredUsers
     {
         get
         {
             var q = search.Trim();
-            var list = string.IsNullOrEmpty(roleFilter) ? users : users.Where(u => u.Role == roleFilter);
+            IEnumerable<StaffUser> list = activeTab == "passengers"
+                ? PassengerUsers
+                : (string.IsNullOrEmpty(roleFilter) ? StaffUsers : StaffUsers.Where(u => u.Role == roleFilter));
             if (!string.IsNullOrEmpty(q))
                 list = list.Where(u =>
                     u.FullName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
