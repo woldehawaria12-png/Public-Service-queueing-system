@@ -426,13 +426,7 @@ code {
     }
 
 /* ===== Body layout ===== */
-.fb-body {
-    display: flex;
-    flex: 1;
-    max-width: 1400px;
-    width: 100%;
-    margin: 0 auto;
-}
+.fb-body { display: flex; flex: 1; width: 100%; }
 
 /* ===== Left sidebar ===== */
 .fb-sidebar {
@@ -527,13 +521,7 @@ code {
 }
 
 /* ===== Main content ===== */
-.fb-main {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 16px;
+.fb-main { flex: 1; min-width: 0; width: 100%; padding: 16px;
 }
 
 /* ===== Facebook-style cards ===== */
@@ -934,10 +922,7 @@ code {
     flex-shrink: 0;
 }
 
-.rep-page {
-    max-width: 860px;
-    margin: 0 auto;
-}
+.rep-page { width: 100%; }
 
 .rep-title {
     font-size: 1.4rem;
@@ -1515,7 +1500,7 @@ a {
 }
 
 /* ============================================================
-   Enterprise shell — ZKBioTime-style left sidebar layout
+   Enterprise shell ï¿½ ZKBioTime-style left sidebar layout
    ============================================================ */
 .fb-shell {
     display: flex;
@@ -1662,13 +1647,7 @@ a {
 }
 
 /* ===== Inner page layout ===== */
-.fb-main {
-    flex: 1;
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 20px 24px 40px;
-}
+.fb-main { flex: 1; width: 100%; padding: 20px 24px 40px; }
 
 /* ===== Responsive ===== */
 @media (max-width: 991px) {
