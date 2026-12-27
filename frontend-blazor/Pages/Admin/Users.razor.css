@@ -205,3 +205,44 @@
     padding: 0.4em 0.7em;
     border-radius: 0.4rem;
 }
+
+.users-search {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 380px;
+    display: flex;
+    align-items: center;
+}
+
+.users-search-icon {
+    position: absolute;
+    left: 0.65rem;
+    font-size: 0.85rem;
+    pointer-events: none;
+    opacity: 0.55;
+}
+
+.users-search-input {
+    padding-left: 2rem;
+    padding-right: 1.8rem;
+    font-size: 0.88rem;
+    border-radius: 0.45rem;
+}
+
+.users-search-clear {
+    position: absolute;
+    right: 0.4rem;
+    border: none;
+    background: transparent;
+    color: #6c757d;
+    font-size: 0.8rem;
+    cursor: pointer;
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+}
+
+.users-search-clear:hover {
+    color: #dc3545;
+    background: #f8d7da;
+}

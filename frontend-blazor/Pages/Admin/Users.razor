@@ -79,6 +79,14 @@ else
         }
 
         <div class="users-toolbar">
+            <div class="users-search">
+                <span class="users-search-icon">🔍</span>
+                <input class="form-control users-search-input" @bind="search" @bind:event="oninput" @bind:after="OnFilterChanged" placeholder="ስም፣ ስልክ ወይም ድርጅት ይፈልጉ…" />
+                @if (!string.IsNullOrEmpty(search))
+                {
+                    <button class="users-search-clear" @onclick="() => { search = ""; page = 1; }" title="አጽዳ">✕</button>
+                }
+            </div>
             <span class="users-toolbar-label">ሚና ማጣሪያ፦</span>
             <select class="form-select users-role-filter" @bind="roleFilter" @bind:after="OnFilterChanged">
                 <option value="">ሁሉም ሚናዎች</option>
@@ -180,11 +188,24 @@ else
     private string message = "";
     private string? editingId;
     private string roleFilter = "";
+    private string search = "";
     private int page = 1;
     private const int PageSize = 10;
 
-    private List<StaffUser> FilteredUsers =>
-        string.IsNullOrEmpty(roleFilter) ? users : users.Where(u => u.Role == roleFilter).ToList();
+    private List<StaffUser> FilteredUsers
+    {
+        get
+        {
+            var q = search.Trim();
+            var list = string.IsNullOrEmpty(roleFilter) ? users : users.Where(u => u.Role == roleFilter);
+            if (!string.IsNullOrEmpty(q))
+                list = list.Where(u =>
+                    u.FullName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    u.Phone.Contains(q) ||
+                    (u.Organization?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+            return list.ToList();
+        }
+    }
 
     private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredUsers.Count / (double)PageSize));
 
