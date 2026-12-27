@@ -1737,3 +1737,10 @@ a {
         display: none;
     }
 }
+.ent-side-icon-img {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
