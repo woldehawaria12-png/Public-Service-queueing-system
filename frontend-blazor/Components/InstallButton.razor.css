@@ -33,7 +33,7 @@
 .fb-install-float {
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    top: 1rem;
     height: 52px;
     padding: 0 1.1rem;
     border-radius: 26px;
@@ -73,7 +73,7 @@
 .fb-install-hint {
     position: fixed;
     right: 1rem;
-    bottom: 5.5rem;
+    top: 5.5rem;
     width: 260px;
     background: #fff;
     border: 1px solid #e3e8ef;
