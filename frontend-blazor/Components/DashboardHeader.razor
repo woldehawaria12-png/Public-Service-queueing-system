@@ -5,7 +5,7 @@
 
 <header class="fb-topbar">
     <div class="fb-topbar-left">
-        <button class="fb-hamburger" @onclick="() => menuOpen = !menuOpen" title="ምናሌ">☰</button>
+        <button class="fb-hamburger" @onclick="ShellState.ToggleSidebar" title="ምናሌ">☰</button>
         <a class="fb-logo" href="/"><img src="logo.jpg" alt="የአውቶቡስ ወረፋ መቁረጫ" /></a>
     </div>
     <nav class="fb-topnav">
@@ -77,93 +77,8 @@
     </div>
 }
 
-@if (menuOpen)
-{
-    <div class="fb-drawer-overlay" @onclick="() => menuOpen = false"></div>
-    <aside class="fb-drawer">
-        <div class="fb-drawer-header">
-            <img src="logo.jpg" class="fb-drawer-logo" alt="logo" />
-            <button class="fb-drawer-close" @onclick="() => menuOpen = false">✕</button>
-        </div>
-        <nav class="fb-drawer-nav">
-            <div class="fb-side-group-title">አገልግሎቶች</div>
-            <NavLink class="fb-drawer-item" href="" Match="NavLinkMatch.All" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> መነሻ</NavLink>
-            <NavLink class="fb-drawer-item" href="queues" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ወረፋ ሰሌዳ</NavLink>
-            <NavLink class="fb-drawer-item" href="notifications" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማሳወቂያዎች</NavLink>
-            <NavLink class="fb-drawer-item" href="announcements" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ማስታወቂያዎች</NavLink>
-            <NavLink class="fb-drawer-item" href="reports/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት ያስገቡ</NavLink>
-            <NavLink class="fb-drawer-item" href="reports/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት ክትትል</NavLink>
-
-            @if (Auth.HasRole("SITE_ADMIN"))
-            {
-                <NavLink class="fb-drawer-item" href="site-admin" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የኔ አውቶቡስ</NavLink>
-            }
-
-            @if (Auth.HasRole("PASSENGER"))
-            {
-                <div class="fb-side-group-title">አቤቱታ</div>
-                <NavLink class="fb-drawer-item" href="complaints" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታዎቼ</NavLink>
-                <NavLink class="fb-drawer-item" href="complaints/new" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አዲስ አቤቱታ</NavLink>
-                <NavLink class="fb-drawer-item" href="complaints/track" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አቤቱታ ክትትል</NavLink>
-            }
-            @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
-            {
-                <div class="fb-side-group-title">አቤቱታ ሥራ</div>
-                <NavLink class="fb-drawer-item" href="complaints/cases" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የአቤቱታ ጉዳዮች</NavLink>
-                @if (Auth.HasRole("COMPLAINTS_MANAGER"))
-                {
-                    <NavLink class="fb-drawer-item" href="complaints/categories" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የአቤቱታ ምድቦች</NavLink>
-                }
-            }
-
-            @if (Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER", "RECORD_OFFICER"))
-            {
-                <div class="fb-side-group-title">ሥራ ክፍል</div>
-                @if (Auth.HasRole("SITE_ADMIN", "ADMIN"))
-                {
-                    <NavLink class="fb-drawer-item" href="SITE_ADMIN" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የወረፋ ሰሌዳ</NavLink>
-                    <NavLink class="fb-drawer-item" href="SITE_ADMIN/reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርት</NavLink>
-                }
-                @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
-                {
-                    <NavLink class="fb-drawer-item" href="admin/public-service-reports" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ሪፖርቶች አስተዳደር</NavLink>
-                }
-                @if (Auth.HasRole("ORG_HEAD", "ADMIN", "SITE_ADMIN"))
-                {
-                    <NavLink class="fb-drawer-item" href="passenger-report" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የተሳፋሪ ሪፖርት</NavLink>
-                }
-                @if (Auth.HasRole("ORG_HEAD"))
-                {
-                    <NavLink class="fb-drawer-item" href="orghead" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ዳሽቦርድ</NavLink>
-                    <NavLink class="fb-drawer-item" href="orghead/buses" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አውቶቡሶች አስተዳደር</NavLink>
-                    <NavLink class="fb-drawer-item" href="public-bus-id-requests" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> Public Bus ID ጥያቄዎች</NavLink>
-                }
-                @if (Auth.HasRole("RECORD_OFFICER"))
-                {
-                    <NavLink class="fb-drawer-item" href="record-officer/appointments" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የPublic Bus ID ቀጠሮዎች</NavLink>
-                }
-            }
-
-            @if (Auth.HasRole("SUPER_ADMIN"))
-            {
-                <div class="fb-side-group-title">ልዩ አስተዳዳሪ</div>
-                <NavLink class="fb-drawer-item" href="super-admin" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> የቦታ አስተዳዳሪዎች</NavLink>
-            }
-
-            @if (Auth.HasRole("ADMIN"))
-            {
-                <div class="fb-side-group-title">አስተዳደር</div>
-                <NavLink class="fb-drawer-item" href="admin" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አስተዳዳሪ</NavLink>
-                <NavLink class="fb-drawer-item" href="admin/users" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> ተጠቃሚዎች</NavLink>
-                <NavLink class="fb-drawer-item" href="admin/buses" @onclick="CloseMenu"><img src="logo.jpg" class="fb-drawer-item-icon" alt="" /> አውቶቡሶች</NavLink>
-            }
-        </nav>
-    </aside>
-}
-
 @code {
     private bool userMenuOpen;
-    private bool menuOpen;
     private bool photoBroken;
     private bool photoBusy;
     private bool pushBusy;
@@ -245,7 +160,6 @@
     private bool ShowPhoto(string? raw) => !photoBroken && !string.IsNullOrEmpty(PhotoUrl(raw));
 
     private void ToggleUserMenu() => userMenuOpen = !userMenuOpen;
-    private void CloseMenu() => menuOpen = false;
 
     private async Task Logout()
     {

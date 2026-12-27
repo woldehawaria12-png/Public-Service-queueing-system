@@ -1,0 +1,123 @@
+@inherits LayoutComponentBase
+@inject AuthState Auth
+@inject NavigationManager Nav
+@implements IDisposable
+
+<aside class="ent-sidebar @(!ShellState.SidebarOpen ? "ent-sidebar-closed" : "")">
+    <div class="ent-sidebar-brand">
+        <img src="logo.jpg" alt="logo" class="ent-sidebar-logo" />
+        <div class="ent-sidebar-brand-text">
+            <div class="ent-sidebar-brand-name">የአውቶቡስ ወረፋ</div>
+            <div class="ent-sidebar-brand-sub">የሕዝብ አገልግሎት መቁረጫ</div>
+        </div>
+        <button class="ent-sidebar-close" @onclick="ShellState.CloseSidebar" title="ዝጋ">✕</button>
+    </div>
+
+    <nav class="ent-sidebar-nav">
+        <div class="ent-side-group">ዋና ገጽ</div>
+        <NavLink class="ent-side-item" href="" Match="NavLinkMatch.All" @onclick="Close"><span class="ent-side-icon">🏠</span> ዳሽቦርድ</NavLink>
+        <NavLink class="ent-side-item" href="queues" @onclick="Close"><span class="ent-side-icon">🎫</span> ወረፋ ሰሌዳ</NavLink>
+        <NavLink class="ent-side-item" href="notifications" @onclick="Close"><span class="ent-side-icon">🔔</span> ማሳወቂያዎች</NavLink>
+        <NavLink class="ent-side-item" href="announcements" @onclick="Close"><span class="ent-side-icon">📢</span> ማስታወቂያዎች</NavLink>
+        <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
+        <NavLink class="ent-side-item" href="reports/track" @onclick="Close"><span class="ent-side-icon">🔎</span> ሪፖርት ክትትል</NavLink>
+
+        @if (Auth.HasRole("PASSENGER"))
+        {
+            <div class="ent-side-group">አቤቱታ</div>
+            <NavLink class="ent-side-item" href="complaints" @onclick="Close"><span class="ent-side-icon">📋</span> አቤቱታዎቼ</NavLink>
+            <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
+            <NavLink class="ent-side-item" href="complaints/track" @onclick="Close"><span class="ent-side-icon">🔎</span> አቤቱታ ክትትል</NavLink>
+        }
+
+        @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
+        {
+            <div class="ent-side-group">አቤቱታ ሥራ</div>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
+            @if (Auth.HasRole("COMPLAINTS_MANAGER"))
+            {
+                <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
+            }
+        }
+
+        @if (Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER", "RECORD_OFFICER"))
+        {
+            <div class="ent-side-group">ሥራ ክፍል</div>
+            @if (Auth.HasRole("SITE_ADMIN", "ADMIN"))
+            {
+                <NavLink class="ent-side-item" href="SITE_ADMIN" @onclick="Close"><span class="ent-side-icon">🚌</span> የወረፋ ሰሌዳ</NavLink>
+                <NavLink class="ent-side-item" href="SITE_ADMIN/reports" @onclick="Close"><span class="ent-side-icon">📊</span> ሪፖርት</NavLink>
+            }
+            @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
+            {
+                <NavLink class="ent-side-item" href="admin/public-service-reports" @onclick="Close"><span class="ent-side-icon">📈</span> ሪፖርቶች አስተዳደር</NavLink>
+            }
+            @if (Auth.HasRole("ORG_HEAD", "ADMIN", "SITE_ADMIN"))
+            {
+                <NavLink class="ent-side-item" href="passenger-report" @onclick="Close"><span class="ent-side-icon">👥</span> የተሳፋሪ ሪፖርት</NavLink>
+            }
+            @if (Auth.HasRole("ORG_HEAD"))
+            {
+                <NavLink class="ent-side-item" href="orghead" @onclick="Close"><span class="ent-side-icon">🏢</span> ዳሽቦርድ</NavLink>
+                <NavLink class="ent-side-item" href="orghead/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች አስተዳደር</NavLink>
+                <NavLink class="ent-side-item" href="public-bus-id-requests" @onclick="Close"><span class="ent-side-icon">🪪</span> Public Bus ID ጥያቄዎች</NavLink>
+            }
+            @if (Auth.HasRole("RECORD_OFFICER"))
+            {
+                <NavLink class="ent-side-item" href="record-officer/appointments" @onclick="Close"><span class="ent-side-icon">📅</span> የPublic Bus ID ቀጠሮዎች</NavLink>
+            }
+        }
+
+        @if (Auth.HasRole("SUPER_ADMIN"))
+        {
+            <div class="ent-side-group">ልዩ አስተዳዳሪ</div>
+            <NavLink class="ent-side-item" href="super-admin" @onclick="Close"><span class="ent-side-icon">🛡️</span> የቦታ አስተዳዳሪዎች</NavLink>
+        }
+
+        @if (Auth.HasRole("ADMIN"))
+        {
+            <div class="ent-side-group">አስተዳደር</div>
+            <NavLink class="ent-side-item" href="admin" @onclick="Close"><span class="ent-side-icon">⚙️</span> አስተዳዳሪ</NavLink>
+            <NavLink class="ent-side-item" href="admin/users" @onclick="Close"><span class="ent-side-icon">👤</span> ተጠቃሚዎች</NavLink>
+            <NavLink class="ent-side-item" href="admin/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች</NavLink>
+        }
+    </nav>
+
+    <div class="ent-sidebar-footer">
+        <div class="ent-sidebar-user">
+            @if (Auth.Current is not null)
+            {
+                <div class="ent-sidebar-user-name">@Auth.Current.User.FullName</div>
+                <div class="ent-sidebar-user-role">@RoleLabel(Auth.Role)</div>
+            }
+        </div>
+    </div>
+</aside>
+
+@if (ShellState.SidebarOpen)
+{
+    <div class="ent-sidebar-overlay" @onclick="ShellState.CloseSidebar"></div>
+}
+
+@code {
+    protected override void OnInitialized() => ShellState.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void Close() => ShellState.CloseSidebar();
+
+    public void Dispose() => ShellState.Changed -= OnChanged;
+
+    private static string RoleLabel(string role) => role switch
+    {
+        "SUPER_ADMIN" => "ልዩ አስተዳዳሪ",
+        "SITE_ADMIN" => "የቦታ አስተዳዳሪ",
+        "PASSENGER" => "ተሳፋሪ",
+        "DRIVER" => "ሾፌር",
+        "COMPLAINTS_OFFICER" => "የቅሬታ ኦፊሰር",
+        "COMPLAINTS_MANAGER" => "የቅሬታ ሥራ አስኪያጅ",
+        "ORG_HEAD" => "የድርጅት ሀላፊ",
+        "ADMIN" => "አስተዳዳሪ",
+        _ => role
+    };
+}

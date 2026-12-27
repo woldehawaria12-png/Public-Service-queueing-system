@@ -1513,3 +1513,227 @@ a {
         margin-right: auto;
     }
 }
+
+/* ============================================================
+   Enterprise shell — ZKBioTime-style left sidebar layout
+   ============================================================ */
+.fb-shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--saas-bg, #f4f6fb);
+}
+
+.fb-shell-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== Sidebar ===== */
+.ent-sidebar {
+    width: 264px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #1e1b4b 0%, #171233 100%);
+    color: #c7d2fe;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 250;
+    transition: transform 0.25s ease;
+}
+
+.ent-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.ent-sidebar-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ent-sidebar-brand-text { min-width: 0; flex: 1; }
+
+.ent-sidebar-brand-name {
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ent-sidebar-brand-sub {
+    color: #818cf8;
+    font-size: 0.72rem;
+    margin-top: 2px;
+}
+
+.ent-sidebar-close {
+    display: none;
+    background: none;
+    border: none;
+    color: #c7d2fe;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.ent-sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px;
+}
+
+.ent-side-group {
+    color: #6366f1;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px 12px 6px;
+}
+
+.ent-side-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #c7d2fe;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 2px;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+    .ent-side-item:hover {
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+    }
+
+    .ent-side-item.active {
+        background: #4f46e5;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+.ent-side-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.ent-sidebar-footer {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 14px 16px;
+}
+
+.ent-sidebar-user-name {
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ent-sidebar-user-role {
+    color: #818cf8;
+    font-size: 0.72rem;
+    margin-top: 2px;
+}
+
+.ent-sidebar-overlay {
+    display: none;
+}
+
+/* ===== Inner page layout ===== */
+.fb-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 991px) {
+    .ent-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: 4px 0 20px rgba(0,0,0,0.35);
+    }
+
+    .ent-sidebar:not(.ent-sidebar-closed) {
+        transform: translateX(0);
+    }
+
+    .ent-sidebar-close {
+        display: block;
+    }
+
+    .ent-sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        z-index: 240;
+    }
+
+    .fb-main {
+        padding: 14px 14px 32px;
+    }
+}
+
+@media (min-width: 992px) {
+    .fb-hamburger {
+        display: none;
+    }
+}
+
+/* ===== Inner page header (consistent across modules) ===== */
+.ent-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.ent-page-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--saas-text, #0f172a);
+    margin: 0;
+}
+
+.ent-page-subtitle {
+    color: var(--saas-text-muted, #64748b);
+    font-size: 0.88rem;
+    margin-top: 4px;
+}
+
+.ent-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}

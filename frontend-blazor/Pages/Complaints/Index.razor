@@ -7,10 +7,9 @@
 
 @if (Auth.HasRole("PASSENGER"))
 {
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1>📋 አቤቱታዎቼ</h1>
+    <PageHeader Title="አቤቱታዎቼ">
         <a class="btn btn-primary" href="complaints/new">➕ አዲስ አቤቱታ</a>
-    </div>
+    </PageHeader>
 
     @if (summary is not null)
     {

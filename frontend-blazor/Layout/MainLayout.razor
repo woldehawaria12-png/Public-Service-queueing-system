@@ -1,7 +1,5 @@
 @inherits LayoutComponentBase
-@implements IDisposable
 @inject AuthState Auth
-@inject NavigationManager Nav
 
 @if (!Auth.IsAuthenticated)
 {
@@ -13,49 +11,18 @@
 }
 else
 {
-<div class="fb-app">
-    <!-- Dashboard header (top navbar) -->
-    <DashboardHeader />
+<div class="fb-shell">
+    <!-- Enterprise left sidebar (module navigation) -->
+    <Sidebar />
 
-    @if (showBack)
-    {
-        <button class="fb-back-btn" @onclick='() => Nav.NavigateTo("/")'>← ተመለስ</button>
-    }
+    <div class="fb-shell-body">
+        <!-- Top navbar -->
+        <DashboardHeader />
 
-    <!-- Main content (full width, navigation lives on dashboard) -->
-    <main class="fb-main">
-        @Body
-    </main>
+        <!-- Main content -->
+        <main class="fb-main">
+            @Body
+        </main>
+    </div>
 </div>
-}
-
-@code {
-    private bool showBack;
-
-    protected override void OnInitialized()
-    {
-        Auth.Changed += OnAuthChanged;
-        Nav.LocationChanged += OnLocationChanged;
-        UpdateBackButton();
-    }
-
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        UpdateBackButton();
-        InvokeAsync(StateHasChanged);
-    }
-
-    private void UpdateBackButton()
-    {
-        var path = new Uri(Nav.Uri).AbsolutePath.TrimEnd('/');
-        showBack = Auth.IsAuthenticated && path.Length > 0;
-    }
-
-    private void OnAuthChanged() => InvokeAsync(StateHasChanged);
-
-    public void Dispose()
-    {
-        Auth.Changed -= OnAuthChanged;
-        Nav.LocationChanged -= OnLocationChanged;
-    }
 }

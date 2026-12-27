@@ -1,0 +1,19 @@
+<div class="ent-page-header">
+    <div class="ent-page-header-text">
+        <h1 class="ent-page-title">@Title</h1>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <div class="ent-page-subtitle">@Subtitle</div>
+        }
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="ent-page-actions">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -6,11 +6,12 @@
 
 <PageTitle>የወረፋ ሰሌዳ</PageTitle>
 
-<h1>🚌 የወረፋ ሰሌዳ</h1>
-<div class="queue-clock">
-    <span class="queue-clock-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
-    <span class="queue-clock-time">@DateTime.Now.ToString("hh:mm:ss tt")</span>
-</div>
+<PageHeader Title="የወረፋ ሰሌዳ" Subtitle="ዛሬ የሚደረጉ የአውቶቡር ወረፋዎች">
+    <div class="queue-clock">
+        <span class="queue-clock-date">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
+        <span class="queue-clock-time">@DateTime.Now.ToString("hh:mm:ss tt")</span>
+    </div>
+</PageHeader>
 
 @if (Auth.HasRole("PASSENGER"))
 {
