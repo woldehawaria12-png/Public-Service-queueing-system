@@ -84,7 +84,7 @@ else
                 <input class="form-control users-search-input" @bind="search" @bind:event="oninput" @bind:after="OnFilterChanged" placeholder="ስም፣ ስልክ ወይም ድርጅት ይፈልጉ…" />
                 @if (!string.IsNullOrEmpty(search))
                 {
-                    <button class="users-search-clear" @onclick="() => { search = ""; page = 1; }" title="አጽዳ">✕</button>
+                    <button class="users-search-clear" @onclick="ClearSearch" title="አጽዳ">✕</button>
                 }
             </div>
             <span class="users-toolbar-label">ሚና ማጣሪያ፦</span>
@@ -216,6 +216,12 @@ else
         !string.IsNullOrWhiteSpace(form.fullName) && IsValidPhone();
 
     private void OnFilterChanged() => page = 1;
+
+    private void ClearSearch()
+    {
+        search = "";
+        page = 1;
+    }
 
     private void Edit(StaffUser u)
     {
