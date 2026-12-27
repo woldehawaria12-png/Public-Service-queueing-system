@@ -266,6 +266,21 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<(bool Ok, string Error)> ConfirmBoardAsync(string queueId, string passengerId)
+    {
+        var req = Req(HttpMethod.Post, $"queues/{queueId}/confirm-board");
+        req.Content = JsonContent.Create(new { passengerId });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
+    public async Task<BoardingCounts?> GetBoardingCountsAsync(string busId, string? date = null)
+    {
+        var url = $"queues/boarding-counts?busId={busId}";
+        if (!string.IsNullOrEmpty(date)) url += $"&date={date}";
+        return await _http.GetFromJsonAsync<BoardingCounts>(url, _json);
+    }
+
     public async Task<(bool Ok, string Error, QueueEntry? Data)> GetQueueAsync(string id)
     {
         var req = Req(HttpMethod.Get, $"queues/{id}");

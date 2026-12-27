@@ -46,6 +46,14 @@ public class SiteAdmin
     public string CreatedAt { get; set; } = "";
 }
 
+public class BoardingCounts
+{
+    public int Boarded { get; set; }
+    public int NotBoarded { get; set; }
+    public int Cancelled { get; set; }
+    public int Total { get; set; }
+}
+
 public class RegistrationWindow
 {
     public bool Open { get; set; }

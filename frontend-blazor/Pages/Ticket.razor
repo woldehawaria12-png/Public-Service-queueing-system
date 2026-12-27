@@ -74,6 +74,21 @@
                     🚌 @entry.Bus?.SideNumber — @entry.Bus?.Name<br />
                     <small class="text-muted">@entry.Bus?.Route</small>
                 </div>
+                @if (CanConfirmBoard)
+                {
+                    <button class="btn btn-success w-100 mt-3" @onclick="ConfirmBoarded" disabled="@boardBusy">
+                        @(boardBusy ? "…" : "✅ ተሳፍሪያለሁ")
+                    </button>
+                    @if (!string.IsNullOrEmpty(boardMsg)) { <div class="alert alert-info mt-2 mb-0 py-2">@boardMsg</div> }
+                }
+                @if (counts is not null)
+                {
+                    <div class="ticket-counts">
+                        <div class="ticket-count-item">✅ የተሳፈሩ <b>@counts.Boarded</b></div>
+                        <div class="ticket-count-item">⏳ ያልተሳፈሩ <b>@counts.NotBoarded</b></div>
+                        <div class="ticket-count-item">❌ የተሰረዙ <b>@counts.Cancelled</b></div>
+                    </div>
+                }
             </div>
             <div class="ticket-footer">ይህን ቁጥር ይዘው ይጠብቁ — ሲደርስዎ ይጠራሉ</div>
         </div>
@@ -117,6 +132,14 @@
     private string remaining = "";
     private System.Threading.Timer? timer;
     private readonly HashSet<string> brokenPhotos = new();
+    private BoardingCounts? counts;
+    private bool boardBusy;
+    private string boardMsg = "";
+
+    private bool CanConfirmBoard =>
+        entry is not null && !expired
+        && (entry.Status == "WAITING" || entry.Status == "BOARDING")
+        && Auth.Current is not null && entry.PassengerId == Auth.Current.User.Id;
 
     protected override async Task OnInitializedAsync()
     {
@@ -132,18 +155,20 @@
         if (ok && data is not null)
         {
             entry = data;
-            expired = data.Status == "EXPIRED" || data.Status == "CANCELLED" || data.Status == "BOARDED";
-            if (expired)
+            expired = data.Status == "EXPIRED" || data.Status == "CANCELLED";
+            if (data.Status is "EXPIRED" or "CANCELLED" or "BOARDED")
             {
                 history = await Api.GetQueueHistoryAsync(Auth.Current!.User.Id);
             }
+            if (!string.IsNullOrEmpty(data.BusId))
+                counts = await Api.GetBoardingCountsAsync(data.BusId, data.ServiceDate);
         }
         UpdateCountdown();
     }
 
     private void UpdateCountdown()
     {
-        if (entry is null || expired) return;
+        if (entry is null || expired || entry.Status == "BOARDED") return;
         if (!DateTime.TryParse(entry.CreatedAt, null, System.Globalization.DateTimeStyles.RoundtripKind, out var created)) return;
         if (created.Kind == DateTimeKind.Unspecified)
             created = DateTime.SpecifyKind(created, DateTimeKind.Utc);
@@ -157,6 +182,19 @@
         }
         remaining = $"{(int)left.TotalHours:D2}:{left.Minutes:D2}:{left.Seconds:D2}";
         StateHasChanged();
+    }
+
+    private async Task ConfirmBoarded()
+    {
+        if (entry is null || Auth.Current is null || boardBusy) return;
+        boardBusy = true; boardMsg = "";
+        try
+        {
+            var (ok, err) = await Api.ConfirmBoardAsync(entry.Id, Auth.Current.User.Id);
+            if (ok) { boardMsg = "ተሳፍርዎ ተመዝግቧል ✅"; await Load(); }
+            else boardMsg = err;
+        }
+        finally { boardBusy = false; }
     }
 
     public void Dispose() => timer?.Dispose();

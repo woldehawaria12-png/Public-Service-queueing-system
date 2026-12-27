@@ -222,6 +222,51 @@ public class QueuesController : ControllerBase
         return Ok(rows);
     }
 
+    [HttpPost("{id:guid}/confirm-board")]
+    public async Task<IActionResult> ConfirmBoard(Guid id, [FromBody] BoardRequest dto, CancellationToken ct)
+    {
+        if (!Guid.TryParse(dto.PassengerId, out var pid))
+            return BadRequest(new { message = "Invalid passengerId." });
+
+        var queue = await _db.Queues.FindAsync(new object[] { id }, ct);
+        if (queue is null) return NotFound(new { message = "Queue entry not found." });
+        if (queue.PassengerId != pid)
+            return StatusCode(403, new { message = "You can only confirm your own queue entry." });
+        if (queue.Status is not (QueueStatus.WAITING or QueueStatus.BOARDING))
+            return BadRequest(new { message = $"Cannot confirm boarding for an entry with status {queue.Status}." });
+
+        queue.Status = QueueStatus.BOARDED;
+        queue.BoardedAt = DateTime.UtcNow;
+        queue.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { queue.Id, queue.Status, queue.BoardedAt });
+    }
+
+    [HttpGet("boarding-counts")]
+    public async Task<IActionResult> BoardingCounts([FromQuery] string busId, [FromQuery] string? date, CancellationToken ct)
+    {
+        if (!Guid.TryParse(busId, out var bid))
+            return BadRequest(new { message = "busId query parameter is required." });
+        var serviceDate = string.IsNullOrEmpty(date)
+            ? DateOnly.FromDateTime(DateTime.UtcNow)
+            : DateOnly.Parse(date);
+
+        var grouped = await _db.Queues
+            .Where(q => q.BusId == bid && q.ServiceDate == serviceDate)
+            .GroupBy(q => q.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+
+        int Count(params QueueStatus[] statuses) => grouped.Where(g => statuses.Contains(g.Status)).Sum(g => g.Count);
+        return Ok(new
+        {
+            boarded = Count(QueueStatus.BOARDED),
+            notBoarded = Count(QueueStatus.WAITING, QueueStatus.BOARDING),
+            cancelled = Count(QueueStatus.CANCELLED, QueueStatus.EXPIRED),
+            total = grouped.Sum(g => g.Count)
+        });
+    }
+
     [HttpPost("{id:guid}/board")]
     public async Task<IActionResult> RequestBoard(Guid id, [FromBody] BoardRequest dto, CancellationToken ct)
     {
