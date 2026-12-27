@@ -153,7 +153,7 @@
     private ComplaintSummary? summary;
     private int unreadCount;
 
-    private bool IsStaff => Auth.HasRole("ADMIN", "SITE_ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER");
+    private bool IsStaff => Auth.HasRole("ADMIN", "SITE_ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "DRIVER");
 
     private int myActiveQueue => todayQueues.Count(q =>
         q.PassengerId == Auth.Current?.User.Id && (q.Status == "WAITING" || q.Status == "BOARDING"));

@@ -26,7 +26,7 @@
             <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
         }
 
-        @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
+        @if (Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
         {
             <div class="ent-side-group">አቤቱታ ሥራ</div>
             <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
@@ -36,7 +36,7 @@
             }
         }
 
-        @if (Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "ORG_HEAD", "DRIVER", "RECORD_OFFICER"))
+        @if (Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "DRIVER", "RECORD_OFFICER"))
         {
             <div class="ent-side-group">ሥራ ክፍል</div>
             @if (Auth.HasRole("SITE_ADMIN", "ADMIN"))
@@ -44,19 +44,13 @@
                 <NavLink class="ent-side-item" href="SITE_ADMIN" @onclick="Close"><span class="ent-side-icon">🚌</span> የወረፋ ሰሌዳ</NavLink>
                 <NavLink class="ent-side-item" href="SITE_ADMIN/reports" @onclick="Close"><span class="ent-side-icon">📊</span> ሪፖርት</NavLink>
             }
-            @if (Auth.HasRole("ORG_HEAD", "ADMIN"))
+            @if (Auth.HasRole("ADMIN"))
             {
                 <NavLink class="ent-side-item" href="admin/public-service-reports" @onclick="Close"><span class="ent-side-icon">📈</span> ሪፖርቶች አስተዳደር</NavLink>
             }
-            @if (Auth.HasRole("ORG_HEAD", "ADMIN", "SITE_ADMIN"))
+            @if (Auth.HasRole("ADMIN", "SITE_ADMIN"))
             {
                 <NavLink class="ent-side-item" href="passenger-report" @onclick="Close"><span class="ent-side-icon">👥</span> የተሳፋሪ ሪፖርት</NavLink>
-            }
-            @if (Auth.HasRole("ORG_HEAD"))
-            {
-                <NavLink class="ent-side-item" href="orghead" @onclick="Close"><span class="ent-side-icon">🏢</span> ዳሽቦርድ</NavLink>
-                <NavLink class="ent-side-item" href="orghead/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች አስተዳደር</NavLink>
-                <NavLink class="ent-side-item" href="public-bus-id-requests" @onclick="Close"><span class="ent-side-icon">🪪</span> Public Bus ID ጥያቄዎች</NavLink>
             }
             @if (Auth.HasRole("RECORD_OFFICER"))
             {
