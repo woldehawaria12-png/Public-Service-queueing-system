@@ -62,8 +62,8 @@
 }
 
 .pr-export-menu button:hover {
-    background: #f3f0ff;
-    color: #4f46e5;
+    background: #e9f5d3;
+    color: #7AC140;
 }
 
 .pr-refresh {
@@ -78,8 +78,8 @@
 }
 
 .pr-refresh:hover {
-    border-color: #4f46e5;
-    color: #4f46e5;
+    border-color: #7AC140;
+    color: #7AC140;
 }
 
 .pr-panel {
@@ -135,14 +135,14 @@
 }
 
 .pr-period:hover {
-    border-color: #4f46e5;
-    color: #4f46e5;
+    border-color: #7AC140;
+    color: #7AC140;
 }
 
 .pr-period-active {
-    background: #4f46e5;
-    border-color: #4f46e5;
-    color: #fff;
+    background: #7AC140;
+    border-color: #7AC140;
+    color: #1c2b0a;
 }
 
 .pr-filter-row {
@@ -168,13 +168,13 @@
 }
 
 .pr-kpi {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    background: linear-gradient(135deg, #7AC140, #6fae33);
     border-radius: 0.75rem;
     padding: 1.5rem;
     margin-bottom: 1.25rem;
-    color: #fff;
+    color: #1c2b0a;
     text-align: center;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 4px 14px rgba(122, 193, 64, 0.3);
 }
 
 .pr-kpi-value {
@@ -218,7 +218,7 @@
 .pr-bar {
     width: 100%;
     max-width: 48px;
-    background: linear-gradient(180deg, #4f46e5, #7c3aed);
+    background: linear-gradient(180deg, #7AC140, #6fae33);
     border-radius: 6px 6px 0 0;
     min-height: 4px;
     transition: height 0.3s ease;
@@ -264,7 +264,7 @@
 
 .pr-dir-bar {
     height: 100%;
-    background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    background: linear-gradient(90deg, #7AC140, #6fae33);
     border-radius: 7px;
     transition: width 0.3s ease;
 }

@@ -53,7 +53,7 @@
 .bus-stat-value {
     font-size: 1.6rem;
     font-weight: 800;
-    color: var(--saas-primary, #4f46e5);
+    color: var(--saas-primary, #7AC140);
 }
 
 .bus-stat-active .bus-stat-value { color: #16a34a; }
@@ -158,8 +158,8 @@
     width: 52px;
     height: 52px;
     border-radius: 14px;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    color: #fff;
+    background: linear-gradient(135deg, #7AC140, #6fae33);
+    color: #1c2b0a;
     font-weight: 800;
     font-size: 0.95rem;
     display: flex;

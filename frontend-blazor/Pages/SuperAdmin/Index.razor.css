@@ -36,8 +36,8 @@
 }
 
 .sa-refresh:hover {
-    border-color: #4f46e5;
-    color: #4f46e5;
+    border-color: #7AC140;
+    color: #7AC140;
 }
 
 .sa-panel {
@@ -80,9 +80,9 @@
 }
 
 .sa-create-btn {
-    background: #4f46e5;
+    background: #7AC140;
     border: none;
-    color: #fff;
+    color: #1c2b0a;
     border-radius: 0.6rem;
     padding: 0.6rem 1.2rem;
     font-size: 0.9rem;
@@ -93,7 +93,7 @@
 }
 
 .sa-create-btn:hover:not(:disabled) {
-    background: #4338ca;
+    background: #67a832;
 }
 
 .sa-create-btn:disabled {
@@ -150,6 +150,6 @@
 }
 
 .sa-toggle:hover {
-    border-color: #4f46e5;
-    color: #4f46e5;
+    border-color: #7AC140;
+    color: #7AC140;
 }

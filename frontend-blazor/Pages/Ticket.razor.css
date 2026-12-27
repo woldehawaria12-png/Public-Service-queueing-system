@@ -9,7 +9,7 @@
     text-align: center;
     font-size: 1rem;
     font-weight: 700;
-    color: #4f46e5;
+    color: #7AC140;
     background: #e7f3ff;
     border-radius: 10px;
     padding: 10px 14px;
@@ -33,8 +33,8 @@
 }
 
 .ticket-header {
-    background: #4f46e5;
-    color: #fff;
+    background: #7AC140;
+    color: #1c2b0a;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -53,7 +53,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #4f46e5;
+    color: #7AC140;
     font-weight: 800;
     font-size: 1.1rem;
 }
@@ -150,7 +150,7 @@
     align-items: center;
     justify-content: center;
     background: #e4e6eb;
-    color: #4f46e5;
+    color: #7AC140;
     font-weight: 700;
     font-size: 1.6rem;
 }
@@ -165,7 +165,7 @@
 .ticket-number {
     font-size: 3rem;
     font-weight: 800;
-    color: #4f46e5;
+    color: #7AC140;
     line-height: 1.1;
 }
 

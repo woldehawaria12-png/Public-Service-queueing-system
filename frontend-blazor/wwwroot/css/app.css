@@ -9,17 +9,17 @@ h1:focus {
 }
 
 a, .btn-link {
-    color: #4f46e5;
+    color: #7AC140;
 }
 
 .btn-primary {
-    color: #fff;
-    background-color: #4f46e5;
-    border-color: #4f46e5;
+    color: #1c2b0a;
+    background-color: #7AC140;
+    border-color: #7AC140;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #818cf8;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #9ccc65;
 }
 
 .content {
@@ -258,7 +258,8 @@ code {
     top: 0;
     z-index: 100;
     height: 56px;
-    background: #4f46e5;
+    background: #7AC140;
+    color: #1c2b0a;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -326,7 +327,7 @@ code {
     width: 100px;
     height: 48px;
     border-radius: 8px;
-    color: rgba(255,255,255,0.85);
+    color: rgba(28,43,10,0.85);
     font-size: 1.3rem;
     text-decoration: none;
     cursor: pointer;
@@ -334,11 +335,12 @@ code {
 }
 
     .fb-topnav-item:hover {
-        background: rgba(255,255,255,0.15);
+        background: rgba(0,0,0,0.08);
     }
 
     .fb-topnav-item.active {
-        color: #fff;
+        color: #1c2b0a;
+        background: rgba(0,0,0,0.12);
     }
 
 .fb-user {
@@ -462,8 +464,8 @@ code {
     }
 
     .fb-side-item.active {
-        background: #eef2ff;
-        color: #4f46e5;
+        background: #eef7e0;
+        color: #7AC140;
     }
 
 .fb-side-icon {
@@ -503,9 +505,9 @@ code {
     }
 
     .fb-dash-btn.active {
-        background: #eef2ff;
-        border-color: #4f46e5;
-        color: #4f46e5;
+        background: #eef7e0;
+        border-color: #7AC140;
+        color: #7AC140;
     }
 
     .fb-dash-btn .fb-side-icon {
@@ -552,23 +554,23 @@ code {
 }
 
 .btn-primary {
-    background: #4f46e5;
-    border-color: #4f46e5;
+    background: #7AC140;
+    border-color: #7AC140;
 }
 
     .btn-primary:hover {
-        background: #4338ca;
-        border-color: #4338ca;
+        background: #67a832;
+        border-color: #67a832;
     }
 
 .btn-outline-primary {
-    color: #4f46e5;
-    border-color: #4f46e5;
+    color: #7AC140;
+    border-color: #7AC140;
 }
 
     .btn-outline-primary:hover {
-        background: #eef2ff;
-        color: #4f46e5;
+        background: #eef7e0;
+        color: #7AC140;
     }
 
 /* ===== Forms ===== */
@@ -579,8 +581,8 @@ code {
 }
 
     .form-control:focus, .form-select:focus {
-        border-color: #4f46e5;
-        box-shadow: 0 0 0 2px rgba(24,119,242,0.2);
+        border-color: #7AC140;
+        box-shadow: 0 0 0 2px rgba(122,193,64,0.2);
     }
 
 /* ===== Badges ===== */
@@ -604,8 +606,8 @@ code {
         bottom: 20px;
         right: 20px;
         z-index: 200;
-        background: #4f46e5;
-        color: #fff;
+        background: #7AC140;
+        color: #1c2b0a;
         border: none;
         border-radius: 24px;
         padding: 12px 20px;
@@ -662,7 +664,7 @@ code {
 .fb-hamburger {
     background: none;
     border: none;
-    color: #fff;
+    color: #1c2b0a;
     font-size: 1.5rem;
     cursor: pointer;
     padding: 4px 10px;
@@ -747,8 +749,8 @@ code {
     }
 
     .fb-drawer-item.active {
-        background: #eef2ff;
-        color: #4f46e5;
+        background: #eef7e0;
+        color: #7AC140;
     }
 
 .fb-drawer-item-icon {
@@ -812,7 +814,7 @@ code {
 }
 
 .ann-item-head b {
-    color: #4f46e5;
+    color: #7AC140;
 }
 
 .ann-item-body {
@@ -879,7 +881,7 @@ code {
 
 .reg-section-title {
     font-weight: 700;
-    color: #4f46e5;
+    color: #7AC140;
     margin-bottom: 0.75rem;
     font-size: 0.95rem;
 }
@@ -889,8 +891,8 @@ code {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-    color: #fff;
+    background: linear-gradient(135deg, #7AC140 0%, #67a832 100%);
+    color: #1c2b0a;
     border-radius: 14px;
     padding: 1rem 1.25rem;
     margin-bottom: 1.25rem;
@@ -937,7 +939,7 @@ code {
 .rep-number {
     font-size: 1.6rem;
     font-weight: 800;
-    color: #4f46e5;
+    color: #7AC140;
     letter-spacing: 1px;
 }
 
@@ -989,19 +991,19 @@ code {
     min-height: 100vh;
     font-size: 1.2rem;
     font-weight: 600;
-    color: #4f46e5;
+    color: #7AC140;
 }
 
-.fb-push-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: linear-gradient(90deg, #4f46e5, #4338ca); color: #fff; padding: 10px 16px; font-size: 14px; }
+.fb-push-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: linear-gradient(90deg, #7AC140, #67a832); color: #1c2b0a; padding: 10px 16px; font-size: 14px; }
 .fb-push-banner-actions { display: flex; gap: 8px; }
 
 /* ============================================================
    Modern Enterprise SaaS theme
    ============================================================ */
 :root {
-    --saas-primary: #4f46e5;
-    --saas-primary-hover: #4338ca;
-    --saas-primary-soft: #eef2ff;
+    --saas-primary: #7AC140;
+    --saas-primary-hover: #67a832;
+    --saas-primary-soft: #eef7e0;
     --saas-bg: #f4f6fb;
     --saas-surface: #ffffff;
     --saas-border: #e5e7eb;
@@ -1044,7 +1046,7 @@ html, body {
     width: 38px;
     border-radius: 10px;
     border: none;
-    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    box-shadow: 0 2px 6px rgba(122, 193, 64, 0.25);
 }
 
 .fb-hamburger {
@@ -1133,7 +1135,8 @@ html, body {
 
 /* ===== Push banner ===== */
 .fb-push-banner {
-    background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    background: linear-gradient(90deg, #7AC140, #6fae33);
+    color: #1c2b0a;
     font-size: 0.88rem;
 }
 
@@ -1150,7 +1153,7 @@ html, body {
 
 .fb-drawer-logo {
     border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.2);
+    box-shadow: 0 2px 6px rgba(122, 193, 64, 0.2);
 }
 
 .fb-drawer-close {
@@ -1237,13 +1240,13 @@ html, body {
 .btn-primary {
     background: var(--saas-primary);
     border-color: var(--saas-primary);
-    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 1px 2px rgba(122, 193, 64, 0.3);
 }
 
     .btn-primary:hover {
         background: var(--saas-primary-hover);
         border-color: var(--saas-primary-hover);
-        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        box-shadow: 0 4px 10px rgba(122, 193, 64, 0.3);
     }
 
 .btn-outline-primary {
@@ -1282,7 +1285,7 @@ html, body {
     .form-control:focus,
     .form-select:focus {
         border-color: var(--saas-primary);
-        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        box-shadow: 0 0 0 3px rgba(122, 193, 64, 0.12);
     }
 
     .form-control::placeholder {
@@ -1305,9 +1308,9 @@ html, body {
 
 /* ===== Misc surfaces ===== */
 .welcome-banner {
-    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    background: linear-gradient(135deg, #7AC140 0%, #6fae33 100%);
     border-radius: var(--saas-radius-lg);
-    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.25);
+    box-shadow: 0 8px 24px rgba(122, 193, 64, 0.25);
 }
 
 .rep-number {
@@ -1519,7 +1522,7 @@ a {
 .ent-sidebar {
     width: 264px;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #1e1b4b 0%, #171233 100%);
+    background: linear-gradient(180deg, #2e4d12 0%, #1a2b08 100%);
     color: #c7d2fe;
     display: flex;
     flex-direction: column;
@@ -1558,7 +1561,7 @@ a {
 }
 
 .ent-sidebar-brand-sub {
-    color: #818cf8;
+    color: #9ccc65;
     font-size: 0.72rem;
     margin-top: 2px;
 }
@@ -1580,7 +1583,7 @@ a {
 }
 
 .ent-side-group {
-    color: #6366f1;
+    color: #7AC140;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -1609,10 +1612,10 @@ a {
     }
 
     .ent-side-item.active {
-        background: #4f46e5;
-        color: #fff;
+        background: #7AC140;
+        color: #1c2b0a;
         font-weight: 600;
-        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+        box-shadow: 0 4px 12px rgba(122, 193, 64, 0.35);
     }
 
 .ent-side-icon {
@@ -1637,7 +1640,7 @@ a {
 }
 
 .ent-sidebar-user-role {
-    color: #818cf8;
+    color: #9ccc65;
     font-size: 0.72rem;
     margin-top: 2px;
 }
