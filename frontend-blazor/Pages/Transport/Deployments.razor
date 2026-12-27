@@ -1,0 +1,196 @@
+@page "/transport/deployments"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>ሾፌር ምደባ አስተዳደር</PageTitle>
+
+@if (!Auth.HasRole("TRANSPORT_MANAGER", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለትራንስፖርት ሥራ አስኪያጆች ብቻ ነው።</p>
+}
+else
+{
+<div class="tm-wrap">
+    <div class="tm-header">
+        <div>
+            <h1 class="tm-title">📋 ሾፌር ምደባ አስተዳደር</h1>
+            <p class="tm-subtitle">ሾፌሮችን ከአውቶቡሶች ጋር ያዛምዱ እና ይከታተሉ</p>
+        </div>
+        <button class="btn btn-primary btn-sm" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
+            @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ምደባ")
+        </button>
+    </div>
+
+    @if (formOpen)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6>አዲስ ምደባ</h6>
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+                @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success py-2">@message</div> }
+                <div class="row g-2">
+                    <div class="col-md-3"><label class="form-label">ሾፌር *</label>
+                        <select class="form-select" @bind="form.driverId">
+                            <option value="">— ምረጥ —</option>
+                            @foreach (var d in drivers) { <option value="@d.Id">@d.FullName (@d.DriverNumber)</option> }
+                        </select></div>
+                    <div class="col-md-3"><label class="form-label">አውቶቡስ *</label>
+                        <select class="form-select" @bind="form.busId">
+                            <option value="">— ምረጥ —</option>
+                            @foreach (var b in buses) { <option value="@b.Id">@b.Name (@b.PlateNumber)</option> }
+                        </select></div>
+                    <div class="col-md-2"><label class="form-label">ቀን *</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.deploymentDate" /></div>
+                    <div class="col-md-2"><label class="form-label">መነሻ ሰዓት</label><input class="form-control" type="text" placeholder="HH:mm" @bind="form.departureTime" /></div>
+                    <div class="col-md-2"><label class="form-label">የሥራ አይነት</label>
+                        <select class="form-select" @bind="form.dutyType">
+                            <option value="">—</option><option value="MORNING">ጠዋት</option><option value="AFTERNOON">ከሰዓት</option><option value="FULL_DAY">ሙሉ ቀን</option><option value="NIGHT">ሌሊት</option>
+                        </select></div>
+                    <div class="col-md-4"><label class="form-label">መድረሻ / መንገድ</label><input class="form-control" @bind="form.destination" /></div>
+                    <div class="col-md-4"><label class="form-label">የአገልግሎት ቦታ</label><input class="form-control" @bind="form.serviceLocation" /></div>
+                    <div class="col-md-4"><label class="form-label">መመለሻ ሰዓት</label><input class="form-control" type="text" placeholder="HH:mm" @bind="form.returnTime" /></div>
+                    <div class="col-md-12"><label class="form-label">ማስታወሻ</label><input class="form-control" @bind="form.remarks" /></div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.driverId) || string.IsNullOrWhiteSpace(form.busId) || string.IsNullOrWhiteSpace(form.deploymentDate))" @onclick="Save">💾 አስቀምጥ</button>
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => { formOpen = false; ResetForm(); }">ዝጋ</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex gap-2 mb-3">
+        <input class="form-control" style="max-width:180px" type="text" placeholder="YYYY-MM-DD" @bind="dateFilter" @bind:after="Load" />
+        <select class="form-select" style="max-width:200px" @bind="statusFilter" @bind:after="Load">
+            <option value="">ሁሉም ሁኔታዎች</option>
+            @foreach (var s in DeploymentStatuses) { <option value="@s">@DeploymentLabel(s)</option> }
+        </select>
+        <span class="text-muted align-self-center">@deployments.Count ምደባዎች</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ቀን</th><th>ሾፌር</th><th>አውቶቡስ</th><th>መድረሻ</th><th>ሰዓት</th><th>ሁኔታ</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in deployments)
+                {
+                    <tr>
+                        <td>@d.DeploymentDate</td>
+                        <td><strong>@(d.Driver?.FullName ?? "—")</strong><div class="text-muted small">@(d.Driver?.DriverNumber ?? "")</div></td>
+                        <td>@(d.Bus?.Name ?? "—")<div class="text-muted small">@(d.Bus?.PlateNumber ?? "")</div></td>
+                        <td>@(d.Destination ?? d.ServiceLocation ?? "—")</td>
+                        <td>@(d.DepartureTime ?? "—")</td>
+                        <td><span class="badge @DeploymentBadge(d.Status)">@DeploymentLabel(d.Status)</span></td>
+                        <td class="text-end">
+                            @if (d.Status is "SCHEDULED" or "ASSIGNED")
+                            {
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick='() => SetStatus(d, "DISPATCHED")'>🚀 ላክ</button>
+                            }
+                            @if (d.Status is "DISPATCHED" or "IN_PROGRESS")
+                            {
+                                <button class="btn btn-sm btn-outline-success me-1" @onclick='() => SetStatus(d, "COMPLETED")'>✅ ጨርስ</button>
+                            }
+                            @if (d.Status is not "COMPLETED" and not "CANCELLED")
+                            {
+                                <button class="btn btn-sm btn-outline-danger" @onclick='() => SetStatus(d, "CANCELLED")'>✕ ሰርዝ</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (deployments.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">ምንም ምደባ አልተመዘገበም</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+}
+
+@code {
+    private List<TransportDeployment> deployments = new();
+    private List<TransportDriver> drivers = new();
+    private List<Bus> buses = new();
+    private readonly string[] DeploymentStatuses = { "SCHEDULED", "ASSIGNED", "DISPATCHED", "IN_PROGRESS", "COMPLETED", "CANCELLED" };
+    private string dateFilter = "";
+    private string statusFilter = "";
+    private bool formOpen;
+    private bool busy;
+    private string error = "";
+    private string message = "";
+    private (string driverId, string busId, string deploymentDate, string departureTime, string returnTime, string dutyType, string destination, string serviceLocation, string remarks) form = ("", "", "", "", "", "", "", "", "");
+
+    protected override async Task OnInitializedAsync()
+    {
+        drivers = await Api.GetTransportDriversAsync();
+        buses = await Api.GetTransportBusesAsync();
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        deployments = await Api.GetTransportDeploymentsAsync(
+            string.IsNullOrWhiteSpace(dateFilter) ? null : dateFilter,
+            string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter);
+    }
+
+    private void ResetForm()
+    {
+        form = ("", "", "", "", "", "", "", "", "");
+        error = ""; message = "";
+    }
+
+    private async Task Save()
+    {
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new
+            {
+                driverId = form.driverId,
+                busId = form.busId,
+                deploymentDate = string.IsNullOrWhiteSpace(form.deploymentDate) ? DateOnly.FromDateTime(DateTime.UtcNow) : DateOnly.Parse(form.deploymentDate),
+                departureTime = string.IsNullOrWhiteSpace(form.departureTime) ? null : form.departureTime,
+                returnTime = string.IsNullOrWhiteSpace(form.returnTime) ? null : form.returnTime,
+                dutyType = string.IsNullOrWhiteSpace(form.dutyType) ? null : form.dutyType,
+                destination = string.IsNullOrWhiteSpace(form.destination) ? null : form.destination,
+                serviceLocation = string.IsNullOrWhiteSpace(form.serviceLocation) ? null : form.serviceLocation,
+                remarks = string.IsNullOrWhiteSpace(form.remarks) ? null : form.remarks
+            };
+            var (ok, err, _) = await Api.CreateTransportDeploymentAsync(payload);
+            if (ok) { message = "ምደባው ተመዝግቧል"; formOpen = false; ResetForm(); await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task SetStatus(TransportDeployment d, string status)
+    {
+        var (ok, err, _) = await Api.UpdateTransportDeploymentAsync(d.Id, new { status });
+        if (ok) await Load();
+        else error = err;
+    }
+
+    private static string DeploymentLabel(string s) => s switch
+    {
+        "SCHEDULED" => "ተዘጋጅቷል",
+        "ASSIGNED" => "ተመድቧል",
+        "DISPATCHED" => "ተልኳል",
+        "IN_PROGRESS" => "በሂደት ላይ",
+        "COMPLETED" => "ተጠናቋል",
+        "CANCELLED" => "ተሰርዟል",
+        _ => s
+    };
+
+    private static string DeploymentBadge(string s) => s switch
+    {
+        "COMPLETED" => "bg-success",
+        "CANCELLED" => "bg-danger",
+        "DISPATCHED" or "IN_PROGRESS" => "bg-primary",
+        "ASSIGNED" => "bg-info text-dark",
+        _ => "bg-warning text-dark"
+    };
+}

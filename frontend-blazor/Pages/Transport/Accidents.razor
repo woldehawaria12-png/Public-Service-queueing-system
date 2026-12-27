@@ -1,0 +1,226 @@
+@page "/transport/accidents"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>አደጋ አስተዳደር</PageTitle>
+
+@if (!Auth.HasRole("TRANSPORT_MANAGER", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለትራንስፖርት ሥራ አስኪያጆች ብቻ ነው።</p>
+}
+else
+{
+<div class="tm-wrap">
+    <div class="tm-header">
+        <div>
+            <h1 class="tm-title">⚠️ አደጋ አስተዳደር</h1>
+            <p class="tm-subtitle">የትራንስፖርት አደጋዎችን ይመዝግቡ፣ ያጣሩ እና ይከታተሉ</p>
+        </div>
+        <button class="btn btn-primary btn-sm" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
+            @(formOpen ? "✕ ዝጋ" : "➕ አደጋ ዘግብ")
+        </button>
+    </div>
+
+    @if (formOpen)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6>አደጋ ዘግብ</h6>
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+                @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success py-2">@message</div> }
+                <div class="row g-2">
+                    <div class="col-md-4"><label class="form-label">አውቶቡስ *</label>
+                        <select class="form-select" @bind="form.busId">
+                            <option value="">— ምረጥ —</option>
+                            @foreach (var b in buses) { <option value="@b.Id">@b.Name (@b.PlateNumber)</option> }
+                        </select></div>
+                    <div class="col-md-4"><label class="form-label">ሾፌር</label>
+                        <select class="form-select" @bind="form.driverId">
+                            <option value="">— ምረጥ —</option>
+                            @foreach (var d in drivers) { <option value="@d.Id">@d.FullName (@d.DriverNumber)</option> }
+                        </select></div>
+                    <div class="col-md-2"><label class="form-label">ቀን *</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.accidentDate" /></div>
+                    <div class="col-md-2"><label class="form-label">ሰዓት</label><input class="form-control" type="text" placeholder="HH:mm" @bind="form.accidentTime" /></div>
+                    <div class="col-md-4"><label class="form-label">ቦታ *</label><input class="form-control" @bind="form.location" /></div>
+                    <div class="col-md-4"><label class="form-label">የአደጋ አይነት</label>
+                        <select class="form-select" @bind="form.accidentType">
+                            <option value="">—</option><option value="COLLISION">ግጭት</option><option value="OVERTURN">ገለበጠ</option><option value="FIRE">እሳት</option><option value="THEFT">ስርቆት</option><option value="OTHER">ሌላ</option>
+                        </select></div>
+                    <div class="col-md-4"><label class="form-label">የሚገመተው ወጪ</label><input class="form-control" type="number" @bind="form.estimatedCost" /></div>
+                    <div class="col-md-12"><label class="form-label">መግለጫ</label><textarea class="form-control" rows="2" @bind="form.description"></textarea></div>
+                    <div class="col-md-6"><label class="form-label">የጉዳት መረጃ</label><input class="form-control" @bind="form.injuryInfo" /></div>
+                    <div class="col-md-6"><label class="form-label">የንብረት ጉዳት</label><input class="form-control" @bind="form.propertyDamage" /></div>
+                    <div class="col-md-6"><label class="form-label">የፖሊስ ሪፖርት</label><input class="form-control" @bind="form.policeReport" /></div>
+                    <div class="col-md-6"><label class="form-label">የማስረጃ ሊንክ</label><input class="form-control" @bind="form.evidenceUrl" placeholder="https://…" /></div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.busId) || string.IsNullOrWhiteSpace(form.location))" @onclick="Save">💾 አስቀምጥ</button>
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => { formOpen = false; ResetForm(); }">ዝጋ</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex gap-2 mb-3">
+        <select class="form-select" style="max-width:220px" @bind="statusFilter" @bind:after="Load">
+            <option value="">ሁሉም ሁኔታዎች</option>
+            @foreach (var s in AccidentStatuses) { <option value="@s">@AccidentLabel(s)</option> }
+        </select>
+        <span class="text-muted align-self-center">@accidents.Count አደጋዎች</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ቁጥር</th><th>ቀን</th><th>አውቶቡስ</th><th>ሾፌር</th><th>ቦታ</th><th>አይነት</th><th>ሁኔታ</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in accidents)
+                {
+                    <tr>
+                        <td><code>@a.AccidentNumber</code></td>
+                        <td>@a.AccidentDate</td>
+                        <td>@(a.Bus?.Name ?? "—")</td>
+                        <td>@(a.Driver?.FullName ?? "—")</td>
+                        <td>@a.Location</td>
+                        <td>@(a.AccidentType ?? "—")</td>
+                        <td><span class="badge @AccidentBadge(a.Status)">@AccidentLabel(a.Status)</span></td>
+                        <td class="text-end"><button class="btn btn-sm btn-outline-primary" @onclick="() => Select(a)">ዝርዝር</button></td>
+                    </tr>
+                }
+                @if (accidents.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">ምንም አደጋ አልተመዘገበም</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (selected is not null)
+    {
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">@selected.AccidentNumber — ዝርዝር</h6>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => selected = null">✕</button>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-3"><label class="form-label">ሁኔታ</label>
+                        <select class="form-select" @bind="detailStatus">
+                            @foreach (var s in AccidentStatuses) { <option value="@s">@AccidentLabel(s)</option> }
+                        </select></div>
+                    <div class="col-md-5"><label class="form-label">የምርመራ ውጤት</label><input class="form-control" @bind="detailInvestigation" /></div>
+                    <div class="col-md-4"><label class="form-label">መፍትሄ</label><input class="form-control" @bind="detailResolution" /></div>
+                </div>
+                <button class="btn btn-primary btn-sm" disabled="@busy" @onclick="UpdateDetail">💾 አዘምን</button>
+            </div>
+        </div>
+    }
+</div>
+}
+
+@code {
+    private List<TransportAccident> accidents = new();
+    private List<Bus> buses = new();
+    private List<TransportDriver> drivers = new();
+    private readonly string[] AccidentStatuses = { "REPORTED", "UNDER_INVESTIGATION", "PENDING_INSURANCE", "PENDING_REPAIR", "RESOLVED", "CLOSED" };
+    private string statusFilter = "";
+    private bool formOpen;
+    private bool busy;
+    private string error = "";
+    private string message = "";
+    private TransportAccident? selected;
+    private string detailStatus = "";
+    private string detailInvestigation = "";
+    private string detailResolution = "";
+    private (string busId, string driverId, string accidentDate, string accidentTime, string location, string accidentType, string description, string injuryInfo, string propertyDamage, decimal? estimatedCost, string policeReport, string evidenceUrl) form = ("", "", "", "", "", "", "", "", "", null, "", "");
+
+    protected override async Task OnInitializedAsync()
+    {
+        buses = await Api.GetTransportBusesAsync();
+        drivers = await Api.GetTransportDriversAsync();
+        await Load();
+    }
+
+    private async Task Load() => accidents = await Api.GetTransportAccidentsAsync(statusFilter);
+
+    private void ResetForm()
+    {
+        form = ("", "", "", "", "", "", "", "", "", null, "", "");
+        error = ""; message = "";
+    }
+
+    private void Select(TransportAccident a)
+    {
+        selected = a;
+        detailStatus = a.Status;
+        detailInvestigation = a.InvestigationResult ?? "";
+        detailResolution = a.Resolution ?? "";
+    }
+
+    private async Task Save()
+    {
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new
+            {
+                busId = form.busId,
+                driverId = string.IsNullOrWhiteSpace(form.driverId) ? null : form.driverId,
+                accidentDate = string.IsNullOrWhiteSpace(form.accidentDate) ? DateOnly.FromDateTime(DateTime.UtcNow) : DateOnly.Parse(form.accidentDate),
+                accidentTime = string.IsNullOrWhiteSpace(form.accidentTime) ? null : form.accidentTime,
+                location = form.location,
+                accidentType = string.IsNullOrWhiteSpace(form.accidentType) ? null : form.accidentType,
+                description = string.IsNullOrWhiteSpace(form.description) ? null : form.description,
+                injuryInfo = string.IsNullOrWhiteSpace(form.injuryInfo) ? null : form.injuryInfo,
+                propertyDamage = string.IsNullOrWhiteSpace(form.propertyDamage) ? null : form.propertyDamage,
+                estimatedCost = form.estimatedCost,
+                policeReport = string.IsNullOrWhiteSpace(form.policeReport) ? null : form.policeReport,
+                evidenceUrl = string.IsNullOrWhiteSpace(form.evidenceUrl) ? null : form.evidenceUrl
+            };
+            var (ok, err, _) = await Api.CreateTransportAccidentAsync(payload);
+            if (ok) { message = "አደጋው ተመዝግቧል"; formOpen = false; ResetForm(); await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private async Task UpdateDetail()
+    {
+        if (selected is null) return;
+        busy = true;
+        try
+        {
+            var (ok, err, _) = await Api.UpdateTransportAccidentAsync(selected.Id, new
+            {
+                status = detailStatus,
+                investigationResult = detailInvestigation,
+                resolution = detailResolution
+            });
+            if (ok) { message = "ተዘምኗል"; selected = null; await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string AccidentLabel(string s) => s switch
+    {
+        "REPORTED" => "ተመዘገበ",
+        "UNDER_INVESTIGATION" => "በምርመራ ላይ",
+        "PENDING_INSURANCE" => "ኢንሹራንስ በመጠባበቅ",
+        "PENDING_REPAIR" => "ጥገና በመጠባበቅ",
+        "RESOLVED" => "ተፈትቷል",
+        "CLOSED" => "ተዘግቷል",
+        _ => s
+    };
+
+    private static string AccidentBadge(string s) => s switch
+    {
+        "RESOLVED" or "CLOSED" => "bg-success",
+        "REPORTED" => "bg-danger",
+        "UNDER_INVESTIGATION" => "bg-primary",
+        _ => "bg-warning text-dark"
+    };
+}

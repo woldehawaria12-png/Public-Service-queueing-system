@@ -31,6 +31,171 @@ public class Bus
     public string? DriverFullName { get; set; }
     public string? DriverPhone { get; set; }
     public bool Active { get; set; }
+    public string? Model { get; set; }
+    public string? Manufacturer { get; set; }
+    public int? ManufacturingYear { get; set; }
+    public string? FuelType { get; set; }
+    public string? InsuranceExpiryDate { get; set; }
+    public string? InspectionDate { get; set; }
+    public int? CurrentMileage { get; set; }
+    public string? OperationalStatus { get; set; }
+}
+
+public class TransportDriver
+{
+    public string Id { get; set; } = "";
+    public string DriverNumber { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string? Gender { get; set; }
+    public string Phone { get; set; } = "";
+    public string? Address { get; set; }
+    public string? LicenseNumber { get; set; }
+    public string? LicenseCategory { get; set; }
+    public string? LicenseExpiryDate { get; set; }
+    public string? EmploymentDate { get; set; }
+    public string? PhotoUrl { get; set; }
+    public string Status { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
+}
+
+public class TransportAccident
+{
+    public string Id { get; set; } = "";
+    public string AccidentNumber { get; set; } = "";
+    public string BusId { get; set; } = "";
+    public string? DriverId { get; set; }
+    public string AccidentDate { get; set; } = "";
+    public string? AccidentTime { get; set; }
+    public string Location { get; set; } = "";
+    public string? Description { get; set; }
+    public string? AccidentType { get; set; }
+    public string? InjuryInfo { get; set; }
+    public string? PropertyDamage { get; set; }
+    public decimal? EstimatedCost { get; set; }
+    public string? PoliceReport { get; set; }
+    public string? EvidenceUrl { get; set; }
+    public string Status { get; set; } = "";
+    public string? InvestigationResult { get; set; }
+    public string? Resolution { get; set; }
+    public string? InvestigatorId { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
+    public AccidentBusRef? Bus { get; set; }
+    public AccidentDriverRef? Driver { get; set; }
+}
+
+public class AccidentBusRef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string PlateNumber { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+}
+
+public class AccidentDriverRef
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string DriverNumber { get; set; } = "";
+}
+
+public class TransportDeployment
+{
+    public string Id { get; set; } = "";
+    public string DeploymentDate { get; set; } = "";
+    public string DriverId { get; set; } = "";
+    public string BusId { get; set; } = "";
+    public string? Destination { get; set; }
+    public string? ServiceLocation { get; set; }
+    public string? DepartureTime { get; set; }
+    public string? ReturnTime { get; set; }
+    public string? DutyType { get; set; }
+    public string Status { get; set; } = "";
+    public string? Remarks { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
+    public DeploymentDriverRef? Driver { get; set; }
+    public DeploymentBusRef? Bus { get; set; }
+}
+
+public class DeploymentDriverRef
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string DriverNumber { get; set; } = "";
+    public string? Phone { get; set; }
+}
+
+public class DeploymentBusRef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string PlateNumber { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+    public string? Route { get; set; }
+}
+
+public class TransportDashboard
+{
+    public int TotalDrivers { get; set; }
+    public int DriversOnDuty { get; set; }
+    public int TotalBuses { get; set; }
+    public int AvailableBuses { get; set; }
+    public int ActiveDeployments { get; set; }
+    public int TodayDeployments { get; set; }
+    public int ReportedAccidents { get; set; }
+    public int PendingInvestigations { get; set; }
+    public int ExpiredLicenses { get; set; }
+    public int ExpiringLicensesSoon { get; set; }
+    public int BusesUnderMaintenance { get; set; }
+    public List<BusStatusCount> BusStatusCounts { get; set; } = new();
+    public List<DashboardDeployment> UpcomingDeployments { get; set; } = new();
+    public List<DashboardAccident> RecentAccidents { get; set; } = new();
+}
+
+public class BusStatusCount
+{
+    public string Status { get; set; } = "";
+    public int Count { get; set; }
+}
+
+public class DashboardDeployment
+{
+    public string Id { get; set; } = "";
+    public string DeploymentDate { get; set; } = "";
+    public string? DepartureTime { get; set; }
+    public string? Destination { get; set; }
+    public string Status { get; set; } = "";
+    public DashboardDriverRef? Driver { get; set; }
+    public DashboardBusRef? Bus { get; set; }
+}
+
+public class DashboardDriverRef
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string DriverNumber { get; set; } = "";
+}
+
+public class DashboardBusRef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string PlateNumber { get; set; } = "";
+    public string SideNumber { get; set; } = "";
+}
+
+public class DashboardAccident
+{
+    public string Id { get; set; } = "";
+    public string AccidentNumber { get; set; } = "";
+    public string AccidentDate { get; set; } = "";
+    public string Location { get; set; } = "";
+    public string Status { get; set; } = "";
+    public string? AccidentType { get; set; }
+    public DashboardBusRef? Bus { get; set; }
+    public DashboardDriverRef? Driver { get; set; }
 }
 
 public class SiteAdmin

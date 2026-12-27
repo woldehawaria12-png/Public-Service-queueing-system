@@ -1,0 +1,182 @@
+@page "/transport/drivers"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>ሾፌሮች አስተዳደር</PageTitle>
+
+@if (!Auth.HasRole("TRANSPORT_MANAGER", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለትራንስፖርት ሥራ አስኪያጆች ብቻ ነው።</p>
+}
+else
+{
+<div class="tm-wrap">
+    <div class="tm-header">
+        <div>
+            <h1 class="tm-title">👥 ሾፌሮች አስተዳደር</h1>
+            <p class="tm-subtitle">ሾፌሮችን ይመዝግቡ፣ ፍቃዳቸውን እና ሁኔታቸውን ያስተዳድሩ</p>
+        </div>
+        <button class="btn btn-primary btn-sm" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
+            @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ሾፌር")
+        </button>
+    </div>
+
+    @if (formOpen)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6>@(editingId is null ? "አዲስ ሾፌር ይመዝግቡ" : "ሾፌር አርትዕ")</h6>
+                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger py-2">@error</div> }
+                @if (!string.IsNullOrEmpty(message)) { <div class="alert alert-success py-2">@message</div> }
+                <div class="row g-2">
+                    <div class="col-md-4"><label class="form-label">ሙሉ ስም *</label><input class="form-control" @bind="form.fullName" /></div>
+                    <div class="col-md-2"><label class="form-label">ጾታ</label>
+                        <select class="form-select" @bind="form.gender"><option value="">—</option><option value="MALE">ወንድ</option><option value="FEMALE">ሴት</option></select></div>
+                    <div class="col-md-3"><label class="form-label">ስልክ *</label><input class="form-control" @bind="form.phone" /></div>
+                    <div class="col-md-3"><label class="form-label">አድራሻ</label><input class="form-control" @bind="form.address" /></div>
+                    <div class="col-md-3"><label class="form-label">የፍቃድ ቁጥር</label><input class="form-control" @bind="form.licenseNumber" /></div>
+                    <div class="col-md-2"><label class="form-label">ፍቃድ ምድብ</label>
+                        <select class="form-select" @bind="form.licenseCategory">
+                            <option value="">—</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                        </select></div>
+                    <div class="col-md-3"><label class="form-label">ፍቃድ ጊዜያት</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.licenseExpiryDate" /></div>
+                    <div class="col-md-3"><label class="form-label">የቅጥር ቀን</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.employmentDate" /></div>
+                    @if (editingId is not null)
+                    {
+                        <div class="col-md-3"><label class="form-label">ሁኔታ</label>
+                            <select class="form-select" @bind="form.status">
+                                @foreach (var s in DriverStatuses) { <option value="@s">@DriverStatusLabel(s)</option> }
+                            </select></div>
+                    }
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.fullName) || string.IsNullOrWhiteSpace(form.phone))" @onclick="Save">💾 አስቀምጥ</button>
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => { formOpen = false; ResetForm(); }">ዝጋ</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex gap-2 mb-3">
+        <input class="form-control" style="max-width:320px" placeholder="🔍 በስም፣ ስልክ ወይም ፍቃድ ፈልግ…" @bind="search" @bind:after="Load" />
+        <select class="form-select" style="max-width:200px" @bind="statusFilter" @bind:after="Load">
+            <option value="">ሁሉም ሁኔታዎች</option>
+            @foreach (var s in DriverStatuses) { <option value="@s">@DriverStatusLabel(s)</option> }
+        </select>
+        <span class="text-muted align-self-center">@drivers.Count ሾፌሮች</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ቁጥር</th><th>ስም</th><th>ስልክ</th><th>ፍቃድ ቁጥር</th><th>ፍቃድ ምድብ</th><th>ፍቃድ ጊዜያት</th><th>ሁኔታ</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in drivers)
+                {
+                    <tr>
+                        <td><code>@d.DriverNumber</code></td>
+                        <td><strong>@d.FullName</strong><div class="text-muted small">@(d.Gender == "MALE" ? "ወንድ" : d.Gender == "FEMALE" ? "ሴት" : "")</div></td>
+                        <td>@d.Phone</td>
+                        <td>@(d.LicenseNumber ?? "—")</td>
+                        <td>@(d.LicenseCategory ?? "—")</td>
+                        <td>@(d.LicenseExpiryDate?.Substring(0, Math.Min(10, d.LicenseExpiryDate.Length)) ?? "—")</td>
+                        <td><span class="badge @DriverBadge(d.Status)">@DriverStatusLabel(d.Status)</span></td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => Edit(d)">✏️</button>
+                        </td>
+                    </tr>
+                }
+                @if (drivers.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">ምንም ሾፌር አልተመዘገበም</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+}
+
+@code {
+    private List<TransportDriver> drivers = new();
+    private readonly string[] DriverStatuses = { "ACTIVE", "INACTIVE", "ON_DUTY", "OFF_DUTY", "ON_LEAVE", "SUSPENDED", "RETIRED" };
+    private string search = "";
+    private string statusFilter = "";
+    private bool formOpen;
+    private bool busy;
+    private string? editingId;
+    private string error = "";
+    private string message = "";
+    private (string fullName, string gender, string phone, string address, string licenseNumber, string licenseCategory, string licenseExpiryDate, string employmentDate, string status) form = ("", "", "", "", "", "", "", "", "ACTIVE");
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load() => drivers = await Api.GetTransportDriversAsync(search, statusFilter);
+
+    private void Edit(TransportDriver d)
+    {
+        editingId = d.Id;
+        form = (d.FullName, d.Gender ?? "", d.Phone, d.Address ?? "", d.LicenseNumber ?? "", d.LicenseCategory ?? "", d.LicenseExpiryDate ?? "", d.EmploymentDate ?? "", d.Status);
+        formOpen = true;
+        error = ""; message = "";
+    }
+
+    private void ResetForm()
+    {
+        editingId = null;
+        form = ("", "", "", "", "", "", "", "", "ACTIVE");
+        error = ""; message = "";
+    }
+
+    private async Task Save()
+    {
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new
+            {
+                fullName = form.fullName,
+                gender = string.IsNullOrWhiteSpace(form.gender) ? null : form.gender,
+                phone = form.phone,
+                address = string.IsNullOrWhiteSpace(form.address) ? null : form.address,
+                licenseNumber = string.IsNullOrWhiteSpace(form.licenseNumber) ? null : form.licenseNumber,
+                licenseCategory = string.IsNullOrWhiteSpace(form.licenseCategory) ? null : form.licenseCategory,
+                licenseExpiryDate = string.IsNullOrWhiteSpace(form.licenseExpiryDate) ? (DateOnly?)null : DateOnly.Parse(form.licenseExpiryDate),
+                employmentDate = string.IsNullOrWhiteSpace(form.employmentDate) ? (DateOnly?)null : DateOnly.Parse(form.employmentDate),
+                status = editingId is null ? null : form.status
+            };
+            var (ok, err, _) = editingId is null
+                ? await Api.CreateTransportDriverAsync(payload)
+                : await Api.UpdateTransportDriverAsync(editingId, payload);
+            if (ok) { message = editingId is null ? "ሾፌሩ ተመዝግቧል" : "ሾፌሩ ተዘምኗል"; formOpen = false; ResetForm(); await Load(); }
+            else error = err;
+        }
+        finally { busy = false; }
+    }
+
+    private static string DriverStatusLabel(string s) => s switch
+    {
+        "ACTIVE" => "ንቁ",
+        "INACTIVE" => "ንቁ ያልሆነ",
+        "ON_DUTY" => "በሥራ ላይ",
+        "OFF_DUTY" => "ከሥራ ውጪ",
+        "ON_LEAVE" => "በዕረፍት ላይ",
+        "SUSPENDED" => "ታግዷል",
+        "RETIRED" => "ጡረታ ወጥቷል",
+        _ => s
+    };
+
+    private static string DriverBadge(string s) => s switch
+    {
+        "ACTIVE" => "bg-success",
+        "ON_DUTY" => "bg-primary",
+        "OFF_DUTY" => "bg-secondary",
+        "ON_LEAVE" => "bg-info text-dark",
+        "SUSPENDED" => "bg-danger",
+        "RETIRED" => "bg-dark",
+        _ => "bg-secondary"
+    };
+}
+

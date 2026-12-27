@@ -23,6 +23,9 @@ public class AppDbContext : DbContext
     public DbSet<PublicServiceReport> PublicServiceReports => Set<PublicServiceReport>();
     public DbSet<PublicBusIdRequest> PublicBusIdRequests => Set<PublicBusIdRequest>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<Accident> Accidents => Set<Accident>();
+    public DbSet<Deployment> Deployments => Set<Deployment>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -61,8 +64,90 @@ public class AppDbContext : DbContext
             e.Property(x => x.DriverFullName).HasColumnName("driverFullName");
             e.Property(x => x.DriverPhone).HasColumnName("driverPhone").HasMaxLength(20);
             e.Property(x => x.Active).HasColumnName("active");
+            e.Property(x => x.Model).HasColumnName("model");
+            e.Property(x => x.Manufacturer).HasColumnName("manufacturer");
+            e.Property(x => x.ManufacturingYear).HasColumnName("manufacturingYear");
+            e.Property(x => x.FuelType).HasColumnName("fuelType").HasMaxLength(20);
+            e.Property(x => x.InsuranceExpiryDate).HasColumnName("insuranceExpiryDate").HasColumnType("date");
+            e.Property(x => x.InspectionDate).HasColumnName("inspectionDate").HasColumnType("date");
+            e.Property(x => x.CurrentMileage).HasColumnName("currentMileage");
+            e.Property(x => x.OperationalStatus).HasColumnName("operationalStatus").HasMaxLength(30);
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");
             e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+        });
+
+        mb.Entity<Driver>(e =>
+        {
+            e.ToTable("Driver");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.DriverNumber).HasColumnName("driverNumber");
+            e.Property(x => x.FullName).HasColumnName("fullName");
+            e.Property(x => x.Gender).HasColumnName("gender").HasMaxLength(10);
+            e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(20);
+            e.Property(x => x.Address).HasColumnName("address");
+            e.Property(x => x.LicenseNumber).HasColumnName("licenseNumber");
+            e.Property(x => x.LicenseCategory).HasColumnName("licenseCategory").HasMaxLength(10);
+            e.Property(x => x.LicenseExpiryDate).HasColumnName("licenseExpiryDate").HasColumnType("date");
+            e.Property(x => x.EmploymentDate).HasColumnName("employmentDate").HasColumnType("date");
+            e.Property(x => x.PhotoUrl).HasColumnName("photoUrl");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.HasIndex(x => x.DriverNumber).IsUnique();
+        });
+
+        mb.Entity<Accident>(e =>
+        {
+            e.ToTable("Accident");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.AccidentNumber).HasColumnName("accidentNumber");
+            e.Property(x => x.BusId).HasColumnName("busId").HasColumnType("uuid");
+            e.Property(x => x.DriverId).HasColumnName("driverId").HasColumnType("uuid");
+            e.Property(x => x.AccidentDate).HasColumnName("accidentDate").HasColumnType("date");
+            e.Property(x => x.AccidentTime).HasColumnName("accidentTime").HasMaxLength(10);
+            e.Property(x => x.Location).HasColumnName("location");
+            e.Property(x => x.Description).HasColumnName("description");
+            e.Property(x => x.AccidentType).HasColumnName("accidentType").HasMaxLength(50);
+            e.Property(x => x.InjuryInfo).HasColumnName("injuryInfo");
+            e.Property(x => x.PropertyDamage).HasColumnName("propertyDamage");
+            e.Property(x => x.EstimatedCost).HasColumnName("estimatedCost").HasColumnType("numeric(12,2)");
+            e.Property(x => x.PoliceReport).HasColumnName("policeReport");
+            e.Property(x => x.EvidenceUrl).HasColumnName("evidenceUrl");
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.InvestigationResult).HasColumnName("investigationResult");
+            e.Property(x => x.Resolution).HasColumnName("resolution");
+            e.Property(x => x.InvestigatorId).HasColumnName("investigatorId").HasColumnType("uuid");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Driver).WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Investigator).WithMany().HasForeignKey(x => x.InvestigatorId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.AccidentNumber).IsUnique();
+        });
+
+        mb.Entity<Deployment>(e =>
+        {
+            e.ToTable("Deployment");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
+            e.Property(x => x.DeploymentDate).HasColumnName("deploymentDate").HasColumnType("date");
+            e.Property(x => x.DriverId).HasColumnName("driverId").HasColumnType("uuid");
+            e.Property(x => x.BusId).HasColumnName("busId").HasColumnType("uuid");
+            e.Property(x => x.Destination).HasColumnName("destination");
+            e.Property(x => x.ServiceLocation).HasColumnName("serviceLocation");
+            e.Property(x => x.DepartureTime).HasColumnName("departureTime").HasMaxLength(10);
+            e.Property(x => x.ReturnTime).HasColumnName("returnTime").HasMaxLength(10);
+            e.Property(x => x.DutyType).HasColumnName("dutyType").HasMaxLength(30);
+            e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Remarks).HasColumnName("remarks");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
+            e.Property(x => x.UpdatedAt).HasColumnName("updatedAt");
+            e.HasOne(x => x.Driver).WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Bus).WithMany().HasForeignKey(x => x.BusId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.DeploymentDate, x.DriverId });
+            e.HasIndex(x => new { x.DeploymentDate, x.BusId });
         });
 
         mb.Entity<QueueEntry>(e =>

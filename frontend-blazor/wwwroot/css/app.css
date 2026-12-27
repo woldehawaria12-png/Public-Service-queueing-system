@@ -1766,3 +1766,32 @@ a {
     min-width: 0;
     text-decoration: none;
 }
+/* ===== Transport Management ===== */
+.tm-wrap { padding: 1rem; }
+.tm-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+.tm-title { font-size: 1.4rem; font-weight: 800; color: #1c2b0a; margin: 0; }
+.tm-subtitle { color: #6c757d; font-size: 0.85rem; margin: 0.2rem 0 0; }
+.tm-loading { padding: 2rem; text-align: center; color: #6c757d; }
+.tm-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.tm-kpi { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 0.9rem; display: flex; align-items: center; gap: 0.7rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.tm-kpi-icon { font-size: 1.5rem; }
+.tm-kpi-value { font-size: 1.3rem; font-weight: 800; color: #1c2b0a; line-height: 1.1; }
+.tm-kpi-label { font-size: 0.75rem; color: #6c757d; }
+.tm-kpi-green { color: #198754; } .tm-kpi-blue { color: #0d6efd; } .tm-kpi-purple { color: #6f42c1; }
+.tm-kpi-orange { color: #fd7e14; } .tm-kpi-red { color: #dc3545; } .tm-kpi-yellow { color: #ffc107; }
+.tm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.tm-panel { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 1rem; }
+.tm-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.tm-panel-header h2 { font-size: 1rem; font-weight: 700; margin: 0; }
+.tm-link { font-size: 0.8rem; color: #7AC140; font-weight: 600; text-decoration: none; }
+.tm-status-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.tm-status-row { display: flex; justify-content: space-between; padding: 0.4rem 0.6rem; background: #f8faf3; border-radius: 8px; font-size: 0.88rem; }
+.tm-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.tm-list-item { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; background: #f8faf3; border-radius: 8px; font-size: 0.85rem; }
+.tm-muted { color: #6c757d; font-size: 0.78rem; }
+.tm-empty { color: #6c757d; font-size: 0.85rem; padding: 0.8rem 0; text-align: center; }
+.tm-badge { font-size: 0.72rem; padding: 0.25rem 0.55rem; border-radius: 20px; white-space: nowrap; }
+.tm-badge-green { background: #d1e7dd; color: #0f5132; }
+.tm-badge-red { background: #f8d7da; color: #842029; }
+.tm-badge-blue { background: #cfe2ff; color: #084298; }
+.tm-badge-yellow { background: #fff3cd; color: #664d03; }

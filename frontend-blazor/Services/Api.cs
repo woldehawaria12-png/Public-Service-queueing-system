@@ -779,4 +779,104 @@ public class Api
         req.Content = JsonContent.Create(new { status, investigationNote, resolution, appointmentDate, appointmentTime, appointmentLocation });
         return await SendAsync<PublicServiceReport>(req);
     }
+
+    // ---------- Transport Management ----------
+
+    public async Task<TransportDashboard?> GetTransportDashboardAsync()
+    {
+        var req = Req(HttpMethod.Get, "transport/dashboard");
+        var (ok, _, data) = await SendAsync<TransportDashboard>(req);
+        return ok ? data : null;
+    }
+
+    public async Task<List<TransportDriver>> GetTransportDriversAsync(string? search = null, string? status = null)
+    {
+        var url = "transport/drivers?";
+        if (!string.IsNullOrEmpty(search)) url += $"search={Uri.EscapeDataString(search)}&";
+        if (!string.IsNullOrEmpty(status)) url += $"status={Uri.EscapeDataString(status)}&";
+        var req = Req(HttpMethod.Get, url);
+        var (ok, _, data) = await SendAsync<List<TransportDriver>>(req);
+        return ok && data is not null ? data : new List<TransportDriver>();
+    }
+
+    public async Task<(bool Ok, string Error, TransportDriver? Data)> CreateTransportDriverAsync(object payload)
+    {
+        var req = Req(HttpMethod.Post, "transport/drivers");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<TransportDriver>(req);
+    }
+
+    public async Task<(bool Ok, string Error, TransportDriver? Data)> UpdateTransportDriverAsync(string id, object payload)
+    {
+        var req = Req(HttpMethod.Patch, $"transport/drivers/{id}");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<TransportDriver>(req);
+    }
+
+    public async Task<List<Bus>> GetTransportBusesAsync()
+    {
+        var req = Req(HttpMethod.Get, "transport/buses");
+        var (ok, _, data) = await SendAsync<List<Bus>>(req);
+        return ok && data is not null ? data : new List<Bus>();
+    }
+
+    public async Task<(bool Ok, string Error, Bus? Data)> CreateTransportBusAsync(object payload)
+    {
+        var req = Req(HttpMethod.Post, "transport/buses");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<Bus>(req);
+    }
+
+    public async Task<(bool Ok, string Error, Bus? Data)> UpdateTransportBusAsync(string id, object payload)
+    {
+        var req = Req(HttpMethod.Patch, $"transport/buses/{id}");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<Bus>(req);
+    }
+
+    public async Task<List<TransportAccident>> GetTransportAccidentsAsync(string? status = null)
+    {
+        var url = "transport/accidents" + (string.IsNullOrEmpty(status) ? "" : $"?status={Uri.EscapeDataString(status)}");
+        var req = Req(HttpMethod.Get, url);
+        var (ok, _, data) = await SendAsync<List<TransportAccident>>(req);
+        return ok && data is not null ? data : new List<TransportAccident>();
+    }
+
+    public async Task<(bool Ok, string Error, TransportAccident? Data)> CreateTransportAccidentAsync(object payload)
+    {
+        var req = Req(HttpMethod.Post, "transport/accidents");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<TransportAccident>(req);
+    }
+
+    public async Task<(bool Ok, string Error, TransportAccident? Data)> UpdateTransportAccidentAsync(string id, object payload)
+    {
+        var req = Req(HttpMethod.Patch, $"transport/accidents/{id}");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<TransportAccident>(req);
+    }
+
+    public async Task<List<TransportDeployment>> GetTransportDeploymentsAsync(string? date = null, string? status = null)
+    {
+        var url = "transport/deployments?";
+        if (!string.IsNullOrEmpty(date)) url += $"date={Uri.EscapeDataString(date)}&";
+        if (!string.IsNullOrEmpty(status)) url += $"status={Uri.EscapeDataString(status)}&";
+        var req = Req(HttpMethod.Get, url);
+        var (ok, _, data) = await SendAsync<List<TransportDeployment>>(req);
+        return ok && data is not null ? data : new List<TransportDeployment>();
+    }
+
+    public async Task<(bool Ok, string Error, TransportDeployment? Data)> CreateTransportDeploymentAsync(object payload)
+    {
+        var req = Req(HttpMethod.Post, "transport/deployments");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<TransportDeployment>(req);
+    }
+
+    public async Task<(bool Ok, string Error, TransportDeployment? Data)> UpdateTransportDeploymentAsync(string id, object payload)
+    {
+        var req = Req(HttpMethod.Patch, $"transport/deployments/{id}");
+        req.Content = JsonContent.Create(payload);
+        return await SendAsync<TransportDeployment>(req);
+    }
 }

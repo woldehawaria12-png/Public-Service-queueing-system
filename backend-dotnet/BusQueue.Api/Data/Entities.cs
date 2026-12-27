@@ -1,6 +1,6 @@
 namespace BusQueue.Api.Data;
 
-public enum UserRole { SUPER_ADMIN, ADMIN, PASSENGER, DRIVER, COMPLAINTS_OFFICER, COMPLAINTS_MANAGER, ORG_HEAD, RECORD_OFFICER, SITE_ADMIN }
+public enum UserRole { SUPER_ADMIN, ADMIN, PASSENGER, DRIVER, COMPLAINTS_OFFICER, COMPLAINTS_MANAGER, ORG_HEAD, RECORD_OFFICER, SITE_ADMIN, TRANSPORT_MANAGER }
 public enum UserStatus { ACTIVE, INACTIVE, SUSPENDED }
 public enum QueueStatus { WAITING, BOARDING, BOARDED, CANCELLED, EXPIRED }
 public enum BusType { STANDARD, MINIBUS, COACH, OTHER }
@@ -39,8 +39,87 @@ public class Bus
     public string? DriverFullName { get; set; }
     public string? DriverPhone { get; set; }
     public bool Active { get; set; }
+    public string? Model { get; set; }
+    public string? Manufacturer { get; set; }
+    public int? ManufacturingYear { get; set; }
+    public string? FuelType { get; set; }
+    public DateOnly? InsuranceExpiryDate { get; set; }
+    public DateOnly? InspectionDate { get; set; }
+    public int? CurrentMileage { get; set; }
+    public string? OperationalStatus { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+}
+
+public enum DriverStatus { ACTIVE, INACTIVE, ON_DUTY, OFF_DUTY, ON_LEAVE, SUSPENDED, RETIRED }
+public enum AccidentStatus { REPORTED, UNDER_INVESTIGATION, PENDING_INSURANCE, PENDING_REPAIR, RESOLVED, CLOSED }
+public enum DeploymentStatus { SCHEDULED, ASSIGNED, DISPATCHED, IN_PROGRESS, COMPLETED, CANCELLED }
+public enum BusOperationalStatus { AVAILABLE, ASSIGNED, ON_ROUTE, UNDER_MAINTENANCE, OUT_OF_SERVICE, ACCIDENT_DAMAGED, RETIRED }
+
+public class Driver
+{
+    public Guid Id { get; set; }
+    public string DriverNumber { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string? Gender { get; set; }
+    public string Phone { get; set; } = "";
+    public string? Address { get; set; }
+    public string? LicenseNumber { get; set; }
+    public string? LicenseCategory { get; set; }
+    public DateOnly? LicenseExpiryDate { get; set; }
+    public DateOnly? EmploymentDate { get; set; }
+    public string? PhotoUrl { get; set; }
+    public DriverStatus Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+public class Accident
+{
+    public Guid Id { get; set; }
+    public string AccidentNumber { get; set; } = "";
+    public Guid BusId { get; set; }
+    public Guid? DriverId { get; set; }
+    public DateOnly AccidentDate { get; set; }
+    public string? AccidentTime { get; set; }
+    public string Location { get; set; } = "";
+    public string? Description { get; set; }
+    public string? AccidentType { get; set; }
+    public string? InjuryInfo { get; set; }
+    public string? PropertyDamage { get; set; }
+    public decimal? EstimatedCost { get; set; }
+    public string? PoliceReport { get; set; }
+    public string? EvidenceUrl { get; set; }
+    public AccidentStatus Status { get; set; }
+    public string? InvestigationResult { get; set; }
+    public string? Resolution { get; set; }
+    public Guid? InvestigatorId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+
+    public Bus? Bus { get; set; }
+    public Driver? Driver { get; set; }
+    public User? Investigator { get; set; }
+}
+
+public class Deployment
+{
+    public Guid Id { get; set; }
+    public DateOnly DeploymentDate { get; set; }
+    public Guid DriverId { get; set; }
+    public Guid BusId { get; set; }
+    public string? Destination { get; set; }
+    public string? ServiceLocation { get; set; }
+    public string? DepartureTime { get; set; }
+    public string? ReturnTime { get; set; }
+    public string? DutyType { get; set; }
+    public DeploymentStatus Status { get; set; }
+    public string? Remarks { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+
+    public Driver? Driver { get; set; }
+    public Bus? Bus { get; set; }
 }
 
 public class QueueEntry

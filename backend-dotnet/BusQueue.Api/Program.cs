@@ -217,6 +217,77 @@ using (var scope = app.Services.CreateScope())
             ""createdAt"" timestamp with time zone NOT NULL,
             CONSTRAINT ""PK_PushVapidKey"" PRIMARY KEY (""id"")
         );");
+
+    // Transport Management module tables
+    db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""model"" text NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""manufacturer"" text NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""manufacturingYear"" integer NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""fuelType"" text NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""insuranceExpiryDate"" date NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""inspectionDate"" date NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""currentMileage"" integer NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""operationalStatus"" text NULL;");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""Driver"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""driverNumber"" text NOT NULL,
+            ""fullName"" text NOT NULL,
+            ""gender"" text NULL,
+            ""phone"" text NOT NULL,
+            ""address"" text NULL,
+            ""licenseNumber"" text NULL,
+            ""licenseCategory"" text NULL,
+            ""licenseExpiryDate"" date NULL,
+            ""employmentDate"" date NULL,
+            ""photoUrl"" text NULL,
+            ""status"" text NOT NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            ""updatedAt"" timestamp with time zone NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Driver_driverNumber"" ON ""Driver"" (""driverNumber"");");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""Accident"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""accidentNumber"" text NOT NULL,
+            ""busId"" uuid NOT NULL,
+            ""driverId"" uuid NULL,
+            ""accidentDate"" date NOT NULL,
+            ""accidentTime"" text NULL,
+            ""location"" text NOT NULL,
+            ""description"" text NULL,
+            ""accidentType"" text NULL,
+            ""injuryInfo"" text NULL,
+            ""propertyDamage"" text NULL,
+            ""estimatedCost"" numeric(12,2) NULL,
+            ""policeReport"" text NULL,
+            ""evidenceUrl"" text NULL,
+            ""status"" text NOT NULL,
+            ""investigationResult"" text NULL,
+            ""resolution"" text NULL,
+            ""investigatorId"" uuid NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            ""updatedAt"" timestamp with time zone NOT NULL
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Accident_accidentNumber"" ON ""Accident"" (""accidentNumber"");");
+    db.Database.ExecuteSqlRaw(@"
+        CREATE TABLE IF NOT EXISTS ""Deployment"" (
+            ""id"" uuid NOT NULL PRIMARY KEY,
+            ""deploymentDate"" date NOT NULL,
+            ""driverId"" uuid NOT NULL,
+            ""busId"" uuid NOT NULL,
+            ""destination"" text NULL,
+            ""serviceLocation"" text NULL,
+            ""departureTime"" text NULL,
+            ""returnTime"" text NULL,
+            ""dutyType"" text NULL,
+            ""status"" text NOT NULL,
+            ""remarks"" text NULL,
+            ""createdAt"" timestamp with time zone NOT NULL,
+            ""updatedAt"" timestamp with time zone NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS ""IX_Deployment_date_driver"" ON ""Deployment"" (""deploymentDate"", ""driverId"");
+        CREATE INDEX IF NOT EXISTS ""IX_Deployment_date_bus"" ON ""Deployment"" (""deploymentDate"", ""busId"");");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

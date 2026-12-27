@@ -26,6 +26,16 @@
             <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
         }
 
+        @if (Auth.HasRole("TRANSPORT_MANAGER"))
+        {
+            <div class="ent-side-group">ትራንስፖርት</div>
+            <NavLink class="ent-side-item" href="transport" @onclick="Close"><span class="ent-side-icon">📊</span> ዳሽቦርድ</NavLink>
+            <NavLink class="ent-side-item" href="transport/drivers" @onclick="Close"><span class="ent-side-icon">👥</span> ሾፌሮች</NavLink>
+            <NavLink class="ent-side-item" href="transport/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች</NavLink>
+            <NavLink class="ent-side-item" href="transport/accidents" @onclick="Close"><span class="ent-side-icon">⚠️</span> አደጋዎች</NavLink>
+            <NavLink class="ent-side-item" href="transport/deployments" @onclick="Close"><span class="ent-side-icon">📋</span> ምደባዎች</NavLink>
+        }
+
         @if (Auth.HasRole("ORG_HEAD"))
         {
             <div class="ent-side-group">ድርጅት</div>

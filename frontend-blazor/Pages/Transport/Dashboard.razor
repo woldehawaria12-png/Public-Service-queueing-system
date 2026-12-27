@@ -1,0 +1,165 @@
+@page "/transport"
+@inject Api Api
+@inject AuthState Auth
+
+<PageTitle>የትራንስፖርት ዳሽቦርድ</PageTitle>
+
+@if (!Auth.HasRole("TRANSPORT_MANAGER", "ADMIN"))
+{
+    <p class="text-muted">ይህ ገጽ ለትራንስፖርት ሥራ አስኪያጆች ብቻ ነው።</p>
+}
+else
+{
+<div class="tm-wrap">
+    <div class="tm-header">
+        <div>
+            <h1 class="tm-title">🚍 የትራንስፖርት ዳሽቦርድ</h1>
+            <p class="tm-subtitle">ሾፌሮች፣ አውቶቡሶች፣ አደጋዎች እና ምደባዎች አጠቃላይ እይታ</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+    </div>
+
+    @if (loading)
+    {
+        <div class="tm-loading">በመጫን ላይ…</div>
+    }
+    else if (dash is null)
+    {
+        <div class="alert alert-warning">ዳሽቦርዱን መጫን አልተቻለም።</div>
+    }
+    else
+    {
+        <div class="tm-kpis">
+            <div class="tm-kpi"><div class="tm-kpi-icon">👥</div><div><div class="tm-kpi-value">@dash.TotalDrivers</div><div class="tm-kpi-label">ጠቅላላ ሾፌሮች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon">🚌</div><div><div class="tm-kpi-value">@dash.TotalBuses</div><div class="tm-kpi-label">ጠቅላላ አውቶቡሶች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon tm-kpi-green">✅</div><div><div class="tm-kpi-value">@dash.AvailableBuses</div><div class="tm-kpi-label">ዝግጁ አውቶቡሶች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon tm-kpi-blue">🚗</div><div><div class="tm-kpi-value">@dash.DriversOnDuty</div><div class="tm-kpi-label">በሥራ ላይ ያሉ ሾፌሮች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon tm-kpi-purple">📋</div><div><div class="tm-kpi-value">@dash.ActiveDeployments</div><div class="tm-kpi-label">ንቁ ምደባዎች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon tm-kpi-orange">⚠️</div><div><div class="tm-kpi-value">@dash.ReportedAccidents</div><div class="tm-kpi-label">የተመዘገቡ አደጋዎች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon tm-kpi-red">📄</div><div><div class="tm-kpi-value">@dash.ExpiredLicenses</div><div class="tm-kpi-label">ጊዜው ያለፈባቸው ፍቃዶች</div></div></div>
+            <div class="tm-kpi"><div class="tm-kpi-icon tm-kpi-yellow">🔧</div><div><div class="tm-kpi-value">@dash.BusesUnderMaintenance</div><div class="tm-kpi-label">ጥገና ላይ ያሉ አውቶቡሶች</div></div></div>
+        </div>
+
+        <div class="tm-grid">
+            <div class="tm-panel">
+                <div class="tm-panel-header"><h2>የአውቶቡስ ሁኔታ</h2></div>
+                <div class="tm-status-list">
+                    @foreach (var s in dash.BusStatusCounts)
+                    {
+                        <div class="tm-status-row">
+                            <span>@BusStatusLabel(s.Status)</span>
+                            <strong>@s.Count</strong>
+                        </div>
+                    }
+                    @if (dash.BusStatusCounts.Count == 0) { <div class="tm-empty">ምንም ውሂብ የለም</div> }
+                </div>
+            </div>
+
+            <div class="tm-panel">
+                <div class="tm-panel-header"><h2>የሚመጡ ምደባዎች</h2><a href="transport/deployments" class="tm-link">ሁሉም →</a></div>
+                <div class="tm-list">
+                    @foreach (var d in dash.UpcomingDeployments)
+                    {
+                        <div class="tm-list-item">
+                            <div>
+                                <strong>@(d.Driver?.FullName ?? "—")</strong>
+                                <span class="tm-muted"> · @(d.Bus?.Name ?? "—") (@(d.Bus?.SideNumber ?? ""))</span>
+                                <div class="tm-muted">@d.DeploymentDate @(string.IsNullOrEmpty(d.DepartureTime) ? "" : $"· {d.DepartureTime}") @(string.IsNullOrEmpty(d.Destination) ? "" : $"· {d.Destination}")</div>
+                            </div>
+                            <span class="tm-badge @DeploymentBadge(d.Status)">@DeploymentLabel(d.Status)</span>
+                        </div>
+                    }
+                    @if (dash.UpcomingDeployments.Count == 0) { <div class="tm-empty">ምንም የሚመጣ ምደባ የለም</div> }
+                </div>
+            </div>
+
+            <div class="tm-panel">
+                <div class="tm-panel-header"><h2>የቅርብ ጊዜ አደጋዎች</h2><a href="transport/accidents" class="tm-link">ሁሉም →</a></div>
+                <div class="tm-list">
+                    @foreach (var a in dash.RecentAccidents)
+                    {
+                        <div class="tm-list-item">
+                            <div>
+                                <strong>@a.AccidentNumber</strong>
+                                <span class="tm-muted"> · @(a.Bus?.Name ?? "—")</span>
+                                <div class="tm-muted">@a.AccidentDate · @a.Location</div>
+                            </div>
+                            <span class="tm-badge @AccidentBadge(a.Status)">@AccidentLabel(a.Status)</span>
+                        </div>
+                    }
+                    @if (dash.RecentAccidents.Count == 0) { <div class="tm-empty">ምንም አደጋ አልተመዘገበም</div> }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+}
+
+@code {
+    private TransportDashboard? dash;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try { dash = await Api.GetTransportDashboardAsync(); }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private static string BusStatusLabel(string s) => s switch
+    {
+        "AVAILABLE" => "ዝግጁ",
+        "ASSIGNED" => "ተመድቧል",
+        "ON_ROUTE" => "በመንገድ ላይ",
+        "UNDER_MAINTENANCE" => "ጥገና ላይ",
+        "OUT_OF_SERVICE" => "ከአገልግሎት ውጪ",
+        "ACCIDENT_DAMAGED" => "በአደጋ ተጎድቧል",
+        "RETIRED" => "ጡረታ ወጥቷል",
+        _ => s
+    };
+
+    private static string DeploymentLabel(string s) => s switch
+    {
+        "SCHEDULED" => "ተዘጋጅቷል",
+        "ASSIGNED" => "ተመድቧል",
+        "DISPATCHED" => "ተልኳል",
+        "IN_PROGRESS" => "በሂደት ላይ",
+        "COMPLETED" => "ተጠናቋል",
+        "CANCELLED" => "ተሰርዟል",
+        _ => s
+    };
+
+    private static string DeploymentBadge(string s) => s switch
+    {
+        "COMPLETED" => "tm-badge-green",
+        "CANCELLED" => "tm-badge-red",
+        "IN_PROGRESS" or "DISPATCHED" => "tm-badge-blue",
+        _ => "tm-badge-yellow"
+    };
+
+    private static string AccidentLabel(string s) => s switch
+    {
+        "REPORTED" => "ተመዘገበ",
+        "UNDER_INVESTIGATION" => "በምርመራ ላይ",
+        "PENDING_INSURANCE" => "ኢንሹራንስ በመጠባበቅ",
+        "PENDING_REPAIR" => "ጥገና በመጠባበቅ",
+        "RESOLVED" => "ተፈትቷል",
+        "CLOSED" => "ተዘግቷል",
+        _ => s
+    };
+
+    private static string AccidentBadge(string s) => s switch
+    {
+        "RESOLVED" or "CLOSED" => "tm-badge-green",
+        "REPORTED" => "tm-badge-red",
+        "UNDER_INVESTIGATION" => "tm-badge-blue",
+        _ => "tm-badge-yellow"
+    };
+}
