@@ -4,7 +4,7 @@
 
 <PageTitle>አውቶቡሶች አስተዳደር</PageTitle>
 
-@if (!Auth.HasRole("TRANSPORT_MANAGER", "ADMIN"))
+@if (Auth.Role != "TRANSPORT_MANAGER")
 {
     <p class="text-muted">ይህ ገጽ ለትራንስፖርት ሥራ አስኪያጆች ብቻ ነው።</p>
 }
