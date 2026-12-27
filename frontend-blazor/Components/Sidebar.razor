@@ -28,6 +28,10 @@
 
         @if (Auth.HasRole("ORG_HEAD"))
         {
+            <div class="ent-side-group">ድርጅት</div>
+            <NavLink class="ent-side-item" href="orghead" @onclick="Close"><span class="ent-side-icon">📊</span> ዳሽቦርድ</NavLink>
+            <NavLink class="ent-side-item" href="orghead/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች አስተዳደር</NavLink>
+
             <div class="ent-side-group">አቤቱታ</div>
             <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
         }

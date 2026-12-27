@@ -4,7 +4,7 @@
 
 <PageTitle>አውቶቡሶች አስተዳደር</PageTitle>
 
-@if (!Auth.HasRole("ADMIN"))
+@if (!Auth.HasRole("ORG_HEAD", "ADMIN"))
 {
     <p class="text-muted">ይህ ገጽ ለድርጅት ሀላፊዎች ብቻ ነው።</p>
 }

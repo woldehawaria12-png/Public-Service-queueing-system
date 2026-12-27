@@ -9,7 +9,7 @@
 {
     <p class="text-muted">እባክዎ ይግቡ።</p>
 }
-else if (!Auth.HasRole("ADMIN"))
+else if (!Auth.HasRole("ORG_HEAD", "ADMIN"))
 {
     <p class="text-muted">ይህ ገጽ ለድርጅት ሀላፊዎች ብቻ ነው።</p>
 }
