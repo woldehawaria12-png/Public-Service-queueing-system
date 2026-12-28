@@ -72,24 +72,20 @@ public class QueuesController : ControllerBase
     {
         var local = TimeZoneInfo.ConvertTime(createdUtc, QueueTz);
         var windows = new[] { (MorningStart, MorningEnd), (AfternoonStart, AfternoonEnd) };
-        foreach (var (start, end) in windows)
+        // The entry stays "early" until the end of the last window that has
+        // not yet ended at creation time (e.g. created 05:00 -> valid until 06:00).
+        DateTime? end = null;
+        foreach (var (_, e) in windows)
         {
-            var s = local.Date + start;
-            var e = local.Date + end;
-            if (local >= s && local < e) return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(e, DateTimeKind.Unspecified), QueueTz);
+            var candidate = local.Date + e;
+            if (candidate > local) end = candidate;
         }
-        // Entry created outside a window: use the end of the next window.
-        foreach (var (start, end) in windows)
+        if (end is null)
         {
-            var s = local.Date + start;
-            if (s > local)
-            {
-                var e = local.Date + end;
-                return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(e, DateTimeKind.Unspecified), QueueTz);
-            }
+            var nextDay = local.Date.AddDays(1) + MorningEnd;
+            end = nextDay;
         }
-        var nextDay = local.Date.AddDays(1) + MorningEnd;
-        return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(nextDay, DateTimeKind.Unspecified), QueueTz);
+        return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(end.Value, DateTimeKind.Unspecified), QueueTz);
     }
 
     private async Task<(bool Open, DateTime? NextOpenUtc, string? NextOpenLocal)> RegistrationWindowAsync(CancellationToken ct)
