@@ -145,6 +145,13 @@ public class QueuesController : ControllerBase
 
                 var now = DateTime.UtcNow;
                 var serviceDate = new DateOnly(now.Year, now.Month, now.Day);
+
+                var hasActive = await _db.Queues.AnyAsync(q =>
+                    q.PassengerId == passengerId &&
+                    (q.Status == QueueStatus.WAITING || q.Status == QueueStatus.BOARDING), ct);
+                if (hasActive)
+                    throw new QueueException(409, new { message = "You already have an active queue entry. Please wait for it to be boarded or cancelled before joining another queue." });
+
                 var count = await _db.Queues.CountAsync(q => q.BusId == busId && q.ServiceDate == serviceDate, ct);
                 if (count >= MaxQueuePerBusPerDay)
                     throw new QueueException(409, new { message = "This bus queue has reached its limit of 60 passengers for today." });
