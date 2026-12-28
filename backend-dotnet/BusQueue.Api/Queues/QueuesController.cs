@@ -22,10 +22,10 @@ public class QueuesController : ControllerBase
 {
     private const int MaxQueuePerBusPerDay = 60;
     private static readonly TimeSpan PublicVisibility = TimeSpan.FromHours(1);
-    private static readonly TimeSpan MorningStart = new(11, 45, 0);
-    private static readonly TimeSpan MorningEnd = new(12, 0, 0);
-    private static readonly TimeSpan AfternoonStart = new(23, 30, 0);
-    private static readonly TimeSpan AfternoonEnd = new(23, 45, 0);
+    private static readonly TimeSpan MorningStart = new(4, 55, 0);
+    private static readonly TimeSpan MorningEnd = new(5, 30, 0);
+    private static readonly TimeSpan AfternoonStart = new(5, 45, 0);
+    private static readonly TimeSpan AfternoonEnd = new(6, 0, 0);
     private static readonly TimeZoneInfo QueueTz = GetQueueTimeZone();
 
     private readonly AppDbContext _db;
@@ -120,8 +120,8 @@ public class QueuesController : ControllerBase
             effectiveFromUtc = startUtc.ToString("O"),
             windows = new[]
             {
-                new { label = "Morning Queue", start = "11:45", end = "12:00" },
-                new { label = "Evening Queue", start = "23:30", end = "23:45" }
+                new { label = "Early Queue", start = "04:55", end = "05:30" },
+                new { label = "Morning Queue", start = "05:45", end = "06:00" }
             }
         });
     }
