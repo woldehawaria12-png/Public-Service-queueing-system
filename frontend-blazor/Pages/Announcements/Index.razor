@@ -50,9 +50,9 @@
                     <b>@a.Title</b>
                     <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
                 </div>
-                @if (!string.IsNullOrEmpty(a.PhotoUrl))
+                @if (ShowPhoto(a.PhotoUrl))
                 {
-                    <img src="@a.PhotoUrl" class="ann-photo" alt="@a.Title" />
+                    <img src="@PhotoUrl(a.PhotoUrl)" class="ann-photo" alt="@a.Title" />
                 }
                 <div class="ann-item-body @(expandedId == a.Id ? "" : "ann-clamp")" @onclick="() => ToggleExpand(a.Id)" title="@(expandedId == a.Id ? "" : "ሙሉ መልዕክቱን ለማየት ይጫኑ")">
                     @a.Message
@@ -125,6 +125,16 @@
     private string success = "";
 
     private bool CanCreate => Auth.HasRole("ORG_HEAD", "DRIVER");
+
+    private bool ShowPhoto(string? raw) => !string.IsNullOrEmpty(PhotoUrl(raw));
+
+    private string? PhotoUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url)) return null;
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
+        if (url.StartsWith("/")) return $"{Api.RootOrigin}{url}";
+        return $"{Api.RootOrigin}/uploads/{url}";
+    }
 
     private bool CanDeleteComment(AnnouncementComment c) =>
         Auth.HasRole("ADMIN") || (Auth.Current is not null && c.UserId == Auth.Current.User.Id);
