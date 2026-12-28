@@ -17,11 +17,13 @@ public class UploadStorage
     private readonly string? _cloudName;
     private readonly string? _cloudApiKey;
     private readonly string? _cloudApiSecret;
+    private readonly IServiceProvider? _services;
     private IAmazonS3? _s3;
     private Cloudinary? _cloudinary;
 
-    public UploadStorage(IWebHostEnvironment? env, IConfiguration? config)
+    public UploadStorage(IWebHostEnvironment? env, IConfiguration? config, IServiceProvider? services = null)
     {
+        _services = services;
         _uploadsDir = Path.Combine(env?.ContentRootPath ?? Directory.GetCurrentDirectory(), "uploads");
         Directory.CreateDirectory(_uploadsDir);
         _bucket = config?["S3_BUCKET"] ?? Environment.GetEnvironmentVariable("S3_BUCKET");
@@ -113,9 +115,27 @@ public class UploadStorage
         }
         else
         {
-            var path = Path.Combine(_uploadsDir, filename);
-            await using var fs = File.Create(path);
-            await file.CopyToAsync(fs, ct);
+            // No S3/Cloudinary: persist in Postgres so files survive redeploys.
+            await using var ms = new MemoryStream();
+            await file.CopyToAsync(ms, ct);
+            if (_services is not null)
+            {
+                using var scope = _services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<BusQueue.Api.Data.AppDbContext>();
+                db.StoredFiles.Add(new BusQueue.Api.Data.StoredFile
+                {
+                    Id = filename,
+                    ContentType = mime,
+                    Data = ms.ToArray(),
+                    CreatedAt = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync(ct);
+            }
+            else
+            {
+                var path = Path.Combine(_uploadsDir, filename);
+                await File.WriteAllBytesAsync(path, ms.ToArray(), ct);
+            }
         }
         return filename;
     }
@@ -130,7 +150,7 @@ public class UploadStorage
             if (!string.IsNullOrEmpty(_endpoint)) return $"{_endpoint.TrimEnd('/')}/{_bucket}/{filename}";
             return $"https://{_bucket}.s3.{_region}.amazonaws.com/{filename}";
         }
-        return $"/uploads/{filename}";
+        return $"/api/files/{filename}";
     }
 }
 

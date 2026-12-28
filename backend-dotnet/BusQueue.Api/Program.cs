@@ -288,6 +288,15 @@ using (var scope = app.Services.CreateScope())
         );
         CREATE INDEX IF NOT EXISTS ""IX_Deployment_date_driver"" ON ""Deployment"" (""deploymentDate"", ""driverId"");
         CREATE INDEX IF NOT EXISTS ""IX_Deployment_date_bus"" ON ""Deployment"" (""deploymentDate"", ""busId"");");
+
+    // DB-backed file storage (photos/attachments persist across redeploys).
+    await db.Database.ExecuteSqlRawAsync(@"
+        CREATE TABLE IF NOT EXISTS ""StoredFile"" (
+            ""id"" text NOT NULL PRIMARY KEY,
+            ""contentType"" text NOT NULL,
+            ""data"" bytea NOT NULL,
+            ""createdAt"" timestamp with time zone NOT NULL
+        );");
 }
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")

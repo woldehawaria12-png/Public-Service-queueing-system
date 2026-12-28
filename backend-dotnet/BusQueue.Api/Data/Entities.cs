@@ -9,6 +9,14 @@ public enum ComplaintSeverity { CRITICAL, HIGH, MEDIUM, LOW }
 public enum ComplaintPriority { URGENT, HIGH, NORMAL, LOW }
 public enum InvestigationStatus { DRAFT, SUBMITTED, APPROVED, RETURNED }
 
+public class StoredFile
+{
+    public string Id { get; set; } = "";
+    public string ContentType { get; set; } = "";
+    public byte[] Data { get; set; } = Array.Empty<byte>();
+    public DateTime CreatedAt { get; set; }
+}
+
 public class User
 {
     public Guid Id { get; set; }

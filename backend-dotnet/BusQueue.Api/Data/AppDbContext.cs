@@ -26,6 +26,7 @@ public class AppDbContext : DbContext
     public DbSet<Driver> Drivers => Set<Driver>();
     public DbSet<Accident> Accidents => Set<Accident>();
     public DbSet<Deployment> Deployments => Set<Deployment>();
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -408,6 +409,16 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Announcement).WithMany().HasForeignKey(x => x.AnnouncementId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.AnnouncementId);
+        });
+
+        mb.Entity<StoredFile>(e =>
+        {
+            e.ToTable("StoredFile");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ContentType).HasColumnName("contentType");
+            e.Property(x => x.Data).HasColumnName("data");
+            e.Property(x => x.CreatedAt).HasColumnName("createdAt");
         });
     }
 }
