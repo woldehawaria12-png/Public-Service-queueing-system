@@ -38,13 +38,13 @@
     padding: 0 1.1rem;
     border-radius: 26px;
     border: none;
-    background: #018ad9;
+    background: #4fc3f7;
     color: #ffffff;
     font-size: 0.95rem;
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(1, 138, 217, 0.45);
+    box-shadow: 0 6px 20px rgba(79,195,247, 0.45);
     z-index: 1500;
     display: inline-flex;
     align-items: center;
@@ -63,7 +63,7 @@
 
 .fb-install-float:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(1, 138, 217, 0.55);
+    box-shadow: 0 8px 24px rgba(79,195,247, 0.55);
 }
 
 .fb-install-float:active {

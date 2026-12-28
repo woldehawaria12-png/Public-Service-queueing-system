@@ -9,7 +9,7 @@
     width: 56px;
     height: 56px;
     border-radius: 16px;
-    background: linear-gradient(135deg, #018ad9, #0170b3);
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -52,7 +52,7 @@
     align-items: center;
     gap: 0.5rem;
     font-weight: 700;
-    color: #018ad9;
+    color: #4fc3f7;
     margin-bottom: 0.9rem;
     font-size: 0.95rem;
 }
@@ -86,7 +86,7 @@
 
 .cn-input:focus {
     outline: none;
-    border-color: #018ad9;
+    border-color: #4fc3f7;
     box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.12);
     background: #fff;
 }
@@ -128,8 +128,8 @@
 }
 
 .cn-pill:hover {
-    border-color: #018ad9;
-    color: #018ad9;
+    border-color: #4fc3f7;
+    color: #4fc3f7;
 }
 
 .cn-pill-on {
@@ -157,7 +157,7 @@
     font-size: 1rem;
     font-weight: 700;
     color: #ffffff;
-    background: linear-gradient(135deg, #018ad9, #0170b3);
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
     cursor: pointer;
     transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
 }
@@ -185,7 +185,7 @@
 
 .cn-cancel:hover {
     background: #f6f9fc;
-    color: #018ad9;
+    color: #4fc3f7;
 }
 
 @media (max-width: 576px) {

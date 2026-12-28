@@ -29,7 +29,7 @@
 }
 
 .ticket-header {
-    background: #018ad9;
+    background: #4fc3f7;
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -133,7 +133,7 @@
     align-items: center;
     justify-content: center;
     background: #e4e6eb;
-    color: #018ad9;
+    color: #4fc3f7;
     font-weight: 700;
     font-size: 1.6rem;
 }
@@ -141,7 +141,7 @@
 .ticket-number {
     font-size: 3rem;
     font-weight: 800;
-    color: #018ad9;
+    color: #4fc3f7;
     line-height: 1.1;
 }
 
@@ -206,7 +206,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #018ad9;
+    color: #4fc3f7;
     font-weight: 700;
 }
 
