@@ -106,6 +106,60 @@ public class AuthController : ControllerBase
         return Ok(new { photoUrl = url });
     }
 
+    [HttpPatch("profile")]
+    [Authorize]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest dto, CancellationToken ct)
+    {
+        var userId = CurrentUser.From(HttpContext)?.Id;
+        if (userId is null) return Unauthorized();
+        var user = await _db.Users.FindAsync(new object[] { userId.Value }, ct);
+        if (user is null) return NotFound();
+
+        if (dto.FullName is not null)
+        {
+            var name = dto.FullName.Trim();
+            if (name.Length == 0) return BadRequest(new { message = "Full name is required." });
+            user.FullName = name;
+        }
+        if (dto.Organization is not null) user.Organization = dto.Organization.Trim();
+        if (dto.Phone is not null)
+        {
+            var phone = dto.Phone.Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(phone, @"^\d{8}$"))
+                return BadRequest(new { message = "PSTS ID must be exactly 8 digits." });
+            if (await _db.Users.AnyAsync(u => u.Phone == phone && u.Id != user.Id, ct))
+                return Conflict(new { message = "An account with this phone number already exists." });
+            user.Phone = phone;
+        }
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+
+        return Ok(new
+        {
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId }
+        });
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest dto, CancellationToken ct)
+    {
+        var userId = CurrentUser.From(HttpContext)?.Id;
+        if (userId is null) return Unauthorized();
+        if (string.IsNullOrEmpty(dto.NewPassword) || dto.NewPassword.Length < 8)
+            return BadRequest(new { message = "New password must be at least 8 characters." });
+
+        var user = await _db.Users.FindAsync(new object[] { userId.Value }, ct);
+        if (user is null) return NotFound();
+        if (string.IsNullOrEmpty(dto.CurrentPassword) || !BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
+            return BadRequest(new { message = "Current password is incorrect." });
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, 10);
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { message = "Password changed." });
+    }
+
     [HttpGet("me")]
     [Authorize]
     public IActionResult Me()
@@ -128,4 +182,17 @@ public class LoginRequest
 {
     [Required] public string? Phone { get; set; }
     [Required] public string? Password { get; set; }
+}
+
+public class UpdateProfileRequest
+{
+    public string? FullName { get; set; }
+    public string? Organization { get; set; }
+    public string? Phone { get; set; }
+}
+
+public class ChangePasswordRequest
+{
+    public string? CurrentPassword { get; set; }
+    public string? NewPassword { get; set; }
 }

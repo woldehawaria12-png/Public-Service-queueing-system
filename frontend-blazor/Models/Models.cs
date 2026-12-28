@@ -18,6 +18,11 @@ public class AuthResponse
     public string Token { get; set; } = "";
 }
 
+public class ProfileResponse
+{
+    public AuthUser User { get; set; } = new();
+}
+
 public class Bus
 {
     public string Id { get; set; } = "";

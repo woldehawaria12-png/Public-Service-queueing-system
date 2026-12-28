@@ -131,6 +131,21 @@ public class Api
         public string? PhotoUrl { get; set; }
     }
 
+    public async Task<(bool Ok, string Error, ProfileResponse? Data)> UpdateProfileAsync(string fullName, string organization, string phone)
+    {
+        var req = Req(HttpMethod.Patch, "auth/profile");
+        req.Content = JsonContent.Create(new { fullName, organization, phone });
+        return await SendAsync<ProfileResponse>(req);
+    }
+
+    public async Task<(bool Ok, string Error)> ChangePasswordAsync(string currentPassword, string newPassword)
+    {
+        var req = Req(HttpMethod.Post, "auth/change-password");
+        req.Content = JsonContent.Create(new { currentPassword, newPassword });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     public async Task<(bool Ok, string Error, object? Data)> MeAsync()
     {
         var req = Req(HttpMethod.Get, "auth/me");

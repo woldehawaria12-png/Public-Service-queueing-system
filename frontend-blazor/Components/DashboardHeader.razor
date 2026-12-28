@@ -57,12 +57,58 @@
                 {
                     <div class="fb-usermenu-item" style="font-size:12px;color:#dc3545;cursor:default">@pushMsg</div>
                 }
+                <button class="fb-usermenu-item" @onclick="() => { userMenuOpen = false; OpenProfile(); }">✏️ መገለጫ አርትዕ</button>
+                <button class="fb-usermenu-item" @onclick="() => { userMenuOpen = false; OpenPassword(); }">🔑 የይለፍ ቃል ቀይር</button>
                 <button class="fb-usermenu-item" @onclick="Logout">🚪 ውጣ</button>
             </div>
         }
         }
     </div>
 </header>
+
+@if (showProfileModal)
+{
+    <div class="fb-modal-backdrop" @onclick="() => showProfileModal = false">
+        <div class="fb-modal" @onclick:stopPropagation="true">
+            <div class="fb-modal-header">
+                <h3>መገለጫ አርትዕ</h3>
+                <button class="fb-modal-close" @onclick="() => showProfileModal = false">✕</button>
+            </div>
+            <div class="fb-modal-body">
+                @if (!string.IsNullOrEmpty(profileMsg)) { <div class="alert @(profileOk ? "alert-success" : "alert-danger") py-2">@profileMsg</div> }
+                <label class="form-label">ሙሉ ስም</label>
+                <input class="form-control mb-2" @bind="profileName" />
+                <label class="form-label">PSTS ID (ስልክ)</label>
+                <input class="form-control mb-2" @bind="profilePhone" maxlength="8" />
+                <label class="form-label">ድርጅት / ተቋም</label>
+                <input class="form-control mb-3" @bind="profileOrg" />
+                <button class="btn btn-primary w-100" disabled="@(profileBusy || string.IsNullOrWhiteSpace(profileName))" @onclick="SaveProfile">💾 አስቀምጥ</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (showPasswordModal)
+{
+    <div class="fb-modal-backdrop" @onclick="() => showPasswordModal = false">
+        <div class="fb-modal" @onclick:stopPropagation="true">
+            <div class="fb-modal-header">
+                <h3>የይለፍ ቃል ቀይር</h3>
+                <button class="fb-modal-close" @onclick="() => showPasswordModal = false">✕</button>
+            </div>
+            <div class="fb-modal-body">
+                @if (!string.IsNullOrEmpty(pwMsg)) { <div class="alert @(pwOk ? "alert-success" : "alert-danger") py-2">@pwMsg</div> }
+                <label class="form-label">የአሁኑ የይለፍ ቃል</label>
+                <input class="form-control mb-2" type="password" @bind="pwCurrent" />
+                <label class="form-label">አዲስ የይለፍ ቃል (≥8 ቁምፊዎች)</label>
+                <input class="form-control mb-2" type="password" @bind="pwNew" />
+                <label class="form-label">አዲስ የይለፍ ቃል እርግጠኛ</label>
+                <input class="form-control mb-3" type="password" @bind="pwConfirm" />
+                <button class="btn btn-primary w-100" disabled="@(pwBusy || string.IsNullOrWhiteSpace(pwCurrent) || string.IsNullOrWhiteSpace(pwNew))" @onclick="ChangePassword">🔑 ቀይር</button>
+            </div>
+        </div>
+    </div>
+}
 
 @if (Auth.IsAuthenticated && !pushEnabled && !pushDismissed)
 {
@@ -144,6 +190,65 @@
     }
 
     private string? pushMsg;
+
+    private bool showProfileModal;
+    private bool showPasswordModal;
+    private bool profileBusy;
+    private bool profileOk;
+    private string profileMsg = "";
+    private string profileName = "";
+    private string profilePhone = "";
+    private string profileOrg = "";
+    private bool pwBusy;
+    private bool pwOk;
+    private string pwMsg = "";
+    private string pwCurrent = "";
+    private string pwNew = "";
+    private string pwConfirm = "";
+
+    private void OpenProfile()
+    {
+        if (Auth.Current?.User is null) return;
+        profileName = Auth.Current.User.FullName;
+        profilePhone = Auth.Current.User.Phone;
+        profileOrg = Auth.Current.User.Organization;
+        profileMsg = "";
+        showProfileModal = true;
+    }
+
+    private void OpenPassword()
+    {
+        pwCurrent = pwNew = pwConfirm = "";
+        pwMsg = "";
+        showPasswordModal = true;
+    }
+
+    private async Task SaveProfile()
+    {
+        profileBusy = true; profileMsg = "";
+        try
+        {
+            var (ok, err) = await Auth.UpdateProfileAsync(profileName.Trim(), profileOrg.Trim(), profilePhone.Trim());
+            profileOk = ok;
+            profileMsg = ok ? "መገለጫው ተዘምኗል" : err;
+            if (ok) showProfileModal = false;
+        }
+        finally { profileBusy = false; }
+    }
+
+    private async Task ChangePassword()
+    {
+        if (pwNew != pwConfirm) { pwOk = false; pwMsg = "አዲስ የይለፍ ቃሎች አይዛመዱም።"; return; }
+        pwBusy = true; pwMsg = "";
+        try
+        {
+            var (ok, err) = await Api.ChangePasswordAsync(pwCurrent, pwNew);
+            pwOk = ok;
+            pwMsg = ok ? "የይለፍ ቃሉ ተቀይሯል" : err;
+            if (ok) { pwCurrent = pwNew = pwConfirm = ""; }
+        }
+        finally { pwBusy = false; }
+    }
 
     private async Task OnPhotoSelected(InputFileChangeEventArgs e)
     {
