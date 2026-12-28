@@ -67,7 +67,9 @@ public class AdminController : ControllerBase
         if (!Guid.TryParse(dto.UserId, out var userId)) return BadRequest(new { message = "Invalid userId." });
         var user = await _db.Users.FindAsync(new object[] { userId }, ct);
         if (user is null) return NotFound(new { message = "User not found." });
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, 10);
+        var newPassword = string.IsNullOrWhiteSpace(dto.NewPassword) ? "pscs@1234" : dto.NewPassword;
+        if (newPassword.Length < 8) return BadRequest(new { message = "Password must be at least 8 characters." });
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword, 10);
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
         return Ok(new { message = "Password reset successfully." });
@@ -215,7 +217,7 @@ public class UpdateUserRequest
 public class ResetPasswordRequest
 {
     [Required] public string? UserId { get; set; }
-    [Required, MinLength(8)] public string? NewPassword { get; set; }
+    public string? NewPassword { get; set; }
 }
 
 public class CreateBusRequest

@@ -335,10 +335,11 @@ else
 
     private async Task ResetPw(StaffUser u)
     {
-        var pw = await JSPrompt($"ለ {u.FullName} አዲስ የይለፍ ቃል (ቢያንስ 8 ቁምፊ):");
-        if (string.IsNullOrEmpty(pw) || pw.Length < 8) return;
-        var (ok, err, _) = await Api.ResetPasswordAsync(u.Id, pw);
-        if (ok) message = "የይለፍ ቃል ተዳግሟል"; else error = err;
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"የ {u.FullName} የይለፍ ቃል ዳግም ይጀመራል? የተጠቃሚው የይለፍ ቃል ወደ pscs@1234 ይቀየራል፣ ከዚያ ራሱ መቀየር ይችላል።");
+        if (!confirmed) return;
+        var (ok, err, _) = await Api.ResetPasswordAsync(u.Id, "");
+        if (ok) message = $"✅ የ {u.FullName} የይለፍ ቃል ወደ pscs@1234 ተዳግሟል — ተጠቃሚው መግባት በኋላ ራሱ መቀየር ይችላል።";
+        else error = err;
     }
 
     private Task Activate(StaffUser u) => ToggleStatus(u, "ACTIVE");
