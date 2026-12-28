@@ -728,6 +728,12 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<List<OrgHeadDriver>> GetOrgHeadDriversAsync()
+    {
+        var res = await _http.GetFromJsonAsync<List<OrgHeadDriver>>("orghead/buses/drivers", _json);
+        return res ?? new();
+    }
+
     public async Task<(bool Ok, string Error, Bus? Data)> CreateOrgHeadBusAsync(object payload)
     {
         var req = Req(HttpMethod.Post, "orghead/buses");

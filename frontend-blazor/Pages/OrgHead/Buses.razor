@@ -47,7 +47,7 @@ else
         {
             <div class="card bus-form-card">
                 <div class="card-body">
-                    <h5 class="bus-form-title">📝 አዲስ አውቶቡስ መዝግብ</h5>
+                    <h5 class="bus-form-title">@(editingId is null ? "📝 አዲስ አውቶቡስ መዝግብ" : "✏️ አውቶቡስ አርትዕ")</h5>
 
                     <div class="bus-form-grid">
                         <div class="bus-field">
@@ -90,6 +90,16 @@ else
                             </select>
                         </div>
                         <div class="bus-field">
+                            <label>ሾፌር ምረጥ</label>
+                            <select class="form-select" @onchange="OnDriverSelected">
+                                <option value="">-- ከዝግጅት ዝርዝር ምረጥ --</option>
+                                @foreach (var d in drivers)
+                                {
+                                    <option value="@d.Id">@d.FullName (@d.DriverNumber)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="bus-field">
                             <label>ሾፌር ስም</label>
                             <input class="form-control" @bind="form.driverFullName" placeholder="አማራጭ" />
                         </div>
@@ -104,8 +114,8 @@ else
 
                     <div class="bus-form-actions">
                         <button class="btn btn-outline-secondary" @onclick="CloseForm">ዝጋ</button>
-                        <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.sideNumber) || string.IsNullOrWhiteSpace(form.plateNumber) || string.IsNullOrWhiteSpace(form.route))" @onclick="Create">
-                            @(busy ? "…" : "💾 አስቀምጥ")
+                        <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.sideNumber) || string.IsNullOrWhiteSpace(form.plateNumber) || string.IsNullOrWhiteSpace(form.route))" @onclick="Save">
+                            @(busy ? "…" : (editingId is null ? "💾 አስቀምጥ" : "💾 ለውጥ አስቀምጥ"))
                         </button>
                     </div>
                 </div>
@@ -158,9 +168,12 @@ else
                                 <td>@(string.IsNullOrEmpty(b.DriverFullName) ? "—" : $"{b.DriverFullName} {(string.IsNullOrEmpty(b.DriverPhone) ? "" : $"· {b.DriverPhone}")}")</td>
                                 <td><span class="bus-status @(b.Active ? "bus-status-on" : "bus-status-off")">@(b.Active ? "ንቁ" : "ተሰናክሏል")</span></td>
                                 <td class="text-end">
-                                    <button class="btn btn-sm @(b.Active ? "btn-outline-danger" : "btn-outline-success")" @onclick="() => Toggle(b)">
-                                        @(b.Active ? "⏸ አሰናክል" : "▶ አንቃ")
-                                    </button>
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => Edit(b)" title="አርትዕ">✏️</button>
+                                        <button class="btn btn-sm @(b.Active ? "btn-outline-danger" : "btn-outline-success")" @onclick="() => Toggle(b)">
+                                            @(b.Active ? "⏸ አሰናክል" : "▶ አንቃ")
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -173,6 +186,8 @@ else
 
 @code {
     private List<Bus> buses = new();
+    private List<OrgHeadDriver> drivers = new();
+    private string? editingId;
     private (string name, string sideNumber, string plateNumber, string route, int capacity, string busType, string direction, string driverFullName, string driverPhone) form = ("", "", "", "", 60, "STANDARD", "", "", "");
     private bool busy;
     private bool showForm;
@@ -193,6 +208,58 @@ else
     private async Task Load()
     {
         try { buses = await Api.GetOrgHeadBusesAsync(); } catch { }
+        try { drivers = await Api.GetOrgHeadDriversAsync(); } catch { }
+    }
+
+    private void OnDriverSelected(ChangeEventArgs e)
+    {
+        var id = e.Value?.ToString();
+        var d = drivers.FirstOrDefault(x => x.Id == id);
+        if (d is not null)
+        {
+            form.driverFullName = d.FullName;
+            form.driverPhone = d.Phone;
+        }
+    }
+
+    private void Edit(Bus b)
+    {
+        editingId = b.Id;
+        form = (b.Name ?? "", b.SideNumber ?? "", b.PlateNumber ?? "", b.Route ?? "", b.Capacity, b.BusType ?? "STANDARD", b.Direction ?? "", b.DriverFullName ?? "", b.DriverPhone ?? "");
+        showForm = true;
+        error = ""; message = "";
+    }
+
+    private async Task Save()
+    {
+        if (editingId is not null) await Update(); else await Create();
+    }
+
+    private async Task Update()
+    {
+        if (editingId is null) return;
+        busy = true; error = ""; message = "";
+        try
+        {
+            var payload = new
+            {
+                name = form.name, sideNumber = form.sideNumber, plateNumber = form.plateNumber,
+                route = form.route, capacity = form.capacity, busType = form.busType,
+                direction = string.IsNullOrWhiteSpace(form.direction) ? null : form.direction,
+                driverFullName = string.IsNullOrWhiteSpace(form.driverFullName) ? null : form.driverFullName,
+                driverPhone = string.IsNullOrWhiteSpace(form.driverPhone) ? null : form.driverPhone
+            };
+            var (ok, err, data) = await Api.UpdateOrgHeadBusAsync(editingId, payload);
+            if (ok && data is not null)
+            {
+                message = "አውቶቡሱ ተሻሽሏል";
+                var idx = buses.FindIndex(x => x.Id == editingId);
+                if (idx >= 0) buses[idx] = data;
+                CloseForm();
+            }
+            else error = err;
+        }
+        finally { busy = false; }
     }
 
     private async Task Create()
@@ -213,6 +280,7 @@ else
             {
                 message = "አውቶቡሱ ተፈጥሯል";
                 form = ("", "", "", "", 60, "STANDARD", "", "", "");
+                editingId = null;
                 showForm = false;
                 await Load();
             }
@@ -236,6 +304,8 @@ else
     private void CloseForm()
     {
         showForm = false;
+        editingId = null;
+        form = ("", "", "", "", 60, "STANDARD", "", "", "");
         error = "";
         message = "";
     }

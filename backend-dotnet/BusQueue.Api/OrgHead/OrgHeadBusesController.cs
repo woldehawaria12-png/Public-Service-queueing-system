@@ -23,6 +23,17 @@ public class OrgHeadBusesController : ControllerBase
         return Ok(buses);
     }
 
+    [HttpGet("drivers")]
+    public async Task<IActionResult> ListDrivers(CancellationToken ct)
+    {
+        var drivers = await _db.Drivers
+            .Where(d => d.Status == DriverStatus.ACTIVE || d.Status == DriverStatus.ON_DUTY)
+            .OrderBy(d => d.FullName)
+            .Select(d => new { d.Id, d.FullName, d.Phone, d.DriverNumber })
+            .ToListAsync(ct);
+        return Ok(drivers);
+    }
+
     [HttpPost]
     public async Task<IActionResult> CreateBus([FromBody] CreateBusRequest dto, CancellationToken ct)
     {

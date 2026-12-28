@@ -46,6 +46,14 @@ public class Bus
     public string? OperationalStatus { get; set; }
 }
 
+public class OrgHeadDriver
+{
+    public string Id { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string DriverNumber { get; set; } = "";
+}
+
 public class TransportDriver
 {
     public string Id { get; set; } = "";
