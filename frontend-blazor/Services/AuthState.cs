@@ -35,20 +35,9 @@ public class AuthState
 
     public async Task InitializeAsync()
     {
-        try
-        {
-            var json = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
-            if (!string.IsNullOrEmpty(json))
-            {
-                Current = JsonSerializer.Deserialize<Session>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-                if (Current is not null)
-                {
-                    _api.SetToken(Current.Token);
-                    Changed?.Invoke();
-                }
-            }
-        }
-        catch { /* corrupted storage */ }
+        // Sessions are memory-only: closing the app logs the user out.
+        try { await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey); } catch { }
+        await Task.CompletedTask;
     }
 
     public async Task<(bool Ok, string Error)> LoginAsync(string phone, string password)
@@ -71,8 +60,6 @@ public class AuthState
     {
         Current = new Session { User = response.User, Token = response.Token };
         _api.SetToken(response.Token);
-        var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
         Changed?.Invoke();
     }
 
@@ -82,8 +69,6 @@ public class AuthState
         var (ok, err, url) = await _api.UploadPhotoAsync(photo);
         if (!ok || url is null) return (false, err);
         Current.User.PhotoUrl = url;
-        var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
         Changed?.Invoke();
         return (true, "");
     }
@@ -96,8 +81,6 @@ public class AuthState
         Current.User.FullName = data.User.FullName;
         Current.User.Phone = data.User.Phone;
         Current.User.Organization = data.User.Organization;
-        var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, json);
         Changed?.Invoke();
         return (true, "");
     }
@@ -106,7 +89,7 @@ public class AuthState
     {
         Current = null;
         _api.SetToken(null);
-        await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey);
+        try { await _js.InvokeVoidAsync("localStorage.removeItem", StorageKey); } catch { }
         Changed?.Invoke();
     }
 }
