@@ -2086,3 +2086,28 @@ small, .small { font-size: 0.82rem; }
     .ticket-countdown, .fb-topbar, .ent-sidebar, .fb-sidebar { display: none !important; }
     .ticket-card { box-shadow: none; border: 1px solid #000; }
 }
+
+/* ===== Login watermark ===== */
+.login-watermark-wrap {
+    position: relative;
+    overflow: hidden;
+}
+.login-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 800;
+    color: rgba(79, 195, 247, 0.10);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    letter-spacing: 0.02em;
+}
+.login-content {
+    position: relative;
+    z-index: 1;
+}
