@@ -146,11 +146,20 @@ public class QueuesController : ControllerBase
                 var now = DateTime.UtcNow;
                 var serviceDate = new DateOnly(now.Year, now.Month, now.Day);
 
-                var hasActive = await _db.Queues.AnyAsync(q =>
-                    q.PassengerId == passengerId &&
-                    (q.Status == QueueStatus.WAITING || q.Status == QueueStatus.BOARDING), ct);
-                if (hasActive)
-                    throw new QueueException(409, new { message = "You already have an active queue entry. Please wait for it to be boarded or cancelled before joining another queue." });
+                var activeEntry = await _db.Queues
+                    .Where(q => q.PassengerId == passengerId &&
+                        (q.Status == QueueStatus.WAITING || q.Status == QueueStatus.BOARDING))
+                    .OrderByDescending(q => q.CreatedAt)
+                    .Select(q => (DateTime?)q.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+                if (activeEntry is not null)
+                {
+                    var isEarly = now - activeEntry.Value < PublicVisibility;
+                    var msg = isEarly
+                        ? "የወረፋ መቁረጫዎ ግዜ አልደረሰም"
+                        : "የወረፋ መቁረጫ ግዜዎ አልፋል";
+                    throw new QueueException(409, new { message = msg });
+                }
 
                 var count = await _db.Queues.CountAsync(q => q.BusId == busId && q.ServiceDate == serviceDate, ct);
                 if (count >= MaxQueuePerBusPerDay)
