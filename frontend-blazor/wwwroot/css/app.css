@@ -368,9 +368,9 @@ code {
     }
 
 .fb-avatar-lg {
-    width: 56px;
-    height: 56px;
-    font-size: 1.2rem;
+    width: 40px;
+    height: 40px;
+    font-size: 0.95rem;
 }
 
 .fb-topbar-right {
@@ -1426,9 +1426,9 @@ a {
     }
 
     .fb-user .fb-avatar-lg {
-        width: 44px;
-        height: 44px;
-        font-size: 1rem;
+        width: 36px;
+        height: 36px;
+        font-size: 0.85rem;
     }
 
     .fb-usermenu-item {
