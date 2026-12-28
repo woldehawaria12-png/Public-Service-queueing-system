@@ -126,16 +126,10 @@ public class AdminController : ControllerBase
     {
         var user = await _db.Users.FindAsync(new object[] { id }, ct);
         if (user is null) return NotFound(new { message = "User not found." });
-        _db.Users.Remove(user);
-        try
-        {
-            await _db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateException)
-        {
-            return Conflict(new { message = "ይህ ተጠቃሚ በተያያዘ መረጃዎች ስለሚጠቀስ መሰረዝ አይቻልም። በምትኩ አሰናክር።" });
-        }
-        return Ok(new { message = "User deleted." });
+        user.Status = UserStatus.INACTIVE;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { message = "User deactivated." });
     }
 
     [HttpPost("buses")]

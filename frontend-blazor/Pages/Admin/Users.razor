@@ -326,10 +326,10 @@ else
 
     private async Task Delete(StaffUser u)
     {
-        var confirmed = await JS.InvokeAsync<bool>("confirm", $"ርግጠኛ ነዎት? {u.FullName} መለያ ይሰረዛል።");
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"ርግጠኛ ነዎት? {u.FullName} መለያ ይሰናከል።");
         if (!confirmed) return;
         var (ok, err, _) = await Api.DeleteUserAsync(u.Id);
-        if (ok) { message = "ተጠቃሚው ተሰርዟል"; await Load(); }
+        if (ok) { message = "ተጠቃሚው ተሰናክሏል"; await Load(); }
         else error = err;
     }
 
