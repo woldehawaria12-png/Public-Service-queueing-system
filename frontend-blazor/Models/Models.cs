@@ -46,6 +46,15 @@ public class Bus
     public string? OperationalStatus { get; set; }
 }
 
+public static class OrgDisplay
+{
+    public const string DefaultOrg = "ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት";
+    public const string ShortOrg = "ድርጅት / ቢሮ";
+
+    public static string Label(string? org) =>
+        string.IsNullOrWhiteSpace(org) || org.Trim() == DefaultOrg ? ShortOrg : org;
+}
+
 public class OrgHeadDriver
 {
     public string Id { get; set; } = "";

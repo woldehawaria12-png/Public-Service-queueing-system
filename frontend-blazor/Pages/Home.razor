@@ -151,7 +151,7 @@
                         <td><strong>#@q.QueueNumber</strong></td>
                         <td>
                             <div class="ent-bus-name">@q.Passenger?.FullName</div>
-                            <div class="ent-bus-route">@q.Passenger?.Organization</div>
+                            <div class="ent-bus-route">@OrgDisplay.Label(q.Passenger?.Organization)</div>
                         </td>
                         <td>@q.Bus?.Name <span class="ent-bus-route">(@q.Bus?.SideNumber)</span></td>
                         <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>

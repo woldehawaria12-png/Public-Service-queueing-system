@@ -169,7 +169,7 @@ else
                                     <tr>
                                         <td><strong>#@q.QueueNumber</strong></td>
                                         <td>@(q.Passenger?.FullName ?? "—")</td>
-                                        <td>@(string.IsNullOrEmpty(q.Passenger?.Organization) ? "—" : q.Passenger.Organization)</td>
+                                        <td>@(string.IsNullOrEmpty(q.Passenger?.Organization) ? "—" : OrgDisplay.Label(q.Passenger.Organization))</td>
                                         <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
                                         <td class="text-end">@FormatTime(q.CreatedAt)</td>
                                     </tr>

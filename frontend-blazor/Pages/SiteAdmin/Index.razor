@@ -80,7 +80,7 @@ else
                                 <tr>
                                     <td><strong>@p.FullName</strong></td>
                                     <td>@p.Phone</td>
-                                    <td>@(string.IsNullOrEmpty(p.Organization) ? "—" : p.Organization)</td>
+                                    <td>@(string.IsNullOrEmpty(p.Organization) ? "—" : OrgDisplay.Label(p.Organization))</td>
                                     <td>@(p.BusName is null ? "—" : $"{p.BusName} ({p.BusSideNumber})")</td>
                                     <td><span class="badge @(p.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@(p.Status == "ACTIVE" ? "ንቁ" : "ታግዷል")</span></td>
                                 </tr>
@@ -120,7 +120,7 @@ else
                                 <tr>
                                     <td><strong>#@q.QueueNumber</strong></td>
                                     <td>@(q.Passenger?.FullName ?? "—")</td>
-                                    <td>@(string.IsNullOrEmpty(q.Passenger?.Organization) ? "—" : q.Passenger.Organization)</td>
+                                    <td>@(string.IsNullOrEmpty(q.Passenger?.Organization) ? "—" : OrgDisplay.Label(q.Passenger.Organization))</td>
                                     <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
                                     <td>@FormatTime(q.CreatedAt)</td>
                                     <td class="text-end">

@@ -59,7 +59,7 @@ public class SiteAdminsController : ControllerBase
             Id = Guid.NewGuid(),
             FullName = fullName,
             Phone = phone,
-            Organization = string.IsNullOrWhiteSpace(dto.Organization) ? "ድርጅት / ቢሮ" : dto.Organization.Trim(),
+            Organization = string.IsNullOrWhiteSpace(dto.Organization) ? "ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት" : dto.Organization.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 10),
             Role = UserRole.SITE_ADMIN,
             Status = UserStatus.ACTIVE,

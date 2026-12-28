@@ -42,7 +42,7 @@ else
             </div>
             <div class="sa-field">
                 <label>ድርጅት</label>
-                <input class="form-control" value="ድርጅት / ቢሮ" readonly />
+                <input class="form-control" value="ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት" readonly />
             </div>
             <div class="sa-field">
                 <label>አውቶቡስ ይምረጡ *</label>
@@ -139,7 +139,7 @@ else
                                 <tr>
                                     <td><strong>@p.FullName</strong></td>
                                     <td>@p.Phone</td>
-                                    <td>@(string.IsNullOrEmpty(p.Organization) ? "—" : p.Organization)</td>
+                                    <td>@(string.IsNullOrEmpty(p.Organization) ? "—" : OrgDisplay.Label(p.Organization))</td>
                                     <td>@(p.BusName is null ? "—" : $"{p.BusName} ({p.BusSideNumber})")</td>
                                     <td><span class="badge @(p.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@(p.Status == "ACTIVE" ? "ንቁ" : "ታግዷል")</span></td>
                                     <td>
@@ -172,7 +172,7 @@ else
     private bool busy;
     private string error = "";
     private string success = "";
-    private (string fullName, string phone, string password, string organization, string busId) form = ("", "", "", "ድርጅት / ቢሮ", "");
+    private (string fullName, string phone, string password, string organization, string busId) form = ("", "", "", "ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት", "");
 
     protected override async Task OnInitializedAsync()
     {

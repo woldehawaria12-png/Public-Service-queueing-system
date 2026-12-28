@@ -37,11 +37,11 @@
                     }
                     else
                     {
-                        <span>@Initials(entry.Passenger?.Organization)</span>
+                        <span>@Initials(OrgDisplay.Label(entry.Passenger?.Organization))</span>
                     }
                 </div>
                 <div class="ticket-inst">
-                    <div class="ticket-inst-name">@entry.Passenger?.Organization</div>
+                    <div class="ticket-inst-name">@OrgDisplay.Label(entry.Passenger?.Organization)</div>
                     <div class="ticket-inst-sub">@entry.Passenger?.FullName</div>
                 </div>
             </div>
@@ -59,7 +59,7 @@
                     </div>
                     <div class="ticket-person-info">
                         <div class="ticket-name">@entry.Passenger?.FullName</div>
-                        <div class="ticket-org">@entry.Passenger?.Organization</div>
+                        <div class="ticket-org">@OrgDisplay.Label(entry.Passenger?.Organization)</div>
                         <div class="ticket-id">ስ.ቁ: @entry.Passenger?.Phone</div>
                     </div>
                 </div>

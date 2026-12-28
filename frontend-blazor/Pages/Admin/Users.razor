@@ -163,7 +163,7 @@ else
                                             </div>
                                         </td>
                                         <td><code>@u.Phone</code></td>
-                                        <td>@(string.IsNullOrEmpty(u.Organization) ? "—" : u.Organization)</td>
+                                        <td>@(string.IsNullOrEmpty(u.Organization) ? "—" : OrgDisplay.Label(u.Organization))</td>
                                         <td><span class="badge users-role-badge">@RoleLabel(u.Role)</span></td>
                                         <td>
                                             <span class="badge @(u.Status == "ACTIVE" ? "bg-success" : "bg-danger")">@StatusLabel(u.Status)</span>
