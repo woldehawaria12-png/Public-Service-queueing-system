@@ -126,6 +126,8 @@ using (var scope = app.Services.CreateScope())
         );
         CREATE UNIQUE INDEX IF NOT EXISTS ""IX_AnnouncementLike_announcementId_userId"" ON ""AnnouncementLike"" (""announcementId"", ""userId"");");
     db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""Announcement"" ADD COLUMN IF NOT EXISTS ""photoUrl"" text NULL;");
+    db.Database.ExecuteSqlRaw(@"
         CREATE TABLE IF NOT EXISTS ""AnnouncementComment"" (
             ""id"" uuid NOT NULL PRIMARY KEY,
             ""announcementId"" uuid NOT NULL,

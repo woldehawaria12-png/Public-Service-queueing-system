@@ -341,6 +341,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
             e.Property(x => x.Title).HasColumnName("title");
             e.Property(x => x.Message).HasColumnName("message");
+            e.Property(x => x.PhotoUrl).HasColumnName("photoUrl");
             e.Property(x => x.Active).HasColumnName("active");
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");
             e.Property(x => x.CreatedById).HasColumnName("createdById").HasColumnType("uuid");

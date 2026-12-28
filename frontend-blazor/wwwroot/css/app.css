@@ -1858,3 +1858,21 @@ a {
     font-size: 0.8rem;
     margin-top: 0.25rem;
 }
+
+/* ===== Announcement photo ===== */
+.ann-photo {
+    width: 100%;
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin: 0.4rem 0;
+    display: block;
+}
+.ann-photo-preview {
+    max-width: 160px;
+    max-height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 0.4rem;
+    display: block;
+}

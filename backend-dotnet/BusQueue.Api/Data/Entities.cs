@@ -281,6 +281,7 @@ public class Announcement
     public Guid Id { get; set; }
     public string Title { get; set; } = "";
     public string Message { get; set; } = "";
+    public string? PhotoUrl { get; set; }
     public bool Active { get; set; }
     public DateTime CreatedAt { get; set; }
     public Guid CreatedById { get; set; }

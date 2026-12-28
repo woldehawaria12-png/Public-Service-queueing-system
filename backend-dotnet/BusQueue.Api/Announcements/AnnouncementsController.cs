@@ -1,6 +1,7 @@
 using BusQueue.Api.Auth;
 using BusQueue.Api.Data;
 using BusQueue.Api.Notifications;
+using BusQueue.Api.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +15,13 @@ public class AnnouncementsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly NotificationsService _notifications;
+    private readonly UploadStorage _storage;
 
-    public AnnouncementsController(AppDbContext db, NotificationsService notifications)
+    public AnnouncementsController(AppDbContext db, NotificationsService notifications, UploadStorage storage)
     {
         _db = db;
         _notifications = notifications;
+        _storage = storage;
     }
 
     private AuthUser AuthUser => CurrentUser.From(HttpContext)!;
@@ -38,6 +41,7 @@ public class AnnouncementsController : ControllerBase
                 a.Id,
                 a.Title,
                 a.Message,
+                a.PhotoUrl,
                 a.CreatedAt,
                 CreatedByName = a.CreatedBy != null ? a.CreatedBy.FullName : null,
                 LikeCount = _db.AnnouncementLikes.Count(l => l.AnnouncementId == a.Id),
@@ -138,18 +142,26 @@ public class AnnouncementsController : ControllerBase
 
     [HttpPost]
     [RequireRoles("ORG_HEAD", "DRIVER")]
-    public async Task<IActionResult> Create([FromBody] CreateAnnouncementRequest dto, CancellationToken ct)
+    public async Task<IActionResult> Create([FromForm] CreateAnnouncementRequest dto, CancellationToken ct)
     {
         var title = dto.Title?.Trim() ?? "";
         var message = dto.Message?.Trim() ?? "";
         if (title.Length == 0 || message.Length == 0)
             return BadRequest(new { message = "Title and message are required." });
 
+        string? photoUrl = null;
+        if (dto.Photo is not null && dto.Photo.Length > 0)
+        {
+            var filename = await _storage.SaveAsync(dto.Photo, new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }, 5 * 1024 * 1024, ct);
+            photoUrl = _storage.PublicUrl(filename);
+        }
+
         var announcement = new Announcement
         {
             Id = Guid.NewGuid(),
             Title = title,
             Message = message,
+            PhotoUrl = photoUrl,
             Active = true,
             CreatedAt = DateTime.UtcNow,
             CreatedById = AuthUser.Id
@@ -164,7 +176,7 @@ public class AnnouncementsController : ControllerBase
         if (passengerIds.Count > 0)
             await _notifications.NotifyManyAsync(passengerIds, $"📢 {title}", message, "/", ct);
 
-        return Ok(new { announcement.Id, announcement.Title, announcement.Message, announcement.CreatedAt });
+        return Ok(new { announcement.Id, announcement.Title, announcement.Message, announcement.PhotoUrl, announcement.CreatedAt });
     }
 }
 
@@ -172,6 +184,7 @@ public class CreateAnnouncementRequest
 {
     public string? Title { get; set; }
     public string? Message { get; set; }
+    public IFormFile? Photo { get; set; }
 }
 
 public class AddCommentRequest

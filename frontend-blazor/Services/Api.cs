@@ -354,10 +354,20 @@ public class Api
         return res ?? new();
     }
 
-    public async Task<(bool Ok, string Error)> CreateAnnouncementAsync(string title, string message)
+    public async Task<(bool Ok, string Error)> CreateAnnouncementAsync(string title, string message, IBrowserFile? photo = null)
     {
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(title), "title");
+        form.Add(new StringContent(message), "message");
+        if (photo is not null && photo.Size > 0)
+        {
+            var stream = photo.OpenReadStream(5 * 1024 * 1024);
+            var content = new StreamContent(stream);
+            content.Headers.ContentType = new MediaTypeHeaderValue(photo.ContentType);
+            form.Add(content, "photo", photo.Name);
+        }
         var req = Req(HttpMethod.Post, "announcements");
-        req.Content = JsonContent.Create(new { title, message });
+        req.Content = form;
         var (ok, err, _) = await SendAsync<object>(req);
         return (ok, err);
     }

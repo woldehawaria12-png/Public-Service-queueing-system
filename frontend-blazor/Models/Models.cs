@@ -530,6 +530,7 @@ public class Announcement
     public string Id { get; set; } = "";
     public string Title { get; set; } = "";
     public string Message { get; set; } = "";
+    public string? PhotoUrl { get; set; }
     public string CreatedAt { get; set; } = "";
     public string? CreatedByName { get; set; }
     public int LikeCount { get; set; }

@@ -27,6 +27,14 @@
                 <div class="mb-2">
                     <textarea class="form-control" rows="3" @bind="message" placeholder="መልዕክት *" maxlength="1000"></textarea>
                 </div>
+                <div class="mb-2">
+                    <label class="form-label small mb-1">ስዕል (አማራጭ)</label>
+                    <InputFile class="form-control" accept="image/*" OnChange="OnPhotoSelected" />
+                    @if (photoPreview is not null)
+                    {
+                        <img src="@photoPreview" class="ann-photo-preview" alt="preview" />
+                    }
+                </div>
                 <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(message))" @onclick="Create">
                     @(busy ? "…" : "ላክ")
                 </button>
@@ -42,6 +50,10 @@
                     <b>@a.Title</b>
                     <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
                 </div>
+                @if (!string.IsNullOrEmpty(a.PhotoUrl))
+                {
+                    <img src="@a.PhotoUrl" class="ann-photo" alt="@a.Title" />
+                }
                 <div class="ann-item-body @(expandedId == a.Id ? "" : "ann-clamp")" @onclick="() => ToggleExpand(a.Id)" title="@(expandedId == a.Id ? "" : "ሙሉ መልዕክቱን ለማየት ይጫኑ")">
                     @a.Message
                     @if (a.Message.Length > 120)
@@ -105,6 +117,8 @@
     private bool likeBusy;
     private string title = "";
     private string message = "";
+    private IBrowserFile? photo;
+    private string? photoPreview;
     private bool busy;
     private bool formOpen;
     private string error = "";
@@ -191,16 +205,29 @@
         finally { commentBusy = false; }
     }
 
+    private void OnPhotoSelected(InputFileChangeEventArgs e)
+    {
+        photo = e.File;
+        photoPreview = null;
+        if (photo is not null && photo.Size <= 5 * 1024 * 1024)
+        {
+            using var stream = photo.OpenReadStream(5 * 1024 * 1024);
+            using var ms = new MemoryStream();
+            stream.CopyTo(ms);
+            photoPreview = $"data:{photo.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+        }
+    }
+
     private async Task Create()
     {
         busy = true; error = ""; success = "";
         try
         {
-            var (ok, err) = await Api.CreateAnnouncementAsync(title.Trim(), message.Trim());
+            var (ok, err) = await Api.CreateAnnouncementAsync(title.Trim(), message.Trim(), photo);
             if (ok)
             {
                 success = "ማስታወቂያው ተልኳል — ተሳፋሪዎች ተሳድተዋል።";
-                title = ""; message = ""; formOpen = false;
+                title = ""; message = ""; photo = null; photoPreview = null; formOpen = false;
                 announcements = await Api.GetAnnouncementsAsync();
             }
             else error = err;
