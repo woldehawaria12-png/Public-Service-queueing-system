@@ -2041,3 +2041,48 @@ small, .small { font-size: 0.82rem; }
 
 /* ----- Selection ----- */
 ::selection { background: rgba(79,195,247,0.3); }
+
+/* ===== 404 page ===== */
+.nf-page {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.nf-card {
+    text-align: center;
+    max-width: 420px;
+}
+.nf-code {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #4fc3f7, #66bb6a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.nf-card h1 { font-size: 1.4rem; font-weight: 800; color: var(--saas-text); margin: 8px 0 4px; }
+
+/* ===== Loading spinner ===== */
+.fb-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--saas-primary-soft, #e1f5fe);
+    border-top-color: var(--saas-primary, #4fc3f7);
+    border-radius: 50%;
+    animation: fb-spin .7s linear infinite;
+}
+@keyframes fb-spin { to { transform: rotate(360deg); } }
+.fb-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2rem; color: var(--saas-text-muted); }
+
+/* ===== Print: ticket only ===== */
+@media print {
+    body * { visibility: hidden; }
+    .ticket-page, .ticket-page * { visibility: visible; }
+    .ticket-page { position: absolute; left: 0; top: 0; width: 100%; }
+    .ticket-countdown, .fb-topbar, .ent-sidebar, .fb-sidebar { display: none !important; }
+    .ticket-card { box-shadow: none; border: 1px solid #000; }
+}
