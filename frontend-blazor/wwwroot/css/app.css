@@ -1426,9 +1426,9 @@ a {
     }
 
     .fb-user .fb-avatar-lg {
-        width: 36px;
-        height: 36px;
-        font-size: 0.85rem;
+        width: 10px;
+        height: 10px;
+        font-size: 0.6rem;
     }
 
     .fb-usermenu-item {
