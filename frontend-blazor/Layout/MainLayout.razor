@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @inject AuthState Auth
 @inject IJSRuntime JS
+@inject NavigationManager Nav
 
 @if (installed is null)
 {
@@ -14,7 +15,10 @@ else if (!Auth.IsAuthenticated)
 {
     <!-- Bare page before login: no topbar, no sidebar -->
     <div class="fb-guest">
-        @Body
+        @if (IsPublicPath())
+        {
+            @Body
+        }
         <InstallButton Floating="true" />
     </div>
 }
@@ -39,6 +43,14 @@ else
 @code {
     private bool? installed;
 
+    private bool IsPublicPath()
+    {
+        var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].TrimEnd('/');
+        if (path.Length == 0) return false;
+        var publicPaths = new[] { "login", "register", "reports", "complaints/new", "complaints/track", "passenger-report" };
+        return publicPaths.Any(p => path.Equals(p, StringComparison.OrdinalIgnoreCase) || path.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase));
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -48,5 +60,7 @@ else
             StateHasChanged();
         }
         catch { installed = true; }
+        if (!Auth.IsAuthenticated && !IsPublicPath())
+            Nav.NavigateTo("login", replace: true);
     }
 }
