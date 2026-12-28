@@ -1876,3 +1876,21 @@ a {
     margin-top: 0.4rem;
     display: block;
 }
+
+/* ===== Blue + Green theme ===== */
+a, .btn-link { color: #43a047; }
+.btn-outline-primary { color: #43a047; border-color: #66bb6a; }
+.btn-outline-primary:hover, .btn-outline-primary:active { background: #66bb6a; border-color: #66bb6a; color: #fff; }
+.btn-success { background: #43a047; border-color: #43a047; }
+.btn-success:hover { background: #388e3c; border-color: #388e3c; }
+
+/* Sidebar accents -> green */
+.fb-side-item.active { background: #e8f5e9; color: #2e7d32; }
+.fb-side-item.active .fb-side-icon { color: #43a047; }
+.ent-side-group { color: #81c784; }
+.ent-side-item.active { background: #66bb6a; color: #ffffff; box-shadow: 0 4px 12px rgba(102,187,106,0.35); }
+
+/* Brand accents -> green */
+.ann-item-head b, .ann-more { color: #43a047; }
+.fb-avatar:hover { border-color: #66bb6a; }
+.badge.bg-success, .text-success { color: #43a047 !important; }
