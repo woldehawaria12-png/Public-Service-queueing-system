@@ -1842,3 +1842,19 @@ a {
 .fb-modal-header h3 { margin: 0; font-size: 1.05rem; }
 .fb-modal-close { border: none; background: transparent; font-size: 1.1rem; cursor: pointer; color: #6c757d; }
 .fb-modal-body { padding: 18px; }
+
+/* ===== Announcement expand ===== */
+.ann-item-body.ann-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+}
+.ann-item-body { cursor: pointer; }
+.ann-more {
+    color: #7AC140;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}

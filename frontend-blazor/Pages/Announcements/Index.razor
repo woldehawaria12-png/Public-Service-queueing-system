@@ -42,7 +42,13 @@
                     <b>@a.Title</b>
                     <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
                 </div>
-                <div class="ann-item-body">@a.Message</div>
+                <div class="ann-item-body @(expandedId == a.Id ? "" : "ann-clamp")" @onclick="() => ToggleExpand(a.Id)" title="@(expandedId == a.Id ? "" : "ሙሉ መልዕክቱን ለማየት ይጫኑ")">
+                    @a.Message
+                    @if (a.Message.Length > 120)
+                    {
+                        <div class="ann-more">@(expandedId == a.Id ? "▲ አሰብ" : "▼ ተጨማሪ አሳይ")</div>
+                    }
+                </div>
                 <div class="ann-item-actions">
                     <button class="btn btn-sm @(a.LikedByMe ? "btn-primary" : "btn-outline-primary")" @onclick="() => ToggleLike(a)" disabled="@likeBusy">
                         @(a.LikedByMe ? "❤️" : "🤍") @a.LikeCount
@@ -93,6 +99,7 @@
     private List<Announcement> announcements = new();
     private List<AnnouncementComment> comments = new();
     private string commentsOpenId = "";
+    private string expandedId = "";
     private string commentText = "";
     private bool commentBusy;
     private bool likeBusy;
@@ -128,6 +135,8 @@
         }
         finally { likeBusy = false; }
     }
+
+    private void ToggleExpand(string id) => expandedId = expandedId == id ? "" : id;
 
     private async Task ToggleComments(Announcement a)
     {

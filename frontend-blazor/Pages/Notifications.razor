@@ -20,37 +20,72 @@ else
     <div class="list-group">
         @foreach (var n in items)
         {
-            <div class="list-group-item @(n.Read ? "" : "list-group-item-primary")">
-                <div class="d-flex justify-content-between">
-                    <div>
+            <button type="button" class="list-group-item list-group-item-action @(n.Read ? "" : "list-group-item-primary") text-start" @onclick="() => OpenDetail(n)">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
                         <b>@n.Title</b>
-                        <div>@n.Message</div>
+                        <div class="text-truncate" style="max-width: 70vw">@n.Message</div>
                         <small class="text-muted">@n.CreatedAt[..Math.Min(16, n.CreatedAt.Length)]</small>
                     </div>
-                    <div class="d-flex flex-column gap-1 align-items-end">
-                        @if (!n.Read)
-                        {
-                            <button class="btn btn-sm btn-outline-primary" @onclick="() => MarkRead(n)">እንደተነበበ</button>
-                        }
-                        @if (!string.IsNullOrEmpty(n.Link))
-                        {
-                            <a class="btn btn-sm btn-link" href="@n.Link">ክፈት</a>
-                        }
-                    </div>
+                    @if (!n.Read)
+                    {
+                        <span class="badge bg-primary rounded-pill ms-2">አዲስ</span>
+                    }
+                </div>
+            </button>
+        }
+    </div>
+}
+
+@if (selected is not null)
+{
+    <div class="fb-modal-backdrop" @onclick="CloseDetail">
+        <div class="fb-modal" @onclick:stopPropagation="true">
+            <div class="fb-modal-header">
+                <h3>@selected.Title</h3>
+                <button class="fb-modal-close" @onclick="CloseDetail">✕</button>
+            </div>
+            <div class="fb-modal-body">
+                <div style="white-space: pre-wrap">@selected.Message</div>
+                <small class="text-muted d-block mt-2">@selected.CreatedAt[..Math.Min(16, selected.CreatedAt.Length)]</small>
+                <div class="d-flex gap-2 mt-3">
+                    @if (!selected.Read)
+                    {
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => MarkRead(selected)">እንደተነበበ</button>
+                    }
+                    @if (!string.IsNullOrEmpty(selected.Link))
+                    {
+                        <button class="btn btn-sm btn-primary" @onclick="() => OpenLink(selected)">ክፈት →</button>
+                    }
                 </div>
             </div>
-        }
+        </div>
     </div>
 }
 
 @code {
     private List<AppNotification> items = new();
+    private AppNotification? selected;
 
     protected override async Task OnInitializedAsync() => await Load();
 
     private async Task Load()
     {
         try { items = await Api.GetNotificationsAsync(); } catch { }
+    }
+
+    private async Task OpenDetail(AppNotification n)
+    {
+        selected = n;
+        if (!n.Read) await MarkRead(n);
+    }
+
+    private void CloseDetail() => selected = null;
+
+    private void OpenLink(AppNotification n)
+    {
+        selected = null;
+        if (!string.IsNullOrEmpty(n.Link)) Nav.NavigateTo(n.Link);
     }
 
     private async Task MarkRead(AppNotification n)
