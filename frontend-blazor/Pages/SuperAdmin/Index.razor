@@ -41,8 +41,8 @@ else
                 <input class="form-control" type="password" @bind="form.password" placeholder="ቢያንስ 8 ቁምፊዎች" />
             </div>
             <div class="sa-field">
-                <label>ድርጅት (አማራጭ)</label>
-                <input class="form-control" @bind="form.organization" placeholder="ድርጅት ስም" />
+                <label>ድርጅት</label>
+                <input class="form-control" value="ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት" readonly />
             </div>
             <div class="sa-field">
                 <label>አውቶቡስ ይምረጡ *</label>
@@ -172,7 +172,7 @@ else
     private bool busy;
     private string error = "";
     private string success = "";
-    private (string fullName, string phone, string password, string organization, string busId) form = ("", "", "", "", "");
+    private (string fullName, string phone, string password, string organization, string busId) form = ("", "", "", "ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት", "");
 
     protected override async Task OnInitializedAsync()
     {

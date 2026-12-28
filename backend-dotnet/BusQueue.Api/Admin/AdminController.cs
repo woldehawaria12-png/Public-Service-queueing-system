@@ -49,7 +49,7 @@ public class AdminController : ControllerBase
             Id = Guid.NewGuid(),
             FullName = dto.FullName.Trim(),
             Phone = phone,
-            Organization = dto.Organization?.Trim() ?? "",
+            Organization = string.IsNullOrWhiteSpace(dto.Organization) ? "ፐብሊክ ሰርቪስ ትራንስፖርት አገልግሎት" : dto.Organization.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 10),
             Role = role,
             Status = UserStatus.ACTIVE,
