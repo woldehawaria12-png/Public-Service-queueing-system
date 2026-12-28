@@ -68,6 +68,30 @@ public class QueuesController : ControllerBase
         return localNow.Date.AddDays(1) + MorningStart;
     }
 
+    private static DateTime QueueWindowEndUtc(DateTime createdUtc)
+    {
+        var local = TimeZoneInfo.ConvertTime(createdUtc, QueueTz);
+        var windows = new[] { (MorningStart, MorningEnd), (AfternoonStart, AfternoonEnd) };
+        foreach (var (start, end) in windows)
+        {
+            var s = local.Date + start;
+            var e = local.Date + end;
+            if (local >= s && local < e) return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(e, DateTimeKind.Unspecified), QueueTz);
+        }
+        // Entry created outside a window: use the end of the next window.
+        foreach (var (start, end) in windows)
+        {
+            var s = local.Date + start;
+            if (s > local)
+            {
+                var e = local.Date + end;
+                return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(e, DateTimeKind.Unspecified), QueueTz);
+            }
+        }
+        var nextDay = local.Date.AddDays(1) + MorningEnd;
+        return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(nextDay, DateTimeKind.Unspecified), QueueTz);
+    }
+
     private async Task<(bool Open, DateTime? NextOpenUtc, string? NextOpenLocal)> RegistrationWindowAsync(CancellationToken ct)
     {
         var startUtc = await RegistrationStartUtcAsync(ct);
@@ -154,8 +178,8 @@ public class QueuesController : ControllerBase
                     .FirstOrDefaultAsync(ct);
                 if (activeEntry is not null)
                 {
-                    var isEarly = now - activeEntry.Value < PublicVisibility;
-                    var msg = isEarly
+                    var windowEndUtc = QueueWindowEndUtc(activeEntry.Value);
+                    var msg = DateTime.UtcNow < windowEndUtc
                         ? "የወረፋ መቁረጫዎ ግዜ አልደረሰም"
                         : "የወረፋ መቁረጫ ግዜዎ አልፋል";
                     throw new QueueException(409, new { message = msg });
