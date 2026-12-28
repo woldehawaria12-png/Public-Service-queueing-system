@@ -90,15 +90,8 @@ public class QueuesController : ControllerBase
 
     private async Task<(bool Open, DateTime? NextOpenUtc, string? NextOpenLocal)> RegistrationWindowAsync(CancellationToken ct)
     {
-        var startUtc = await RegistrationStartUtcAsync(ct);
-        if (DateTime.UtcNow < startUtc) return (true, null, null);
-
-        var local = LocalNow();
-        if (IsRegistrationOpen(local)) return (true, null, null);
-
-        var nextLocal = NextOpeningLocal(local);
-        var nextUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(nextLocal, DateTimeKind.Unspecified), QueueTz);
-        return (false, nextUtc, nextLocal.ToString("ddd, dd MMM yyyy hh:mm tt"));
+        // Time restriction removed — registration is always open.
+        return (true, null, null);
     }
 
     [HttpGet("registration-window")]
