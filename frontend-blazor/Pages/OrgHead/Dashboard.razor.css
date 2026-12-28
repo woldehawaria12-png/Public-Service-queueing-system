@@ -50,21 +50,21 @@
 }
 
 .oh-action-btn:hover {
-    border-color: #7AC140;
-    color: #7AC140;
-    box-shadow: 0 2px 8px rgba(122, 193, 64, 0.12);
+    border-color: #018ad9;
+    color: #018ad9;
+    box-shadow: 0 2px 8px rgba(1, 138, 217, 0.12);
 }
 
 .oh-action-primary {
-    background: #7AC140;
-    border-color: #7AC140;
-    color: #1c2b0a;
+    background: #018ad9;
+    border-color: #018ad9;
+    color: #ffffff;
 }
 
 .oh-action-primary:hover {
-    background: #67a832;
-    border-color: #67a832;
-    color: #1c2b0a;
+    background: #0170b3;
+    border-color: #0170b3;
+    color: #ffffff;
 }
 
 .oh-action-icon {
@@ -107,8 +107,8 @@
     flex-shrink: 0;
 }
 
-.oh-kpi-icon-blue { background: #eef7e0; }
-.oh-kpi-icon-purple { background: #e9f5d3; }
+.oh-kpi-icon-blue { background: #e6f4fd; }
+.oh-kpi-icon-purple { background: #d6ecfa; }
 .oh-kpi-icon-orange { background: #fff7ed; }
 .oh-kpi-icon-green { background: #ecfdf5; }
 
@@ -198,14 +198,14 @@
 }
 
 .oh-bus-card:hover {
-    border-color: #7AC140;
-    box-shadow: 0 4px 14px rgba(122, 193, 64, 0.12);
+    border-color: #018ad9;
+    box-shadow: 0 4px 14px rgba(1, 138, 217, 0.12);
     transform: translateY(-2px);
 }
 
 .oh-bus-card-selected {
-    border-color: #7AC140;
-    box-shadow: 0 0 0 2px rgba(122, 193, 64, 0.25);
+    border-color: #018ad9;
+    box-shadow: 0 0 0 2px rgba(1, 138, 217, 0.25);
     background: #f7fbf0;
 }
 
@@ -229,8 +229,8 @@
 }
 
 .oh-dir-badge {
-    background: #eef7e0;
-    color: #7AC140;
+    background: #e6f4fd;
+    color: #018ad9;
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.2rem 0.55rem;
@@ -271,9 +271,9 @@
 }
 
 .oh-view-btn:hover {
-    background: #7AC140;
-    border-color: #7AC140;
-    color: #1c2b0a;
+    background: #018ad9;
+    border-color: #018ad9;
+    color: #ffffff;
 }
 
 .oh-bus-meta {
@@ -332,7 +332,7 @@
 
 .oh-capacity-fill {
     height: 100%;
-    background: linear-gradient(90deg, #7AC140, #6fae33);
+    background: linear-gradient(90deg, #018ad9, #0170b3);
     border-radius: 4px;
     transition: width 0.3s;
 }

@@ -178,8 +178,8 @@
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #7AC140, #6fae33);
-    color: #1c2b0a;
+    background: linear-gradient(135deg, #018ad9, #0170b3);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -265,12 +265,12 @@
 }
 
 .users-tab:hover {
-    border-color: #7AC140;
-    color: #7AC140;
+    border-color: #018ad9;
+    color: #018ad9;
 }
 
 .users-tab-active {
-    background: #7AC140;
-    border-color: #7AC140;
-    color: #1c2b0a;
+    background: #018ad9;
+    border-color: #018ad9;
+    color: #ffffff;
 }
