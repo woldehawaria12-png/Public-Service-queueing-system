@@ -1928,3 +1928,116 @@ a, .btn-link { color: #43a047; }
     letter-spacing: 0.35em;
     color: #43a047;
 }
+
+/* ============================================================
+   Professional UI/UX refinement layer
+   ============================================================ */
+:root {
+    --saas-accent: #66bb6a;
+    --saas-accent-dark: #43a047;
+    --saas-accent-soft: #e8f5e9;
+    --saas-success: #2e7d32;
+    --saas-warning: #f59e0b;
+    --saas-danger: #dc3545;
+    --saas-info: #0288d1;
+}
+
+/* ----- Typography ----- */
+body {
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+}
+h1, h2, h3, h4, h5, h6 { letter-spacing: -0.01em; }
+small, .small { font-size: 0.82rem; }
+
+/* ----- Buttons: consistent, tactile ----- */
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.55rem 1.1rem;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-sm { padding: 0.35rem 0.8rem; font-size: 0.82rem; border-radius: 8px; }
+.btn-lg { padding: 0.7rem 1.4rem; font-size: 0.95rem; }
+.btn-primary { box-shadow: 0 2px 6px rgba(79,195,247,0.3); }
+.btn-primary:hover { box-shadow: 0 4px 12px rgba(79,195,247,0.4); }
+.btn-success { background: var(--saas-accent-dark); border-color: var(--saas-accent-dark); }
+.btn-success:hover { background: #388e3c; border-color: #388e3c; }
+
+/* ----- Forms ----- */
+.form-control, .form-select {
+    border-radius: 10px;
+    border-color: var(--saas-border-strong);
+    padding: 0.55rem 0.85rem;
+    font-size: 0.92rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--saas-primary);
+    box-shadow: 0 0 0 3px rgba(79,195,247,0.18);
+}
+.form-label { font-weight: 600; font-size: 0.85rem; color: var(--saas-text); margin-bottom: 0.35rem; }
+.form-check-input:checked { background-color: var(--saas-primary); border-color: var(--saas-primary); }
+
+/* ----- Cards & panels ----- */
+.card {
+    border-radius: var(--saas-radius-lg);
+    border: 1px solid var(--saas-border);
+    box-shadow: var(--saas-shadow-sm);
+}
+.card-header { background: transparent; border-bottom: 1px solid var(--saas-border); font-weight: 700; }
+
+/* ----- Tables ----- */
+.table { font-size: 0.9rem; }
+.table > :not(caption) > * > * { padding: 0.7rem 0.9rem; }
+.table thead th {
+    background: #f8fafc;
+    color: var(--saas-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--saas-border);
+    white-space: nowrap;
+}
+.table tbody tr { transition: background .12s ease; }
+.table-hover tbody tr:hover { background: #f6faff; }
+.table-striped tbody tr:nth-of-type(odd) { background: #fafbfd; }
+
+/* ----- Badges ----- */
+.badge { font-weight: 600; font-size: 0.75rem; padding: 0.4em 0.7em; border-radius: 6px; }
+
+/* ----- Alerts ----- */
+.alert { border-radius: 10px; border: none; font-size: 0.9rem; }
+.alert-success { background: var(--saas-accent-soft); color: var(--saas-success); }
+.alert-danger { background: #fdecea; color: #b3261e; }
+.alert-warning { background: #fff7e6; color: #92600a; }
+.alert-info { background: var(--saas-primary-soft); color: #0277bd; }
+
+/* ----- Accessibility: keyboard focus ----- */
+:focus-visible {
+    outline: 2px solid var(--saas-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible {
+    outline: 2px solid var(--saas-primary);
+    outline-offset: 1px;
+}
+
+/* ----- Scrollbars ----- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ----- Motion ----- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ----- Selection ----- */
+::selection { background: rgba(79,195,247,0.3); }

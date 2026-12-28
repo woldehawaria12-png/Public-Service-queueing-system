@@ -39,6 +39,30 @@
     }
 </div>
 
+<!-- ===== Quick actions ===== -->
+<div class="ent-quick-actions">
+    <a href="queues" class="ent-quick-action">
+        <span class="ent-quick-icon">🎫</span>
+        <span>ወረፋ ሰሌዳ</span>
+    </a>
+    <a href="complaints" class="ent-quick-action">
+        <span class="ent-quick-icon">📋</span>
+        <span>አቤቱታዎች</span>
+    </a>
+    <a href="announcements" class="ent-quick-action">
+        <span class="ent-quick-icon">📢</span>
+        <span>ማስታወቂያዎች</span>
+    </a>
+    <a href="notifications" class="ent-quick-action">
+        <span class="ent-quick-icon">🔔</span>
+        <span>ማሳወቂያዎች</span>
+        @if (unreadCount > 0)
+        {
+            <span class="ent-quick-badge">@unreadCount</span>
+        }
+    </a>
+</div>
+
 <div class="ent-grid">
     <!-- ===== Queue per bus — data table + bar stats ===== -->
     <div class="ent-panel">
