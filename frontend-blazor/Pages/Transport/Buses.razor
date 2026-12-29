@@ -56,8 +56,8 @@ else
                         <select class="form-select" @bind="form.fuelType">
                             <option value="">—</option><option value="DIESEL">ዲዜል</option><option value="PETROL">ፔትሮል</option><option value="ELECTRIC">ኤሌክትሪክ</option><option value="HYBRID">ሃይብሪድ</option>
                         </select></div>
-                    <div class="col-md-3"><label class="form-label">የኢንሹራንስ ጊዜያት</label><input class="form-control" type="date" @bind="form.insuranceExpiryDate" /></div>
-                    <div class="col-md-3"><label class="form-label">የቴክኒክ መርመራ ቀን</label><input class="form-control" type="date" @bind="form.inspectionDate" /></div>
+                    <div class="col-md-3"><label class="form-label">የኢንሹራንስ ጊዜያት</label><input class="form-control" type="date" @bind="form.insuranceExpiryDate" /><div class="form-text">ዓ.ም፦ @EthiopianCalendar.Format(form.insuranceExpiryDate)</div></div>
+                    <div class="col-md-3"><label class="form-label">የቴክኒክ መርመራ ቀን</label><input class="form-control" type="date" @bind="form.inspectionDate" /><div class="form-text">ዓ.ም፦ @EthiopianCalendar.Format(form.inspectionDate)</div></div>
                     @if (editingId is not null)
                     {
                         <div class="col-md-3"><label class="form-label">የአሰራር ሁኔታ</label>
@@ -100,7 +100,7 @@ else
                         <td>@BusTypeLabel(b.BusType)</td>
                         <td>@b.Capacity</td>
                         <td><span class="badge @BusBadge(b.OperationalStatus)">@BusStatusLabel(b.OperationalStatus ?? "AVAILABLE")</span></td>
-                        <td>@(b.InsuranceExpiryDate ?? "—")</td>
+                        <td>@EthiopianCalendar.FormatDateOnly(b.InsuranceExpiryDate)</td>
                         <td class="text-end"><button class="btn btn-sm btn-outline-primary" @onclick="() => Edit(b)">✏️</button></td>
                     </tr>
                 }

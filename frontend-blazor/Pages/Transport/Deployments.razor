@@ -40,7 +40,7 @@ else
                             <option value="">— ምረጥ —</option>
                             @foreach (var b in buses) { <option value="@b.Id">@b.Name (@b.PlateNumber)</option> }
                         </select></div>
-                    <div class="col-md-2"><label class="form-label">ቀን *</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.deploymentDate" /></div>
+                    <div class="col-md-2"><label class="form-label">ቀን *</label><input class="form-control" type="date" @bind="form.deploymentDate" /><div class="form-text">ዓ.ም፦ @EthiopianCalendar.Format(form.deploymentDate)</div></div>
                     <div class="col-md-2"><label class="form-label">መነሻ ሰዓት</label><input class="form-control" type="text" placeholder="HH:mm" @bind="form.departureTime" /></div>
                     <div class="col-md-2"><label class="form-label">የሥራ አይነት</label>
                         <select class="form-select" @bind="form.dutyType">
@@ -52,7 +52,7 @@ else
                     <div class="col-md-12"><label class="form-label">ማስታወሻ</label><input class="form-control" @bind="form.remarks" /></div>
                 </div>
                 <div class="mt-3 d-flex gap-2">
-                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.driverId) || string.IsNullOrWhiteSpace(form.busId) || string.IsNullOrWhiteSpace(form.deploymentDate))" @onclick="Save">💾 አስቀምጥ</button>
+                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.driverId) || string.IsNullOrWhiteSpace(form.busId) || form.deploymentDate is null)" @onclick="Save">💾 አስቀምጥ</button>
                     <button class="btn btn-outline-secondary btn-sm" @onclick="() => { formOpen = false; ResetForm(); }">ዝጋ</button>
                 </div>
             </div>
@@ -79,7 +79,7 @@ else
                 @foreach (var d in deployments)
                 {
                     <tr>
-                        <td>@d.DeploymentDate</td>
+                        <td>@EthiopianCalendar.FormatDateOnly(d.DeploymentDate)</td>
                         <td><strong>@(d.Driver?.FullName ?? "—")</strong><div class="text-muted small">@(d.Driver?.DriverNumber ?? "")</div></td>
                         <td>@(d.Bus?.Name ?? "—")<div class="text-muted small">@(d.Bus?.PlateNumber ?? "")</div></td>
                         <td>@(d.Destination ?? d.ServiceLocation ?? "—")</td>
@@ -122,7 +122,7 @@ else
     private bool busy;
     private string error = "";
     private string message = "";
-    private (string driverId, string busId, string deploymentDate, string departureTime, string returnTime, string dutyType, string destination, string serviceLocation, string remarks) form = ("", "", "", "", "", "", "", "", "");
+    private (string driverId, string busId, DateTime? deploymentDate, string departureTime, string returnTime, string dutyType, string destination, string serviceLocation, string remarks) form = ("", "", null, "", "", "", "", "", "");
 
     protected override async Task OnInitializedAsync()
     {
@@ -149,7 +149,7 @@ else
 
     private void ResetForm()
     {
-        form = ("", "", "", "", "", "", "", "", "");
+        form = ("", "", null, "", "", "", "", "", "");
         error = ""; message = "";
     }
 
@@ -162,7 +162,7 @@ else
             {
                 driverId = form.driverId,
                 busId = form.busId,
-                deploymentDate = string.IsNullOrWhiteSpace(form.deploymentDate) ? DateOnly.FromDateTime(DateTime.UtcNow) : DateOnly.Parse(form.deploymentDate),
+                deploymentDate = form.deploymentDate.HasValue ? DateOnly.FromDateTime(form.deploymentDate.Value) : DateOnly.FromDateTime(DateTime.UtcNow),
                 departureTime = string.IsNullOrWhiteSpace(form.departureTime) ? null : form.departureTime,
                 returnTime = string.IsNullOrWhiteSpace(form.returnTime) ? null : form.returnTime,
                 dutyType = string.IsNullOrWhiteSpace(form.dutyType) ? null : form.dutyType,
