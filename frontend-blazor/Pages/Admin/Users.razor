@@ -326,7 +326,7 @@ else
 
     private async Task Delete(StaffUser u)
     {
-        var confirmed = await JS.InvokeAsync<bool>("confirm", $"ርግጠኛ ነዎት? {u.FullName} መለያ ቋሚ ስለሚሰረዝ ይህ ማንኛውም ተያያዥ መረጃ ካለው አይሰረዝም — በምትኩ ይታገዳል።");
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"ርግጠኛ ነዎት? {u.FullName} መለያ እና ተያያዥ መረጃዎቹ ቋሚ ስለሚሰረዙ ይህ ተመለስ የሚደረግ አይደለም።");
         if (!confirmed) return;
         var (ok, err, _) = await Api.DeleteUserAsync(u.Id);
         if (ok) { message = "✅ ተጠቃሚው ተሰርዟል"; await Load(); }

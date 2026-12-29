@@ -127,35 +127,48 @@ public class AdminController : ControllerBase
         var user = await _db.Users.FindAsync(new object[] { id }, ct);
         if (user is null) return NotFound(new { message = "User not found." });
 
-        var hasRecords =
-            await _db.Queues.AnyAsync(q => q.PassengerId == id || q.CreatedById == id, ct) ||
-            await _db.Complaints.AnyAsync(c => c.PassengerId == id || c.DriverId == id || c.AssignedToId == id, ct) ||
-            await _db.DriverResponses.AnyAsync(d => d.DriverId == id, ct) ||
-            await _db.ComplaintInvestigations.AnyAsync(i => i.InvestigatorId == id, ct) ||
-            await _db.ComplaintFeedbacks.AnyAsync(f => f.PassengerId == id, ct) ||
-            await _db.Announcements.AnyAsync(a => a.CreatedById == id, ct) ||
-            await _db.PublicBusIdRequests.AnyAsync(r => r.ApprovedById == id || r.RecordOfficerId == id, ct) ||
-            await _db.Accidents.AnyAsync(a => a.InvestigatorId == id, ct) ||
-            await _db.Users.AnyAsync(u => u.AssignedSiteAdminId == id, ct);
+        // Complaints filed by this passenger (children cascade at DB level)
+        var complaintIds = await _db.Complaints.Where(c => c.PassengerId == id)
+            .Select(c => c.Id).ToListAsync(ct);
+        if (complaintIds.Count > 0)
+            await _db.Complaints.Where(c => complaintIds.Contains(c.Id)).ExecuteDeleteAsync(ct);
 
-        if (hasRecords)
+        // Queue entries created by or for this user
+        await _db.Queues.Where(q => q.PassengerId == id || q.CreatedById == id).ExecuteDeleteAsync(ct);
+
+        // Driver responses and feedback authored by this user
+        await _db.DriverResponses.Where(d => d.DriverId == id).ExecuteDeleteAsync(ct);
+        await _db.ComplaintFeedbacks.Where(f => f.PassengerId == id).ExecuteDeleteAsync(ct);
+
+        // Detach user from records owned by others
+        await _db.Complaints.Where(c => c.DriverId == id || c.AssignedToId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.DriverId, (Guid?)null).SetProperty(c => c.AssignedToId, (Guid?)null), ct);
+        await _db.ComplaintInvestigations.Where(i => i.InvestigatorId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.InvestigatorId, (Guid?)null), ct);
+        await _db.ComplaintStatusHistories.Where(h => h.ChangedById == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(h => h.ChangedById, (Guid?)null), ct);
+        await _db.Accidents.Where(a => a.InvestigatorId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.InvestigatorId, (Guid?)null), ct);
+        await _db.PublicBusIdRequests.Where(r => r.ApprovedById == id || r.RecordOfficerId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ApprovedById, (Guid?)null).SetProperty(r => r.RecordOfficerId, (Guid?)null), ct);
+        await _db.Users.Where(u => u.AssignedSiteAdminId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.AssignedSiteAdminId, (Guid?)null), ct);
+
+        // Announcements created by this user (remove their likes/comments first)
+        var announcementIds = await _db.Announcements.Where(a => a.CreatedById == id)
+            .Select(a => a.Id).ToListAsync(ct);
+        if (announcementIds.Count > 0)
         {
-            user.Status = UserStatus.INACTIVE;
-            user.UpdatedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync(ct);
-            return Ok(new { message = "User has related records and was deactivated instead of deleted.", deleted = false });
+            await _db.AnnouncementLikes.Where(l => announcementIds.Contains(l.AnnouncementId)).ExecuteDeleteAsync(ct);
+            await _db.AnnouncementComments.Where(c => announcementIds.Contains(c.AnnouncementId)).ExecuteDeleteAsync(ct);
+            await _db.Announcements.Where(a => announcementIds.Contains(a.Id)).ExecuteDeleteAsync(ct);
         }
 
+        // Personal data
         await _db.Notifications.Where(n => n.UserId == id).ExecuteDeleteAsync(ct);
         await _db.PushSubscriptions.Where(p => p.UserId == id).ExecuteDeleteAsync(ct);
         await _db.AnnouncementLikes.Where(l => l.UserId == id).ExecuteDeleteAsync(ct);
         await _db.AnnouncementComments.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
-        await _db.ComplaintStatusHistories.Where(h => h.ChangedById == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(h => h.ChangedById, (Guid?)null), ct);
-        await _db.ComplaintInvestigations.Where(i => i.InvestigatorId == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(i => i.InvestigatorId, (Guid?)null), ct);
-        await _db.Accidents.Where(a => a.InvestigatorId == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(a => a.InvestigatorId, (Guid?)null), ct);
 
         _db.Users.Remove(user);
         await _db.SaveChangesAsync(ct);
