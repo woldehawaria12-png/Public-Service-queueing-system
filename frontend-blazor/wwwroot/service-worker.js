@@ -1,3 +1,7 @@
+// Required by Chrome/Edge installability criteria: a service worker with a
+// fetch handler. Network-only (no caching) so it works on simple data plans.
+self.addEventListener('fetch', function () { });
+
 self.addEventListener('push', function (event) {
     var data = { title: 'Bus Queue', body: '', url: '/' };
     try {
