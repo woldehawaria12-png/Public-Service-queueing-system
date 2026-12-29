@@ -125,6 +125,8 @@ public class QueuesController : ControllerBase
         if (!open)
             return StatusCode(403, new { message = "Queue registration is currently closed.", nextOpenUtc = nextUtc?.ToString("O"), nextOpenLocal = nextLocal });
 
+        await ExpireOldQueuesAsync(ct);
+
         try
         {
             var result = await _db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
