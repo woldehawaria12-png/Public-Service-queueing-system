@@ -141,7 +141,7 @@ public class AnnouncementsController : ControllerBase
     }
 
     [HttpPost]
-    [RequireRoles("ORG_HEAD", "DRIVER")]
+    [RequireRoles("ORG_HEAD", "DRIVER", "SITE_ADMIN", "TRANSPORT_MANAGER")]
     public async Task<IActionResult> Create([FromForm] CreateAnnouncementRequest dto, CancellationToken ct)
     {
         var title = dto.Title?.Trim() ?? "";

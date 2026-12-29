@@ -124,7 +124,7 @@
     private string error = "";
     private string success = "";
 
-    private bool CanCreate => Auth.HasRole("ORG_HEAD", "DRIVER");
+    private bool CanCreate => Auth.HasRole("ORG_HEAD", "DRIVER", "SITE_ADMIN", "TRANSPORT_MANAGER");
 
     private bool ShowPhoto(string? raw) => !string.IsNullOrEmpty(PhotoUrl(raw));
 
