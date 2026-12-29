@@ -184,8 +184,8 @@ public class TransportController : ControllerBase
     [HttpPost("buses")]
     public async Task<IActionResult> CreateTransportBus([FromBody] TransportBusRequest dto, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.PlateNumber) || string.IsNullOrWhiteSpace(dto.Route))
-            return BadRequest(new { message = "Name, plate number and route are required." });
+        if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.PlateNumber))
+            return BadRequest(new { message = "Name and plate number are required." });
         if (!Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var busType)) busType = BusType.STANDARD;
         var bus = new Bus
         {
@@ -195,7 +195,7 @@ public class TransportController : ControllerBase
             PlateNumber = dto.PlateNumber.Trim(),
             BusType = busType,
             Direction = string.IsNullOrWhiteSpace(dto.Direction) ? null : dto.Direction.Trim().ToUpperInvariant(),
-            Route = dto.Route.Trim(),
+            Route = dto.Route?.Trim() ?? "",
             StartLocation = string.IsNullOrWhiteSpace(dto.StartLocation) ? null : dto.StartLocation.Trim(),
             Destination = string.IsNullOrWhiteSpace(dto.Destination) ? null : dto.Destination.Trim(),
             Capacity = dto.Capacity.GetValueOrDefault() > 0 ? dto.Capacity.Value : 60,

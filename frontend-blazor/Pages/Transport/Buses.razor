@@ -37,7 +37,6 @@ else
                             <option value="STANDARD">መደበኛ</option><option value="MINIBUS">ሚኒባስ</option><option value="COACH">ኮች</option><option value="OTHER">ሌላ</option>
                         </select></div>
                     <div class="col-md-2"><label class="form-label">አቅም</label><input class="form-control" type="number" @bind="form.capacity" /></div>
-                    <div class="col-md-3"><label class="form-label">መንገድ *</label><input class="form-control" @bind="form.route" /></div>
                     <div class="col-md-3"><label class="form-label">የመነሻ ቦታ</label><input class="form-control" @bind="form.startLocation" placeholder="ምሳሌ፦ አዲስ አበባ" /></div>
                     <div class="col-md-3"><label class="form-label">መድረሻ</label><input class="form-control" @bind="form.destination" placeholder="ምሳሌ፦ ባህር ዳር" /></div>
                     <div class="col-md-3"><label class="form-label">ሾፌር</label>
@@ -45,16 +44,12 @@ else
                             <option value="">— ምረጥ —</option>
                             @foreach (var d in drivers) { <option value="@d.Id">@d.FullName (@d.DriverNumber)</option> }
                         </select></div>
-                    <div class="col-md-2"><label class="form-label">ሞዴል</label><input class="form-control" @bind="form.model" /></div>
-                    <div class="col-md-2"><label class="form-label">አምራች</label><input class="form-control" @bind="form.manufacturer" /></div>
-                    <div class="col-md-2"><label class="form-label">የምርት ዓመት</label><input class="form-control" type="number" @bind="form.manufacturingYear" /></div>
                     <div class="col-md-3"><label class="form-label">የነዳጅ አይነት</label>
                         <select class="form-select" @bind="form.fuelType">
                             <option value="">—</option><option value="DIESEL">ዲዜል</option><option value="PETROL">ፔትሮል</option><option value="ELECTRIC">ኤሌክትሪክ</option><option value="HYBRID">ሃይብሪድ</option>
                         </select></div>
                     <div class="col-md-3"><label class="form-label">የኢንሹራንስ ጊዜያት</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.insuranceExpiryDate" /></div>
                     <div class="col-md-3"><label class="form-label">የቴክኒክ መርመራ ቀን</label><input class="form-control" type="text" placeholder="YYYY-MM-DD" @bind="form.inspectionDate" /></div>
-                    <div class="col-md-3"><label class="form-label">የአሁኑ ማይለጅ</label><input class="form-control" type="number" @bind="form.currentMileage" /></div>
                     @if (editingId is not null)
                     {
                         <div class="col-md-3"><label class="form-label">የአሰራር ሁኔታ</label>
@@ -64,7 +59,7 @@ else
                     }
                 </div>
                 <div class="mt-3 d-flex gap-2">
-                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.plateNumber) || string.IsNullOrWhiteSpace(form.route))" @onclick="Save">💾 አስቀምጥ</button>
+                    <button class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(form.name) || string.IsNullOrWhiteSpace(form.plateNumber))" @onclick="Save">💾 አስቀምጥ</button>
                     <button class="btn btn-outline-secondary btn-sm" @onclick="() => { formOpen = false; ResetForm(); }">ዝጋ</button>
                 </div>
             </div>
@@ -91,9 +86,9 @@ else
                 @foreach (var b in FilteredBuses)
                 {
                     <tr>
-                        <td><strong>@b.Name</strong><div class="text-muted small">@(b.Model ?? "") @(b.ManufacturingYear?.ToString() ?? "")</div>@if (!string.IsNullOrEmpty(b.DriverFullName)) { <div class="text-muted small">🧑‍✈️ @b.DriverFullName</div> }</td>
+                        <td><strong>@b.Name</strong>@if (!string.IsNullOrEmpty(b.DriverFullName)) { <div class="text-muted small">🧑‍✈️ @b.DriverFullName</div> }</td>
                         <td><code>@b.PlateNumber</code></td>
-                        <td>@b.Route@if (!string.IsNullOrEmpty(b.StartLocation) || !string.IsNullOrEmpty(b.Destination)) { <div class="text-muted small">@(b.StartLocation ?? "—") → @(b.Destination ?? "—")</div> }</td>
+                        <td>@(string.IsNullOrEmpty(b.StartLocation) && string.IsNullOrEmpty(b.Destination) ? "—" : $"{b.StartLocation ?? "—"} → {b.Destination ?? "—"}")</td>
                         <td>@BusTypeLabel(b.BusType)</td>
                         <td>@b.Capacity</td>
                         <td><span class="badge @BusBadge(b.OperationalStatus)">@BusStatusLabel(b.OperationalStatus ?? "AVAILABLE")</span></td>
@@ -123,7 +118,7 @@ else
     private string? editingId;
     private string error = "";
     private string message = "";
-    private (string name, string sideNumber, string plateNumber, string route, string startLocation, string destination, int capacity, string busType, string model, string manufacturer, int? manufacturingYear, string fuelType, string insuranceExpiryDate, string inspectionDate, int? currentMileage, string operationalStatus) form = ("", "", "", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
+    private (string name, string sideNumber, string plateNumber, string startLocation, string destination, int capacity, string busType, string fuelType, string insuranceExpiryDate, string inspectionDate, string operationalStatus) form = ("", "", "", "", "", 60, "STANDARD", "", "", "", "AVAILABLE");
 
     private List<Bus> FilteredBuses => string.IsNullOrWhiteSpace(search) && string.IsNullOrWhiteSpace(statusFilter)
         ? buses
@@ -145,7 +140,7 @@ else
     private void Edit(Bus b)
     {
         editingId = b.Id;
-        form = (b.Name, b.SideNumber, b.PlateNumber, b.Route, b.StartLocation ?? "", b.Destination ?? "", b.Capacity, b.BusType, b.Model ?? "", b.Manufacturer ?? "", b.ManufacturingYear, b.FuelType ?? "", b.InsuranceExpiryDate ?? "", b.InspectionDate ?? "", b.CurrentMileage, b.OperationalStatus ?? "AVAILABLE");
+        form = (b.Name, b.SideNumber, b.PlateNumber, b.StartLocation ?? "", b.Destination ?? "", b.Capacity, b.BusType, b.FuelType ?? "", b.InsuranceExpiryDate ?? "", b.InspectionDate ?? "", b.OperationalStatus ?? "AVAILABLE");
         selectedDriverId = drivers.FirstOrDefault(d => d.FullName == b.DriverFullName)?.Id ?? "";
         formOpen = true; error = ""; message = "";
     }
@@ -154,7 +149,7 @@ else
     {
         editingId = null;
         selectedDriverId = "";
-        form = ("", "", "", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
+        form = ("", "", "", "", "", 60, "STANDARD", "", "", "", "AVAILABLE");
         error = ""; message = "";
     }
 
@@ -168,20 +163,15 @@ else
                 name = form.name,
                 sideNumber = string.IsNullOrWhiteSpace(form.sideNumber) ? null : form.sideNumber,
                 plateNumber = form.plateNumber,
-                route = form.route,
                 startLocation = string.IsNullOrWhiteSpace(form.startLocation) ? null : form.startLocation,
                 destination = string.IsNullOrWhiteSpace(form.destination) ? null : form.destination,
                 capacity = form.capacity,
                 busType = form.busType,
                 driverFullName = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.FullName,
                 driverPhone = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.Phone,
-                model = string.IsNullOrWhiteSpace(form.model) ? null : form.model,
-                manufacturer = string.IsNullOrWhiteSpace(form.manufacturer) ? null : form.manufacturer,
-                manufacturingYear = form.manufacturingYear,
                 fuelType = string.IsNullOrWhiteSpace(form.fuelType) ? null : form.fuelType,
                 insuranceExpiryDate = string.IsNullOrWhiteSpace(form.insuranceExpiryDate) ? (DateOnly?)null : DateOnly.Parse(form.insuranceExpiryDate),
                 inspectionDate = string.IsNullOrWhiteSpace(form.inspectionDate) ? (DateOnly?)null : DateOnly.Parse(form.inspectionDate),
-                currentMileage = form.currentMileage,
                 operationalStatus = editingId is null ? null : form.operationalStatus
             };
             var (ok, err, _) = editingId is null
