@@ -71,7 +71,7 @@ else
                     <th>ወንበር ቁጥር</th>
                     <th>ስም</th>
                     <th>አውቶቡስ</th>
-                    <th>የቆረጠበት ሰዓት</th>
+                    <th>Public ID</th>
                     <th>የተፈጠረበት ሰዓት</th>
                     <th>ሁኔታ</th>
                     <th></th>
@@ -101,7 +101,7 @@ else
                             </div>
                         </td>
                         <td>🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted d-block">(@q.Bus?.Route)</small></td>
-                        <td><b>@WaitingTime(q)</b></td>
+                        <td><code title="@q.Id">@q.Id[..Math.Min(8, q.Id.Length)]</code></td>
                         <td>@FormatTime(q.CreatedAt)</td>
                         <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
                         <td>
