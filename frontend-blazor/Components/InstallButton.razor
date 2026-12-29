@@ -29,6 +29,18 @@
                 <button class="fb-install-hint-close" @onclick="() => showIOSHint = false">✕</button>
             </div>
         }
+        @if (showManualHint)
+        {
+            <div class="fb-install-hint">
+                <strong>📲 ለ Android / ሌሎች ስልኮች:</strong>
+                <ol>
+                    <li>የ <b>⋮</b> (ሦስት ነጥብ) ምናሌ ይክፈቱ</li>
+                    <li><b>Add to Home screen</b> ወይም <b>Install app</b> ይምረጡ</li>
+                    <li><b>Install</b> ይጫኑ — መተግበሪያው ይጫናል</li>
+                </ol>
+                <button class="fb-install-hint-close" @onclick="() => showManualHint = false">✕</button>
+            </div>
+        }
     </div>
 }
 
@@ -38,6 +50,7 @@
     private bool hidden;
     private bool busy;
     private bool showIOSHint;
+    private bool showManualHint;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -68,6 +81,8 @@
                 var isIOS = await JS.InvokeAsync<bool>("pwaInstall.isIOS");
                 if (isIOS)
                     showIOSHint = !showIOSHint;
+                else
+                    showManualHint = !showManualHint;
             }
         }
         catch { }
