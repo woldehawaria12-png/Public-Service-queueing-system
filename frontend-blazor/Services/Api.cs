@@ -281,6 +281,14 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<(bool Ok, string Error)> CancelQueueAsync(string queueId, string passengerId)
+    {
+        var req = Req(HttpMethod.Post, $"queues/{queueId}/cancel");
+        req.Content = JsonContent.Create(new { passengerId });
+        var (ok, err, _) = await SendAsync<object>(req);
+        return (ok, err);
+    }
+
     public async Task<(bool Ok, string Error)> ConfirmBoardAsync(string queueId, string passengerId)
     {
         var req = Req(HttpMethod.Post, $"queues/{queueId}/confirm-board");

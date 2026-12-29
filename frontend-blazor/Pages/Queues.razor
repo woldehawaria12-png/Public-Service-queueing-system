@@ -107,8 +107,14 @@ else
                         <td>
                             @if (IsOwnWaiting(q))
                             {
-                                <button class="btn btn-sm btn-success" @onclick:stopPropagation="true" @onclick="() => RequestBoard(q)" disabled="@boardBusy">
+                                <button class="btn btn-sm btn-success me-1" @onclick:stopPropagation="true" @onclick="() => RequestBoard(q)" disabled="@boardBusy">
                                     @(boardBusy ? "…" : "ሳፍር")
+                                </button>
+                            }
+                            @if (IsOwnCancellable(q))
+                            {
+                                <button class="btn btn-sm btn-outline-danger" @onclick:stopPropagation="true" @onclick="() => RemoveQueue(q)" disabled="@boardBusy">
+                                    አስወግድ
                                 </button>
                             }
                         </td>
@@ -130,6 +136,7 @@ else
     private bool boardBusy;
     private RegistrationWindow? window;
     private int windowTicks;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
 
     protected override async Task OnInitializedAsync()
     {
@@ -157,6 +164,23 @@ else
 
     private bool IsOwnWaiting(QueueEntry q) =>
         Auth.Current is not null && q.PassengerId == Auth.Current.User.Id && q.Status == "WAITING";
+
+    private bool IsOwnCancellable(QueueEntry q) =>
+        Auth.Current is not null && q.PassengerId == Auth.Current.User.Id && (q.Status == "WAITING" || q.Status == "BOARDING");
+
+    private async Task RemoveQueue(QueueEntry q)
+    {
+        if (Auth.Current is null || boardBusy) return;
+        if (!await JS.InvokeAsync<bool>("confirm", "ይህንን ወረፋ ማስወገድ ይፈልጋሉ?")) return;
+        boardBusy = true;
+        try
+        {
+            var (ok, err) = await Api.CancelQueueAsync(q.Id, Auth.Current.User.Id);
+            if (ok) await Load();
+            else error = err;
+        }
+        finally { boardBusy = false; }
+    }
 
     private async Task RequestBoard(QueueEntry q)
     {
