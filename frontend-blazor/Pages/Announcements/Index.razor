@@ -73,13 +73,14 @@
         @foreach (var a in announcements)
         {
             <div class="ann-item @(expandedId == a.Id ? "ann-item-open" : "")">
-                <div class="ann-item-head">
-                    <b>@a.Title</b>
-                    <div class="ann-item-meta">
-                        <span class="ann-badge">✅ የታተመ</span>
-                        <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
+                <div class="ann-author">
+                    <div class="ann-avatar">@Initial(a.CreatedByName)</div>
+                    <div class="ann-author-info">
+                        <b>@(a.CreatedByName ?? "አስተዳዳሪ")</b>
+                        <small>@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)] · ✅ የታተመ</small>
                     </div>
                 </div>
+                <div class="ann-item-title">@a.Title</div>
                 @if (ShowPhoto(a.PhotoUrl))
                 {
                     <div class="ann-photo-wrap">
@@ -93,12 +94,12 @@
                         <div class="ann-more">@(expandedId == a.Id ? "▲ አሰብ" : "▼ ተጨማሪ አሳይ")</div>
                     }
                 </div>
-                <div class="ann-item-actions">
-                    <button class="btn btn-sm @(a.LikedByMe ? "btn-primary" : "btn-outline-primary")" @onclick="() => ToggleLike(a)" disabled="@likeBusy">
-                        @(a.LikedByMe ? "❤️" : "🤍") @a.LikeCount
+                <div class="ann-toolbar">
+                    <button class="ann-tool-btn @(a.LikedByMe ? "ann-tool-liked" : "")" @onclick="() => ToggleLike(a)" disabled="@likeBusy">
+                        @(a.LikedByMe ? "❤️" : "🤍") ድጋፍ · @a.LikeCount
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleComments(a)">
-                        💬 @a.CommentCount
+                    <button class="ann-tool-btn" @onclick="() => ToggleComments(a)">
+                        💬 አስተያየት · @a.CommentCount
                     </button>
                 </div>
                 @if (commentsOpenId == a.Id)
@@ -172,6 +173,12 @@
     private double zoomLevel = 1;
 
     private bool CanCreate => Auth.HasRole("ORG_HEAD", "DRIVER", "SITE_ADMIN", "TRANSPORT_MANAGER");
+
+    private string Initial(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "📢";
+        return name.Trim()[0].ToString().ToUpperInvariant();
+    }
 
     private bool ShowPhoto(string? raw) => !string.IsNullOrEmpty(PhotoUrl(raw));
 

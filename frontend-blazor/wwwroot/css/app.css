@@ -810,41 +810,54 @@ code {
     box-shadow: 0 0 0 2px rgba(24,119,242,0.18);
 }
 
-.ann-item-head {
+.ann-author {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.5rem;
-    margin-bottom: 0.4rem;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.5rem;
 }
 
-.ann-item-head b {
-    color: #1c2b3a;
-    font-size: 1.25rem;
+.ann-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1877f2;
+    color: #fff;
     font-weight: 700;
-    line-height: 1.3;
-}
-
-.ann-item-meta {
+    font-size: 1rem;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
-.ann-badge {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #2e7d32;
-    background: #e8f5e9;
-    border-radius: 10px;
-    padding: 1px 8px;
+.ann-author-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    min-width: 0;
 }
 
-.ann-item-meta small {
-    font-size: 0.78rem;
+.ann-author-info b {
+    color: #1c2b3a;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ann-author-info small {
+    font-size: 0.75rem;
     color: #65676b;
+}
+
+.ann-item-title {
+    color: #1c2b3a;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 0.35rem;
 }
 
 .ann-item-body {
@@ -910,17 +923,38 @@ code {
     gap: 0.9rem;
 }
 
-.ann-item-actions {
+.ann-toolbar {
     display: flex;
-    gap: 0.5rem;
+    border-top: 1px solid #e4e6eb;
     margin-top: 0.6rem;
+    padding-top: 0.35rem;
 }
 
-.ann-item-actions .btn {
+.ann-tool-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #65676b;
     font-size: 0.88rem;
     font-weight: 600;
-    border-radius: 18px;
-    padding: 0.35rem 0.9rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ann-tool-btn:hover {
+    background: #f0f2f5;
+    color: #1c2b3a;
+}
+
+.ann-tool-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.ann-tool-liked {
+    color: #1877f2;
 }
 
 .ann-comments {
@@ -2336,5 +2370,5 @@ small, .small { font-size: 0.82rem; }
     .ann-page-header h1 { font-size: 1.35rem; }
     .ann-stats { flex-direction: column; }
     .ann-item { padding: 0.85rem; }
-    .ann-item-head b { font-size: 1.1rem; }
+    .ann-item-title { font-size: 1.05rem; }
 }
