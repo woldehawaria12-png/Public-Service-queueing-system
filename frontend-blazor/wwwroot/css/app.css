@@ -1420,9 +1420,9 @@ a {
     }
 
     .fb-user .fb-avatar {
-        width: 30px;
-        height: 30px;
-        font-size: 0.75rem;
+        width: 26px;
+        height: 26px;
+        font-size: 0.7rem;
     }
 
     .fb-user .fb-avatar-lg {
@@ -1451,6 +1451,12 @@ a {
         font-size: 1.05rem;
         min-width: 38px;
         padding: 0 6px;
+    }
+
+    .fb-user .fb-avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 0.65rem;
     }
 }
 
