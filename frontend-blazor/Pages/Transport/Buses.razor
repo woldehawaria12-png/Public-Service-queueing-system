@@ -126,7 +126,7 @@ else
     private string? editingId;
     private string error = "";
     private string message = "";
-    private (string name, string sideNumber, string plateNumber, string startLocation, string destination, int capacity, string direction, string busType, string fuelType, string insuranceExpiryDate, string inspectionDate, string operationalStatus) form = ("", "", "", "", "", 60, "", "STANDARD", "", "", "", "AVAILABLE");
+    private (string name, string sideNumber, string plateNumber, string startLocation, string destination, int capacity, string direction, string busType, string fuelType, DateTime? insuranceExpiryDate, DateTime? inspectionDate, string operationalStatus) form = ("", "", "", "", "", 60, "", "STANDARD", "", null, null, "AVAILABLE");
 
     private List<Bus> FilteredBuses => string.IsNullOrWhiteSpace(search) && string.IsNullOrWhiteSpace(statusFilter)
         ? buses
@@ -148,7 +148,7 @@ else
     private void Edit(Bus b)
     {
         editingId = b.Id;
-        form = (b.Name, b.SideNumber, b.PlateNumber, b.StartLocation ?? "", b.Destination ?? "", b.Capacity, b.Direction ?? "", b.BusType, b.FuelType ?? "", b.InsuranceExpiryDate ?? "", b.InspectionDate ?? "", b.OperationalStatus ?? "AVAILABLE");
+        form = (b.Name, b.SideNumber, b.PlateNumber, b.StartLocation ?? "", b.Destination ?? "", b.Capacity, b.Direction ?? "", b.BusType, b.FuelType ?? "", ParseDate(b.InsuranceExpiryDate), ParseDate(b.InspectionDate), b.OperationalStatus ?? "AVAILABLE");
         selectedDriverId = drivers.FirstOrDefault(d => d.FullName == b.DriverFullName)?.Id ?? "";
         formOpen = true; error = ""; message = "";
     }
@@ -157,7 +157,7 @@ else
     {
         editingId = null;
         selectedDriverId = "";
-        form = ("", "", "", "", "", 60, "", "STANDARD", "", "", "", "AVAILABLE");
+        form = ("", "", "", "", "", 60, "", "STANDARD", "", null, null, "AVAILABLE");
         error = ""; message = "";
     }
 
@@ -179,8 +179,8 @@ else
                 driverFullName = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.FullName,
                 driverPhone = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.Phone,
                 fuelType = string.IsNullOrWhiteSpace(form.fuelType) ? null : form.fuelType,
-                insuranceExpiryDate = string.IsNullOrWhiteSpace(form.insuranceExpiryDate) ? (DateOnly?)null : DateOnly.Parse(form.insuranceExpiryDate),
-                inspectionDate = string.IsNullOrWhiteSpace(form.inspectionDate) ? (DateOnly?)null : DateOnly.Parse(form.inspectionDate),
+                insuranceExpiryDate = form.insuranceExpiryDate.HasValue ? DateOnly.FromDateTime(form.insuranceExpiryDate.Value) : (DateOnly?)null,
+                inspectionDate = form.inspectionDate.HasValue ? DateOnly.FromDateTime(form.inspectionDate.Value) : (DateOnly?)null,
                 operationalStatus = editingId is null ? null : form.operationalStatus
             };
             var (ok, err, _) = editingId is null
@@ -213,6 +213,8 @@ else
         "ACCIDENT_DAMAGED" => "bg-danger",
         _ => "bg-secondary"
     };
+
+    private static DateTime? ParseDate(string? s) => DateTime.TryParse(s, out var d) ? d : null;
 
     private static string DirectionLabel(string? d) => (d ?? "").ToUpperInvariant() switch
     {
