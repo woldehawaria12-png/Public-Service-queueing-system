@@ -16,9 +16,13 @@ public class OrgHeadBusesController : ControllerBase
     private readonly AppDbContext _db;
     public OrgHeadBusesController(AppDbContext db) => _db = db;
 
+    private AuthUser? AuthUser => CurrentUser.From(HttpContext);
+    private bool IsSuperAdmin => AuthUser?.Role == "SUPER_ADMIN";
+
     [HttpGet]
     public async Task<IActionResult> ListBuses(CancellationToken ct)
     {
+        if (IsSuperAdmin) return Forbid();
         var buses = await _db.Buses.OrderBy(b => b.SideNumber).ToListAsync(ct);
         return Ok(buses);
     }
@@ -26,6 +30,7 @@ public class OrgHeadBusesController : ControllerBase
     [HttpGet("drivers")]
     public async Task<IActionResult> ListDrivers(CancellationToken ct)
     {
+        if (IsSuperAdmin) return Forbid();
         var drivers = await _db.Drivers
             .Where(d => d.Status == DriverStatus.ACTIVE || d.Status == DriverStatus.ON_DUTY)
             .OrderBy(d => d.FullName)
@@ -37,6 +42,7 @@ public class OrgHeadBusesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateBus([FromBody] CreateBusRequest dto, CancellationToken ct)
     {
+        if (IsSuperAdmin) return Forbid();
         if (!Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var busType))
             busType = BusType.STANDARD;
         var bus = new Bus
@@ -63,6 +69,7 @@ public class OrgHeadBusesController : ControllerBase
     [HttpPatch("{id}")]
     public async Task<IActionResult> UpdateBus(Guid id, [FromBody] UpdateBusRequest dto, CancellationToken ct)
     {
+        if (IsSuperAdmin) return Forbid();
         var bus = await _db.Buses.FindAsync(new object[] { id }, ct);
         if (bus is null) return NotFound(new { message = "Bus not found." });
         if (dto.Name is not null) bus.Name = dto.Name.Trim();
