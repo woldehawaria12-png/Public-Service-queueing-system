@@ -72,6 +72,7 @@ else
                     <th>ስም</th>
                     <th>አውቶቡስ</th>
                     <th>የቆረጠበት ሰዓት</th>
+                    <th>የተፈጠረበት ሰዓት</th>
                     <th>ሁኔታ</th>
                     <th></th>
                 </tr>
@@ -101,6 +102,7 @@ else
                         </td>
                         <td>🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted d-block">(@q.Bus?.Route)</small></td>
                         <td><b>@WaitingTime(q)</b></td>
+                        <td>@FormatTime(q.CreatedAt)</td>
                         <td><span class="badge @StatusBadge(q.Status)">@StatusLabel(q.Status)</span></td>
                         <td>
                             @if (IsOwnWaiting(q))
