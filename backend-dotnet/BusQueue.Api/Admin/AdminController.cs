@@ -126,10 +126,40 @@ public class AdminController : ControllerBase
     {
         var user = await _db.Users.FindAsync(new object[] { id }, ct);
         if (user is null) return NotFound(new { message = "User not found." });
-        user.Status = UserStatus.INACTIVE;
-        user.UpdatedAt = DateTime.UtcNow;
+
+        var hasRecords =
+            await _db.Queues.AnyAsync(q => q.PassengerId == id || q.CreatedById == id, ct) ||
+            await _db.Complaints.AnyAsync(c => c.PassengerId == id || c.DriverId == id || c.AssignedToId == id, ct) ||
+            await _db.DriverResponses.AnyAsync(d => d.DriverId == id, ct) ||
+            await _db.ComplaintInvestigations.AnyAsync(i => i.InvestigatorId == id, ct) ||
+            await _db.ComplaintFeedbacks.AnyAsync(f => f.PassengerId == id, ct) ||
+            await _db.Announcements.AnyAsync(a => a.CreatedById == id, ct) ||
+            await _db.PublicBusIdRequests.AnyAsync(r => r.ApprovedById == id || r.RecordOfficerId == id, ct) ||
+            await _db.Accidents.AnyAsync(a => a.InvestigatorId == id, ct) ||
+            await _db.Users.AnyAsync(u => u.AssignedSiteAdminId == id, ct);
+
+        if (hasRecords)
+        {
+            user.Status = UserStatus.INACTIVE;
+            user.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync(ct);
+            return Ok(new { message = "User has related records and was deactivated instead of deleted.", deleted = false });
+        }
+
+        await _db.Notifications.Where(n => n.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.PushSubscriptions.Where(p => p.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.AnnouncementLikes.Where(l => l.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.AnnouncementComments.Where(c => c.UserId == id).ExecuteDeleteAsync(ct);
+        await _db.ComplaintStatusHistories.Where(h => h.ChangedById == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(h => h.ChangedById, (Guid?)null), ct);
+        await _db.ComplaintInvestigations.Where(i => i.InvestigatorId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(i => i.InvestigatorId, (Guid?)null), ct);
+        await _db.Accidents.Where(a => a.InvestigatorId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.InvestigatorId, (Guid?)null), ct);
+
+        _db.Users.Remove(user);
         await _db.SaveChangesAsync(ct);
-        return Ok(new { message = "User deactivated." });
+        return Ok(new { message = "User deleted.", deleted = true });
     }
 
 }
