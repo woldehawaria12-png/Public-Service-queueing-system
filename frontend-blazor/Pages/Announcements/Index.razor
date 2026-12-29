@@ -27,14 +27,14 @@
                 <div class="mb-2">
                     <textarea class="form-control" rows="3" @bind="message" placeholder="መልዕክት *" maxlength="1000"></textarea>
                 </div>
-                <div class="ann-photo-box mb-2" @ondragover:preventDefault @ondrop="OnPhotoDropped" @ondragenter="() => dragOver = true" @ondragleave="() => dragOver = false">
+                <div class="ann-photo-box mb-2">
                     <InputFile class="ann-photo-input" id="ann-photo-input" accept="image/*" OnChange="OnPhotoSelected" />
                     @if (photoPreview is null)
                     {
-                        <label class="ann-photo-drop @(dragOver ? "ann-photo-drop-active" : "")" for="ann-photo-input">
+                        <label class="ann-photo-drop" for="ann-photo-input">
                             <span class="ann-photo-icon">📷</span>
                             <span class="ann-photo-drop-text">ፎቶ ጨምር</span>
-                            <small>ወይም እዚህ ይጎትቱ</small>
+                            <small>ለመምረጥ ይጫኑ</small>
                         </label>
                     }
                     else
@@ -130,7 +130,6 @@
     private string message = "";
     private IBrowserFile? photo;
     private string? photoPreview;
-    private bool dragOver;
     private bool busy;
     private bool formOpen;
     private string error = "";
@@ -228,13 +227,6 @@
     }
 
     private void OnPhotoSelected(InputFileChangeEventArgs e) => SetPhoto(e.File);
-
-    private void OnPhotoDropped(DragEventArgs e)
-    {
-        var file = e.DataTransfer?.Files?.FirstOrDefault();
-        if (file is not null) SetPhoto(file);
-        dragOver = false;
-    }
 
     private void SetPhoto(IBrowserFile? file)
     {
