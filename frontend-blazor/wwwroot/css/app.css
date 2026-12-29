@@ -1883,6 +1883,73 @@ a {
     display: block;
 }
 
+/* ===== Facebook-style photo upload ===== */
+.ann-photo-box { position: relative; }
+.ann-photo-input { display: none; }
+.ann-photo-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 26px 16px;
+    border: 2px dashed #ccd0d5;
+    border-radius: 12px;
+    background: #f6f9fc;
+    cursor: pointer;
+    color: #65676b;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    text-align: center;
+}
+.ann-photo-drop:hover, .ann-photo-drop-active {
+    border-color: #1877f2;
+    background: #eef4ff;
+    color: #1877f2;
+}
+.ann-photo-icon { font-size: 1.9rem; line-height: 1; }
+.ann-photo-drop-text { font-weight: 600; font-size: 0.95rem; }
+.ann-photo-drop small { font-size: 0.75rem; color: #8a8d91; }
+.ann-photo-drop:hover small, .ann-photo-drop-active small { color: #1877f2; }
+.ann-photo-preview-wrap { position: relative; }
+.ann-photo-preview-lg {
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    border: 1px solid #e4e6eb;
+}
+.ann-photo-remove {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ann-photo-remove:hover { background: rgba(0,0,0,0.75); }
+.ann-photo-change {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(255,255,255,0.92);
+    color: #1877f2;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
 /* ===== Blue + Green theme ===== */
 a, .btn-link { color: #43a047; }
 .btn-outline-primary { color: #43a047; border-color: #66bb6a; }

@@ -27,12 +27,23 @@
                 <div class="mb-2">
                     <textarea class="form-control" rows="3" @bind="message" placeholder="መልዕክት *" maxlength="1000"></textarea>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label small mb-1">ስዕል (አማራጭ)</label>
-                    <InputFile class="form-control" accept="image/*" OnChange="OnPhotoSelected" />
-                    @if (photoPreview is not null)
+                <div class="ann-photo-box mb-2" @ondragover:preventDefault @ondrop="OnPhotoDropped" @ondragenter="() => dragOver = true" @ondragleave="() => dragOver = false">
+                    <InputFile class="ann-photo-input" id="ann-photo-input" accept="image/*" OnChange="OnPhotoSelected" />
+                    @if (photoPreview is null)
                     {
-                        <img src="@photoPreview" class="ann-photo-preview" alt="preview" />
+                        <label class="ann-photo-drop @(dragOver ? "ann-photo-drop-active" : "")" for="ann-photo-input">
+                            <span class="ann-photo-icon">📷</span>
+                            <span class="ann-photo-drop-text">ፎቶ ጨምር</span>
+                            <small>ወይም እዚህ ይጎትቱ</small>
+                        </label>
+                    }
+                    else
+                    {
+                        <div class="ann-photo-preview-wrap">
+                            <img src="@photoPreview" class="ann-photo-preview-lg" alt="preview" />
+                            <button type="button" class="ann-photo-remove" @onclick="RemovePhoto" title="አስወግድ">✕</button>
+                            <label class="ann-photo-change" for="ann-photo-input">🔄 ቀይር</label>
+                        </div>
                     }
                 </div>
                 <button class="btn btn-primary" disabled="@(busy || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(message))" @onclick="Create">
@@ -119,6 +130,7 @@
     private string message = "";
     private IBrowserFile? photo;
     private string? photoPreview;
+    private bool dragOver;
     private bool busy;
     private bool formOpen;
     private string error = "";
@@ -215,9 +227,18 @@
         finally { commentBusy = false; }
     }
 
-    private void OnPhotoSelected(InputFileChangeEventArgs e)
+    private void OnPhotoSelected(InputFileChangeEventArgs e) => SetPhoto(e.File);
+
+    private void OnPhotoDropped(DragEventArgs e)
     {
-        photo = e.File;
+        var file = e.DataTransfer?.Files?.FirstOrDefault();
+        if (file is not null) SetPhoto(file);
+        dragOver = false;
+    }
+
+    private void SetPhoto(IBrowserFile? file)
+    {
+        photo = file;
         photoPreview = null;
         if (photo is not null && photo.Size <= 5 * 1024 * 1024)
         {
@@ -226,6 +247,12 @@
             stream.CopyTo(ms);
             photoPreview = $"data:{photo.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
         }
+    }
+
+    private void RemovePhoto()
+    {
+        photo = null;
+        photoPreview = null;
     }
 
     private async Task Create()
