@@ -174,7 +174,7 @@ public class AnnouncementsController : ControllerBase
             .Select(u => u.Id)
             .ToListAsync(ct);
         if (passengerIds.Count > 0)
-            await _notifications.NotifyManyAsync(passengerIds, $"📢 {title}", message, "/", ct);
+            await _notifications.NotifyManyAsync(passengerIds, $"📢 {title}", message, $"/announcements?id={announcement.Id}", ct);
 
         return Ok(new { announcement.Id, announcement.Title, announcement.Message, announcement.PhotoUrl, announcement.CreatedAt });
     }

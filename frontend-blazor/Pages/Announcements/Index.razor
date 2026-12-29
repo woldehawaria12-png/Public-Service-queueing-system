@@ -1,6 +1,7 @@
 @page "/announcements"
 @inject Api Api
 @inject AuthState Auth
+@inject NavigationManager Nav
 
 <PageTitle>ማስታወቂያዎች</PageTitle>
 
@@ -56,7 +57,7 @@
     <div class="ann-list-page">
         @foreach (var a in announcements)
         {
-            <div class="ann-item">
+            <div class="ann-item @(expandedId == a.Id ? "ann-item-open" : "")">
                 <div class="ann-item-head">
                     <b>@a.Title</b>
                     <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
@@ -168,6 +169,13 @@
     protected override async Task OnInitializedAsync()
     {
         announcements = await Api.GetAnnouncementsAsync();
+        var uri = new Uri(Nav.Uri);
+        var id = System.Web.HttpUtility.ParseQueryString(uri.Query).Get("id");
+        if (!string.IsNullOrEmpty(id))
+        {
+            expandedId = id;
+            commentsOpenId = "";
+        }
     }
 
     private async Task ToggleLike(Announcement a)
