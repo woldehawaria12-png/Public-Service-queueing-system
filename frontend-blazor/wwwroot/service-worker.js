@@ -1,3 +1,8 @@
+// Activate immediately so the fetch handler takes effect on next visit
+// (otherwise the old worker keeps controlling the page until all tabs close).
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (event) { event.waitUntil(self.clients.claim()); });
+
 // Required by Chrome/Edge installability criteria: a service worker with a
 // fetch handler. Network-only (no caching) so it works on simple data plans.
 self.addEventListener('fetch', function () { });
