@@ -16,7 +16,7 @@ else
             <h1 class="tm-title">📋 ሾፌር ምደባ አስተዳደር</h1>
             <p class="tm-subtitle">ሾፌሮችን ከአውቶቡሶች ጋር ያዛምዱ እና ይከታተሉ</p>
         </div>
-        <button class="btn btn-primary btn-sm" @onclick="() => { formOpen = !formOpen; if (!formOpen) ResetForm(); }">
+        <button class="btn btn-primary btn-sm" @onclick="ToggleForm">
             @(formOpen ? "✕ ዝጋ" : "➕ አዲስ ምደባ")
         </button>
     </div>
@@ -32,6 +32,7 @@ else
                     <div class="col-md-3"><label class="form-label">ሾፌር *</label>
                         <select class="form-select" @bind="form.driverId">
                             <option value="">— ምረጥ —</option>
+                            @if (drivers.Count == 0) { <option value="">— ሾፌር የለም፣ መጀመሪያ ይመዝግቡ —</option> }
                             @foreach (var d in drivers) { <option value="@d.Id">@d.FullName (@d.DriverNumber)</option> }
                         </select></div>
                     <div class="col-md-3"><label class="form-label">አውቶቡስ *</label>
@@ -125,9 +126,18 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        drivers = await Api.GetTransportDriversAsync();
+        await LoadDrivers();
         buses = await Api.GetTransportBusesAsync();
         await Load();
+    }
+
+    private async Task LoadDrivers() => drivers = await Api.GetTransportDriversAsync();
+
+    private async Task ToggleForm()
+    {
+        formOpen = !formOpen;
+        if (formOpen) await LoadDrivers();
+        else ResetForm();
     }
 
     private async Task Load()
