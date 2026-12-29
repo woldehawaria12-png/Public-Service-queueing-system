@@ -16,6 +16,21 @@
         }
     </div>
 
+    <div class="ann-stats">
+        <div class="ann-stat">
+            <span class="ann-stat-num">@announcements.Count</span>
+            <span class="ann-stat-label">ማስታወቂያዎች</span>
+        </div>
+        <div class="ann-stat">
+            <span class="ann-stat-num">@announcements.Sum(a => a.LikeCount)</span>
+            <span class="ann-stat-label">❤️ ድጋፎች</span>
+        </div>
+        <div class="ann-stat">
+            <span class="ann-stat-num">@announcements.Sum(a => a.CommentCount)</span>
+            <span class="ann-stat-label">💬 አስተያየቶች</span>
+        </div>
+    </div>
+
     @if (CanCreate && formOpen)
     {
         <div class="card mb-3">
@@ -60,11 +75,16 @@
             <div class="ann-item @(expandedId == a.Id ? "ann-item-open" : "")">
                 <div class="ann-item-head">
                     <b>@a.Title</b>
-                    <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
+                    <div class="ann-item-meta">
+                        <span class="ann-badge">✅ የታተመ</span>
+                        <small class="text-muted">@a.CreatedAt[..Math.Min(10, a.CreatedAt.Length)]@(a.CreatedByName is not null ? $" · {a.CreatedByName}" : "")</small>
+                    </div>
                 </div>
                 @if (ShowPhoto(a.PhotoUrl))
                 {
-                    <img src="@PhotoUrl(a.PhotoUrl)" class="ann-photo" alt="@a.Title" @onclick="() => OpenZoom(PhotoUrl(a.PhotoUrl))" title="ለማጉላት ይጫኑ" />
+                    <div class="ann-photo-wrap">
+                        <img src="@PhotoUrl(a.PhotoUrl)" class="ann-photo" alt="@a.Title" @onclick="() => OpenZoom(PhotoUrl(a.PhotoUrl))" title="ለማጉላት ይጫኑ" />
+                    </div>
                 }
                 <div class="ann-item-body @(expandedId == a.Id ? "" : "ann-clamp")" @onclick="() => ToggleExpand(a.Id)" title="@(expandedId == a.Id ? "" : "ሙሉ መልዕክቱን ለማየት ይጫኑ")">
                     @a.Message

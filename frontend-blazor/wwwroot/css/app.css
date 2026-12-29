@@ -799,58 +799,128 @@ code {
 }
 
 .ann-item {
-    background: #f6f9fc;
-    border: 1px solid #e6edf4;
-    border-radius: 10px;
-    padding: 0.7rem 0.9rem;
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 1px 3px rgba(28,43,58,0.06);
 }
 .ann-item-open {
-    border-color: #66bb6a;
-    box-shadow: 0 0 0 2px rgba(102,187,106,0.25);
+    border-color: #1877f2;
+    box-shadow: 0 0 0 2px rgba(24,119,242,0.18);
 }
 
 .ann-item-head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.5rem;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.4rem;
 }
 
 .ann-item-head b {
-    color: #4fc3f7;
+    color: #1c2b3a;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.ann-item-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.ann-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #2e7d32;
+    background: #e8f5e9;
+    border-radius: 10px;
+    padding: 1px 8px;
+}
+
+.ann-item-meta small {
+    font-size: 0.78rem;
+    color: #65676b;
 }
 
 .ann-item-body {
-    color: #34495e;
-    font-size: 0.92rem;
+    color: #1c2b3a;
+    font-size: 0.95rem;
+    line-height: 1.55;
     white-space: pre-wrap;
+}
+
+.ann-photo-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 0.5rem 0;
 }
 
 .ann-page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
 }
 
 .ann-page-header h1 {
-    font-size: 1.4rem;
+    font-size: 1.65rem;
     font-weight: 800;
     color: #1c2b3a;
     margin: 0;
 }
 
+.ann-stats {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.ann-stat {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    border-radius: 12px;
+    padding: 0.6rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(28,43,58,0.05);
+}
+
+.ann-stat-num {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #1877f2;
+}
+
+.ann-stat-label {
+    font-size: 0.78rem;
+    color: #65676b;
+    font-weight: 500;
+}
+
 .ann-list-page {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.9rem;
 }
 
 .ann-item-actions {
     display: flex;
     gap: 0.5rem;
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.ann-item-actions .btn {
+    font-size: 0.88rem;
+    font-weight: 600;
+    border-radius: 18px;
+    padding: 0.35rem 0.9rem;
 }
 
 .ann-comments {
@@ -1871,13 +1941,14 @@ a {
 
 /* ===== Announcement photo ===== */
 .ann-photo {
-    width: 100%;
+    width: auto;
+    max-width: min(400px, 100%);
     height: auto;
     max-height: 480px;
     object-fit: contain;
     background: #f0f2f5;
-    border-radius: 10px;
-    margin: 0.4rem 0;
+    border-radius: 12px;
+    margin: 0;
     display: block;
     cursor: zoom-in;
     transition: opacity 0.15s ease;
@@ -2258,4 +2329,12 @@ small, .small { font-size: 0.82rem; }
 .login-content {
     position: relative;
     z-index: 1;
+}
+
+/* ===== Announcements mobile ===== */
+@media (max-width: 600px) {
+    .ann-page-header h1 { font-size: 1.35rem; }
+    .ann-stats { flex-direction: column; }
+    .ann-item { padding: 0.85rem; }
+    .ann-item-head b { font-size: 1.1rem; }
 }
