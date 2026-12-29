@@ -265,7 +265,7 @@
     {
         userMenuOpen = false;
         await Auth.LogoutAsync();
-        Nav.NavigateTo("/");
+        Nav.NavigateTo("login", replace: true);
     }
 
     private string? PhotoUrl(string? url)

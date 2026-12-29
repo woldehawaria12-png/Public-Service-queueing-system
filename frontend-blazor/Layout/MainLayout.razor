@@ -43,6 +43,18 @@ else
 @code {
     private bool? installed;
 
+    protected override void OnInitialized()
+    {
+        Auth.Changed += OnAuthChanged;
+    }
+
+    private void OnAuthChanged() => InvokeAsync(() =>
+    {
+        StateHasChanged();
+        if (!Auth.IsAuthenticated && !IsPublicPath())
+            Nav.NavigateTo("login", replace: true);
+    });
+
     private bool IsPublicPath()
     {
         var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].TrimEnd('/');
