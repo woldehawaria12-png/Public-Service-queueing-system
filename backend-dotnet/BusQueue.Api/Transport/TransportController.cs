@@ -15,6 +15,8 @@ public class TransportController : ControllerBase
     private readonly AppDbContext _db;
     public TransportController(AppDbContext db) => _db = db;
 
+    private AuthUser? AuthUser => CurrentUser.From(HttpContext);
+
     // ---------- Dashboard ----------
 
     [HttpGet("dashboard")]
@@ -168,6 +170,7 @@ public class TransportController : ControllerBase
     [HttpGet("buses")]
     public async Task<IActionResult> ListTransportBuses(CancellationToken ct)
     {
+        if (AuthUser?.Role != "TRANSPORT_MANAGER") return Forbid();
         var buses = await _db.Buses.OrderBy(b => b.SideNumber).ToListAsync(ct);
         return Ok(buses.Select(b => new
         {
@@ -184,6 +187,7 @@ public class TransportController : ControllerBase
     [HttpPost("buses")]
     public async Task<IActionResult> CreateTransportBus([FromBody] TransportBusRequest dto, CancellationToken ct)
     {
+        if (AuthUser?.Role != "TRANSPORT_MANAGER") return Forbid();
         if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.PlateNumber))
             return BadRequest(new { message = "Name and plate number are required." });
         if (!Enum.TryParse<BusType>(dto.BusType, ignoreCase: true, out var busType)) busType = BusType.STANDARD;
@@ -221,6 +225,7 @@ public class TransportController : ControllerBase
     [HttpPatch("buses/{id:guid}")]
     public async Task<IActionResult> UpdateTransportBus(Guid id, [FromBody] TransportBusRequest dto, CancellationToken ct)
     {
+        if (AuthUser?.Role != "TRANSPORT_MANAGER") return Forbid();
         var bus = await _db.Buses.FindAsync(new object[] { id }, ct);
         if (bus is null) return NotFound(new { message = "Bus not found." });
         if (dto.Name is not null) bus.Name = dto.Name.Trim();

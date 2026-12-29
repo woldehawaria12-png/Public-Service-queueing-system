@@ -708,26 +708,6 @@ public class Api
         return await SendAsync<object>(req);
     }
 
-    public async Task<List<Bus>> GetAdminBusesAsync()
-    {
-        var res = await _http.GetFromJsonAsync<List<Bus>>("admin/buses", _json);
-        return res ?? new();
-    }
-
-    public async Task<(bool Ok, string Error, Bus? Data)> CreateBusAsync(object payload)
-    {
-        var req = Req(HttpMethod.Post, "admin/buses");
-        req.Content = JsonContent.Create(payload);
-        return await SendAsync<Bus>(req);
-    }
-
-    public async Task<(bool Ok, string Error, Bus? Data)> UpdateBusAsync(string id, object payload)
-    {
-        var req = Req(HttpMethod.Patch, $"admin/buses/{id}");
-        req.Content = JsonContent.Create(payload);
-        return await SendAsync<Bus>(req);
-    }
-
     // ---------- ORG_HEAD bus management ----------
 
     public async Task<List<Bus>> GetOrgHeadBusesAsync()
