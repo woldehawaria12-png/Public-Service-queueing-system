@@ -21,7 +21,10 @@ else
             <h1 class="sb-title">🚌 የኔ አውቶቡስ ሰሌዳ</h1>
             <p class="sb-subtitle">የተመደበልዎት አውቶቡር የዛሬ ወረፋ እና ሁኔታ አስተዳደር</p>
         </div>
-        <button class="sb-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+        <div class="d-flex gap-2">
+            <button class="sb-refresh" @onclick="() => Nav.NavigateTo(\"SITE_ADMIN/reports\")">📊 ሪፖርት</button>
+            <button class="sb-refresh" @onclick="Load" disabled="@loading">🔄 አድስ</button>
+        </div>
     </div>
 
     @if (loading)
