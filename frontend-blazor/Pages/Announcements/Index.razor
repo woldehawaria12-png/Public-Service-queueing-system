@@ -63,7 +63,7 @@
                 </div>
                 @if (ShowPhoto(a.PhotoUrl))
                 {
-                    <img src="@PhotoUrl(a.PhotoUrl)" class="ann-photo" alt="@a.Title" />
+                    <img src="@PhotoUrl(a.PhotoUrl)" class="ann-photo" alt="@a.Title" @onclick="() => OpenZoom(PhotoUrl(a.PhotoUrl))" title="ለማጉላት ይጫኑ" />
                 }
                 <div class="ann-item-body @(expandedId == a.Id ? "" : "ann-clamp")" @onclick="() => ToggleExpand(a.Id)" title="@(expandedId == a.Id ? "" : "ሙሉ መልዕክቱን ለማየት ይጫኑ")">
                     @a.Message
@@ -118,6 +118,19 @@
     </div>
 </div>
 
+@if (zoomUrl is not null)
+{
+    <div class="ann-zoom-overlay" @onclick="CloseZoom">
+        <button class="ann-zoom-close" @onclick="CloseZoom" @onclick:stopPropagation title="ዝጋ">✕</button>
+        <div class="ann-zoom-controls" @onclick:stopPropagation>
+            <button class="ann-zoom-btn" @onclick="() => ZoomBy(-0.25)" title="አሳንስ">➖</button>
+            <span class="ann-zoom-level">@((int)(zoomLevel * 100))%</span>
+            <button class="ann-zoom-btn" @onclick="() => ZoomBy(0.25)" title="አብስ">➕</button>
+        </div>
+        <img src="@zoomUrl" class="ann-zoom-img" style="transform: scale(@zoomLevel)" alt="photo" @onclick:stopPropagation />
+    </div>
+}
+
 @code {
     private List<Announcement> announcements = new();
     private List<AnnouncementComment> comments = new();
@@ -134,6 +147,8 @@
     private bool formOpen;
     private string error = "";
     private string success = "";
+    private string? zoomUrl;
+    private double zoomLevel = 1;
 
     private bool CanCreate => Auth.HasRole("ORG_HEAD", "DRIVER", "SITE_ADMIN", "TRANSPORT_MANAGER");
 
@@ -246,6 +261,21 @@
         photo = null;
         photoPreview = null;
     }
+
+    private void OpenZoom(string? url)
+    {
+        if (url is null) return;
+        zoomUrl = url;
+        zoomLevel = 1;
+    }
+
+    private void CloseZoom()
+    {
+        zoomUrl = null;
+        zoomLevel = 1;
+    }
+
+    private void ZoomBy(double delta) => zoomLevel = Math.Clamp(zoomLevel + delta, 0.5, 4);
 
     private async Task Create()
     {
