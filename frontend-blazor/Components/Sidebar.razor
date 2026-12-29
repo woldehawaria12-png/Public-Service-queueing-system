@@ -20,12 +20,15 @@
         <NavLink class="ent-side-item" href="announcements" @onclick="Close"><span class="ent-side-icon">📢</span> ማስታወቂያዎች</NavLink>
         <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
 
+        @* ===== ተሳፋሪ ===== *@
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("PASSENGER"))
         {
             <div class="ent-side-group">አቤቱታ</div>
             <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮቼ</NavLink>
         }
 
+        @* ===== ትራንስፖርት ሥራ አስኪያጅ ===== *@
         @if (Auth.Role == "TRANSPORT_MANAGER")
         {
             <div class="ent-side-group">ትራንስፖርት</div>
@@ -36,6 +39,7 @@
             <NavLink class="ent-side-item" href="transport/deployments" @onclick="Close"><span class="ent-side-icon">📋</span> ምደባዎች</NavLink>
         }
 
+        @* ===== የድርጅት ሀላፊ / ልዩ አስተዳዳሪ ===== *@
         @if (Auth.HasRole("ORG_HEAD"))
         {
             <div class="ent-side-group">ድርጅት</div>
@@ -44,61 +48,60 @@
             {
                 <NavLink class="ent-side-item" href="orghead/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች አስተዳደር</NavLink>
             }
-
-            <div class="ent-side-group">አቤቱታ</div>
             <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
         }
 
+        @* ===== የቦታ አስተዳዳሪ / አስተዳዳሪ — ወረፋ አስተዳደር ===== *@
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("SITE_ADMIN", "ADMIN"))
+        {
+            <div class="ent-side-group">ወረፋ አስተዳደር</div>
+            <NavLink class="ent-side-item" href="SITE_ADMIN" @onclick="Close"><span class="ent-side-icon">�</span> የወረፋ ሰሌዳ</NavLink>
+            <NavLink class="ent-side-item" href="SITE_ADMIN/reports" @onclick="Close"><span class="ent-side-icon">📊</span> ሪፖርት</NavLink>
+            <NavLink class="ent-side-item" href="passenger-report" @onclick="Close"><span class="ent-side-icon">👥</span> የተሳፋሪ ሪፖርት</NavLink>
+            @if (Auth.HasRole("ADMIN"))
+            {
+                <NavLink class="ent-side-item" href="admin/public-service-reports" @onclick="Close"><span class="ent-side-icon">�</span> ሪፖርቶች አስተዳደር</NavLink>
+            }
+        }
+
+        @* ===== ሪኮርድ ኦፊሰር ===== *@
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("RECORD_OFFICER"))
+        {
+            <div class="ent-side-group">ሥራ ክፍል</div>
+            <NavLink class="ent-side-item" href="record-officer/appointments" @onclick="Close"><span class="ent-side-icon">�</span> የPublic Bus ID ቀጠሮዎች</NavLink>
+        }
+
+        @* ===== አቤቱታ ሥራ ===== *@
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
         {
             <div class="ent-side-group">አቤቱታ ሥራ</div>
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">�️</span> የአቤቱታ ጉዳዮች</NavLink>
             @if (Auth.HasRole("COMPLAINTS_MANAGER"))
             {
                 <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
             }
         }
 
-        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("SITE_ADMIN", "ADMIN", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "DRIVER", "RECORD_OFFICER"))
+        @* ===== አስተዳዳሪ ===== *@
+        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("ADMIN"))
         {
-            <div class="ent-side-group">ሥራ ክፍል</div>
-            @if (Auth.HasRole("SITE_ADMIN", "ADMIN"))
-            {
-                <NavLink class="ent-side-item" href="SITE_ADMIN" @onclick="Close"><span class="ent-side-icon">🚌</span> የወረፋ ሰሌዳ</NavLink>
-                <NavLink class="ent-side-item" href="SITE_ADMIN/reports" @onclick="Close"><span class="ent-side-icon">📊</span> ሪፖርት</NavLink>
-            }
-            @if (Auth.HasRole("ADMIN"))
-            {
-                <NavLink class="ent-side-item" href="admin/public-service-reports" @onclick="Close"><span class="ent-side-icon">📈</span> ሪፖርቶች አስተዳደር</NavLink>
-            }
-            @if (Auth.HasRole("ADMIN", "SITE_ADMIN"))
-            {
-                <NavLink class="ent-side-item" href="passenger-report" @onclick="Close"><span class="ent-side-icon">👥</span> የተሳፋሪ ሪፖርት</NavLink>
-            }
-            @if (Auth.HasRole("RECORD_OFFICER"))
-            {
-                <NavLink class="ent-side-item" href="record-officer/appointments" @onclick="Close"><span class="ent-side-icon">📅</span> የPublic Bus ID ቀጠሮዎች</NavLink>
-            }
+            <div class="ent-side-group">አስተዳደር</div>
+            <NavLink class="ent-side-item" href="admin" @onclick="Close"><span class="ent-side-icon">⚙️</span> አስተዳዳሪ</NavLink>
+            <NavLink class="ent-side-item" href="admin/users" @onclick="Close"><span class="ent-side-icon">👤</span> ተጠቃሚዎች</NavLink>
         }
 
+        @* ===== ልዩ አስተዳዳሪ ===== *@
         @if (Auth.HasRole("SUPER_ADMIN"))
         {
             <div class="ent-side-group">አቤቱታ</div>
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">�️</span> የአቤቱታ ጉዳዮች</NavLink>
             <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
 
             <div class="ent-side-group">አስተዳደር</div>
             <NavLink class="ent-side-item" href="admin/users" @onclick="Close"><span class="ent-side-icon">👤</span> ተጠቃሚዎች አስተዳደር</NavLink>
 
             <div class="ent-side-group">ልዩ አስተዳዳሪ</div>
-            <NavLink class="ent-side-item" href="super-admin" @onclick="Close"><span class="ent-side-icon">🛡️</span> የቦታ አስተዳዳሪዎች</NavLink>
-        }
-
-        @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("ADMIN"))
-        {
-            <div class="ent-side-group">አስተዳደር</div>
-            <NavLink class="ent-side-item" href="admin" @onclick="Close"><span class="ent-side-icon">⚙️</span> አስተዳዳሪ</NavLink>
-            <NavLink class="ent-side-item" href="admin/users" @onclick="Close"><span class="ent-side-icon">👤</span> ተጠቃሚዎች</NavLink>
+            <NavLink class="ent-side-item" href="super-admin" @onclick="Close"><span class="ent-side-icon">�️</span> የቦታ አስተዳዳሪዎች</NavLink>
         }
     </nav>
 
