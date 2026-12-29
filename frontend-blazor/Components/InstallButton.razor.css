@@ -70,37 +70,3 @@
     transform: translateY(0);
 }
 
-.fb-install-hint {
-    position: fixed;
-    right: 1rem;
-    top: 5.5rem;
-    width: 260px;
-    background: #fff;
-    border: 1px solid #e3e8ef;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    padding: 0.9rem 1rem;
-    font-size: 0.85rem;
-    color: #333;
-    z-index: 1501;
-}
-
-.fb-install-hint ol {
-    margin: 0.4rem 0 0.6rem;
-    padding-left: 1.2rem;
-}
-
-.fb-install-hint li {
-    margin-bottom: 0.25rem;
-}
-
-.fb-install-hint-close {
-    position: absolute;
-    top: 0.4rem;
-    right: 0.5rem;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    color: #6c757d;
-    font-size: 0.85rem;
-}
