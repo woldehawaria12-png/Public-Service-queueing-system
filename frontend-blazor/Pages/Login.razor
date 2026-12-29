@@ -25,7 +25,12 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">የይለፍ ቃል</label>
-                    <input class="form-control" type="password" @bind="password" @bind:event="oninput" />
+                    <div class="input-group">
+                        <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" />
+                        <button class="btn btn-outline-secondary" type="button" @onclick="() => showPassword = !showPassword" title="@(showPassword ? "ደብቅ" : "አሳይ")">
+                            @(showPassword ? "🙈" : "👁")
+                        </button>
+                    </div>
                 </div>
                 <button class="btn btn-primary w-100" disabled="@(busy || string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(password))" @onclick="Submit">
                     @(busy ? "…" : "ግባ")
@@ -126,6 +131,7 @@
 @code {
     private string phone = "";
     private string password = "";
+    private bool showPassword;
     private bool busy;
     private string error = "";
 
