@@ -650,7 +650,7 @@ public class QueuesController : ControllerBase
     {
         var cutoff = DateTime.UtcNow - PublicVisibility;
         var stale = await _db.Queues
-            .Where(q => q.Status == QueueStatus.WAITING && q.CreatedAt < cutoff)
+            .Where(q => (q.Status == QueueStatus.WAITING || q.Status == QueueStatus.BOARDING) && q.CreatedAt < cutoff)
             .ToListAsync(ct);
         if (stale.Count == 0) return;
         var now = DateTime.UtcNow;
