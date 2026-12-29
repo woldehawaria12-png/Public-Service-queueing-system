@@ -38,6 +38,11 @@ else
                         </select></div>
                     <div class="col-md-2"><label class="form-label">አቅም</label><input class="form-control" type="number" @bind="form.capacity" /></div>
                     <div class="col-md-3"><label class="form-label">መንገድ *</label><input class="form-control" @bind="form.route" /></div>
+                    <div class="col-md-3"><label class="form-label">ሾፌር</label>
+                        <select class="form-select" @bind="selectedDriverId">
+                            <option value="">— ምረጥ —</option>
+                            @foreach (var d in drivers) { <option value="@d.Id">@d.FullName (@d.DriverNumber)</option> }
+                        </select></div>
                     <div class="col-md-2"><label class="form-label">ሞዴል</label><input class="form-control" @bind="form.model" /></div>
                     <div class="col-md-2"><label class="form-label">አምራች</label><input class="form-control" @bind="form.manufacturer" /></div>
                     <div class="col-md-2"><label class="form-label">የምርት ዓመት</label><input class="form-control" type="number" @bind="form.manufacturingYear" /></div>
@@ -84,7 +89,7 @@ else
                 @foreach (var b in FilteredBuses)
                 {
                     <tr>
-                        <td><strong>@b.Name</strong><div class="text-muted small">@(b.Model ?? "") @(b.ManufacturingYear?.ToString() ?? "")</div></td>
+                        <td><strong>@b.Name</strong><div class="text-muted small">@(b.Model ?? "") @(b.ManufacturingYear?.ToString() ?? "")</div>@if (!string.IsNullOrEmpty(b.DriverFullName)) { <div class="text-muted small">🧑‍✈️ @b.DriverFullName</div> }</td>
                         <td><code>@b.PlateNumber</code></td>
                         <td>@b.Route</td>
                         <td>@BusTypeLabel(b.BusType)</td>
@@ -106,6 +111,8 @@ else
 
 @code {
     private List<Bus> buses = new();
+    private List<TransportDriver> drivers = new();
+    private string selectedDriverId = "";
     private readonly string[] BusStatuses = { "AVAILABLE", "ASSIGNED", "ON_ROUTE", "UNDER_MAINTENANCE", "OUT_OF_SERVICE", "ACCIDENT_DAMAGED", "RETIRED" };
     private string search = "";
     private string statusFilter = "";
@@ -125,8 +132,11 @@ else
              (b.Route?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)) &&
             (string.IsNullOrWhiteSpace(statusFilter) || (b.OperationalStatus ?? "AVAILABLE") == statusFilter)).ToList();
 
-    protected override async Task OnInitializedAsync() => await Load();
-
+    protected override async Task OnInitializedAsync()
+    {
+        buses = await Api.GetTransportBusesAsync();
+        drivers = await Api.GetTransportDriversAsync();
+    }
     private async Task Load() => buses = await Api.GetTransportBusesAsync();
     private void ApplyFilter() { }
 
@@ -134,12 +144,14 @@ else
     {
         editingId = b.Id;
         form = (b.Name, b.SideNumber, b.PlateNumber, b.Route, b.Capacity, b.BusType, b.Model ?? "", b.Manufacturer ?? "", b.ManufacturingYear, b.FuelType ?? "", b.InsuranceExpiryDate ?? "", b.InspectionDate ?? "", b.CurrentMileage, b.OperationalStatus ?? "AVAILABLE");
+        selectedDriverId = drivers.FirstOrDefault(d => d.FullName == b.DriverFullName)?.Id ?? "";
         formOpen = true; error = ""; message = "";
     }
 
     private void ResetForm()
     {
         editingId = null;
+        selectedDriverId = "";
         form = ("", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
         error = ""; message = "";
     }
@@ -157,6 +169,8 @@ else
                 route = form.route,
                 capacity = form.capacity,
                 busType = form.busType,
+                driverFullName = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.FullName,
+                driverPhone = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.Phone,
                 model = string.IsNullOrWhiteSpace(form.model) ? null : form.model,
                 manufacturer = string.IsNullOrWhiteSpace(form.manufacturer) ? null : form.manufacturer,
                 manufacturingYear = form.manufacturingYear,
