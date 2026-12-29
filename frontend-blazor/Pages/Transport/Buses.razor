@@ -38,6 +38,8 @@ else
                         </select></div>
                     <div class="col-md-2"><label class="form-label">አቅም</label><input class="form-control" type="number" @bind="form.capacity" /></div>
                     <div class="col-md-3"><label class="form-label">መንገድ *</label><input class="form-control" @bind="form.route" /></div>
+                    <div class="col-md-3"><label class="form-label">የመነሻ ቦታ</label><input class="form-control" @bind="form.startLocation" placeholder="ምሳሌ፦ አዲስ አበባ" /></div>
+                    <div class="col-md-3"><label class="form-label">መድረሻ</label><input class="form-control" @bind="form.destination" placeholder="ምሳሌ፦ ባህር ዳር" /></div>
                     <div class="col-md-3"><label class="form-label">ሾፌር</label>
                         <select class="form-select" @bind="selectedDriverId">
                             <option value="">— ምረጥ —</option>
@@ -91,7 +93,7 @@ else
                     <tr>
                         <td><strong>@b.Name</strong><div class="text-muted small">@(b.Model ?? "") @(b.ManufacturingYear?.ToString() ?? "")</div>@if (!string.IsNullOrEmpty(b.DriverFullName)) { <div class="text-muted small">🧑‍✈️ @b.DriverFullName</div> }</td>
                         <td><code>@b.PlateNumber</code></td>
-                        <td>@b.Route</td>
+                        <td>@b.Route@if (!string.IsNullOrEmpty(b.StartLocation) || !string.IsNullOrEmpty(b.Destination)) { <div class="text-muted small">@(b.StartLocation ?? "—") → @(b.Destination ?? "—")</div> }</td>
                         <td>@BusTypeLabel(b.BusType)</td>
                         <td>@b.Capacity</td>
                         <td><span class="badge @BusBadge(b.OperationalStatus)">@BusStatusLabel(b.OperationalStatus ?? "AVAILABLE")</span></td>
@@ -121,7 +123,7 @@ else
     private string? editingId;
     private string error = "";
     private string message = "";
-    private (string name, string sideNumber, string plateNumber, string route, int capacity, string busType, string model, string manufacturer, int? manufacturingYear, string fuelType, string insuranceExpiryDate, string inspectionDate, int? currentMileage, string operationalStatus) form = ("", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
+    private (string name, string sideNumber, string plateNumber, string route, string startLocation, string destination, int capacity, string busType, string model, string manufacturer, int? manufacturingYear, string fuelType, string insuranceExpiryDate, string inspectionDate, int? currentMileage, string operationalStatus) form = ("", "", "", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
 
     private List<Bus> FilteredBuses => string.IsNullOrWhiteSpace(search) && string.IsNullOrWhiteSpace(statusFilter)
         ? buses
@@ -143,7 +145,7 @@ else
     private void Edit(Bus b)
     {
         editingId = b.Id;
-        form = (b.Name, b.SideNumber, b.PlateNumber, b.Route, b.Capacity, b.BusType, b.Model ?? "", b.Manufacturer ?? "", b.ManufacturingYear, b.FuelType ?? "", b.InsuranceExpiryDate ?? "", b.InspectionDate ?? "", b.CurrentMileage, b.OperationalStatus ?? "AVAILABLE");
+        form = (b.Name, b.SideNumber, b.PlateNumber, b.Route, b.StartLocation ?? "", b.Destination ?? "", b.Capacity, b.BusType, b.Model ?? "", b.Manufacturer ?? "", b.ManufacturingYear, b.FuelType ?? "", b.InsuranceExpiryDate ?? "", b.InspectionDate ?? "", b.CurrentMileage, b.OperationalStatus ?? "AVAILABLE");
         selectedDriverId = drivers.FirstOrDefault(d => d.FullName == b.DriverFullName)?.Id ?? "";
         formOpen = true; error = ""; message = "";
     }
@@ -152,7 +154,7 @@ else
     {
         editingId = null;
         selectedDriverId = "";
-        form = ("", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
+        form = ("", "", "", "", "", "", 60, "STANDARD", "", "", null, "", "", "", null, "AVAILABLE");
         error = ""; message = "";
     }
 
@@ -167,6 +169,8 @@ else
                 sideNumber = string.IsNullOrWhiteSpace(form.sideNumber) ? null : form.sideNumber,
                 plateNumber = form.plateNumber,
                 route = form.route,
+                startLocation = string.IsNullOrWhiteSpace(form.startLocation) ? null : form.startLocation,
+                destination = string.IsNullOrWhiteSpace(form.destination) ? null : form.destination,
                 capacity = form.capacity,
                 busType = form.busType,
                 driverFullName = drivers.FirstOrDefault(d => d.Id == selectedDriverId)?.FullName,

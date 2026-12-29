@@ -61,6 +61,8 @@ public class AppDbContext : DbContext
             e.Property(x => x.BusType).HasColumnName("busType").HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Direction).HasColumnName("direction").HasMaxLength(10);
             e.Property(x => x.Route).HasColumnName("route");
+            e.Property(x => x.StartLocation).HasColumnName("startLocation");
+            e.Property(x => x.Destination).HasColumnName("destination");
             e.Property(x => x.Capacity).HasColumnName("capacity");
             e.Property(x => x.DriverFullName).HasColumnName("driverFullName");
             e.Property(x => x.DriverPhone).HasColumnName("driverPhone").HasMaxLength(20);

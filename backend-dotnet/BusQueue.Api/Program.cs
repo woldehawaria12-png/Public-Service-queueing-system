@@ -253,7 +253,9 @@ using (var scope = app.Services.CreateScope())
         ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""insuranceExpiryDate"" date NULL;
         ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""inspectionDate"" date NULL;
         ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""currentMileage"" integer NULL;
-        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""operationalStatus"" text NULL;");
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""operationalStatus"" text NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""startLocation"" text NULL;
+        ALTER TABLE ""Bus"" ADD COLUMN IF NOT EXISTS ""destination"" text NULL;");
     db.Database.ExecuteSqlRaw(@"
         CREATE TABLE IF NOT EXISTS ""Driver"" (
             ""id"" uuid NOT NULL PRIMARY KEY,

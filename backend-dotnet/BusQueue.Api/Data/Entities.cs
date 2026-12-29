@@ -43,6 +43,8 @@ public class Bus
     public BusType BusType { get; set; }
     public string? Direction { get; set; }
     public string Route { get; set; } = "";
+    public string? StartLocation { get; set; }
+    public string? Destination { get; set; }
     public int Capacity { get; set; }
     public string? DriverFullName { get; set; }
     public string? DriverPhone { get; set; }
