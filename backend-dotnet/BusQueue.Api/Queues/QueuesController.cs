@@ -187,10 +187,13 @@ public class QueuesController : ControllerBase
                     .FirstOrDefaultAsync(ct);
                 var queueNumber = (last ?? 0) + 1;
 
-                var seqText = await _db.Database.SqlQuery<string>($"""
+                await _db.Database.ExecuteSqlRawAsync("""
                     UPDATE "QueueSetting" SET "value" = (CAST("value" AS bigint) + 1)::text
-                    WHERE "key" = 'publicIdSeq' RETURNING "value" AS "Value"
-                    """).FirstAsync(ct);
+                    WHERE "key" = 'publicIdSeq'
+                    """, ct);
+                var seqText = await _db.Database
+                    .SqlQuery<string>($"SELECT \"value\" AS \"Value\" FROM \"QueueSetting\" WHERE \"key\" = 'publicIdSeq'")
+                    .FirstAsync(ct);
                 var publicId = $"PSTS-{long.Parse(seqText):D6}";
 
                 var entry = new QueueEntry
