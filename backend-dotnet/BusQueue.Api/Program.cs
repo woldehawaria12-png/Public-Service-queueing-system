@@ -177,6 +177,30 @@ using (var scope = app.Services.CreateScope())
         db.Database.ExecuteSqlRaw(@"INSERT INTO ""QueueSetting"" (""key"", ""value"") VALUES ('registrationWindowStartUtc', {0})", startUtc.ToString("O"));
     }
 
+    // PSTS public ID for queue entries.
+    db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""Queue"" ADD COLUMN IF NOT EXISTS ""publicId"" text;
+        CREATE UNIQUE INDEX IF NOT EXISTS ""IX_Queue_publicId"" ON ""Queue""(""publicId"") WHERE ""publicId"" IS NOT NULL;");
+    var publicIdSeq = db.Database.SqlQuery<string>($"SELECT \"value\" AS \"Value\" FROM \"QueueSetting\" WHERE \"key\" = 'publicIdSeq'").FirstOrDefault();
+    if (publicIdSeq is null)
+    {
+        var existing = db.Queues.Count(q => q.PublicId != null);
+        db.Database.ExecuteSqlRaw(@"INSERT INTO ""QueueSetting"" (""key"", ""value"") VALUES ('publicIdSeq', {0})", existing.ToString());
+    }
+    var missingPublicIds = await db.Queues.Where(q => q.PublicId == null).OrderBy(q => q.CreatedAt).ToListAsync();
+    if (missingPublicIds.Count > 0)
+    {
+        var seqText = db.Database.SqlQuery<string>($"SELECT \"value\" AS \"Value\" FROM \"QueueSetting\" WHERE \"key\" = 'publicIdSeq'").First();
+        var seq = long.Parse(seqText);
+        foreach (var q in missingPublicIds)
+        {
+            seq++;
+            q.PublicId = $"PSTS-{seq:D6}";
+        }
+        db.Database.ExecuteSqlRaw(@"UPDATE ""QueueSetting"" SET ""value"" = {0} WHERE ""key"" = 'publicIdSeq'", seq.ToString());
+        await db.SaveChangesAsync();
+    }
+
     // Seed the default SUPER_ADMIN account (static, created once).
     var superPhone = Environment.GetEnvironmentVariable("SUPER_ADMIN_PHONE") ?? "90000000";
     var superPassword = Environment.GetEnvironmentVariable("SUPER_ADMIN_PASSWORD") ?? "SuperAdmin@123";

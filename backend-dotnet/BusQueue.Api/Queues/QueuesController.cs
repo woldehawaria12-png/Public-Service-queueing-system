@@ -187,6 +187,12 @@ public class QueuesController : ControllerBase
                     .FirstOrDefaultAsync(ct);
                 var queueNumber = (last ?? 0) + 1;
 
+                var seqText = await _db.Database.SqlQuery<string>($"""
+                    UPDATE "QueueSetting" SET "value" = (CAST("value" AS bigint) + 1)::text
+                    WHERE "key" = 'publicIdSeq' RETURNING "value" AS "Value"
+                    """).FirstAsync(ct);
+                var publicId = $"PSTS-{long.Parse(seqText):D6}";
+
                 var entry = new QueueEntry
                 {
                     Id = Guid.NewGuid(),
@@ -194,6 +200,7 @@ public class QueuesController : ControllerBase
                     PassengerId = passengerId,
                     ServiceDate = serviceDate,
                     QueueNumber = queueNumber,
+                    PublicId = publicId,
                     Status = QueueStatus.WAITING,
                     CreatedAt = now,
                     UpdatedAt = now
@@ -210,6 +217,7 @@ public class QueuesController : ControllerBase
                 {
                     entry.Id,
                     entry.QueueNumber,
+                    entry.PublicId,
                     entry.ServiceDate,
                     entry.Status,
                     entry.CreatedAt,
@@ -245,7 +253,7 @@ public class QueuesController : ControllerBase
             .OrderBy(q => q.BusId).ThenBy(q => q.QueueNumber)
             .Select(q => new
             {
-                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                q.Id, q.QueueNumber, q.PublicId, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
                 passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
@@ -325,7 +333,7 @@ public class QueuesController : ControllerBase
             .Where(q => q.Id == id)
             .Select(q => new
             {
-                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                q.Id, q.QueueNumber, q.PublicId, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
                 passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
@@ -617,7 +625,7 @@ public class QueuesController : ControllerBase
             .Take(50)
             .Select(q => new
             {
-                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                q.Id, q.QueueNumber, q.PublicId, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
                 passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })
@@ -638,7 +646,7 @@ public class QueuesController : ControllerBase
             .Take(50)
             .Select(q => new
             {
-                q.Id, q.QueueNumber, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
+                q.Id, q.QueueNumber, q.PublicId, q.ServiceDate, q.Status, q.CreatedAt, q.BusId, q.PassengerId,
                 passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
                 bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
             })

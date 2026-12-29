@@ -157,6 +157,7 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id").HasColumnType("uuid");
             e.Property(x => x.QueueNumber).HasColumnName("queueNumber");
+            e.Property(x => x.PublicId).HasColumnName("publicId");
             e.Property(x => x.ServiceDate).HasColumnName("serviceDate").HasColumnType("date");
             e.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.CreatedAt).HasColumnName("createdAt");

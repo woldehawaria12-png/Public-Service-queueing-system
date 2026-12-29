@@ -314,6 +314,7 @@ public class QueueEntry
 {
     public string Id { get; set; } = "";
     public int QueueNumber { get; set; }
+    public string? PublicId { get; set; }
     public string ServiceDate { get; set; } = "";
     public string Status { get; set; } = "";
     public string CreatedAt { get; set; } = "";

@@ -134,6 +134,7 @@ public class QueueEntry
 {
     public Guid Id { get; set; }
     public int QueueNumber { get; set; }
+    public string? PublicId { get; set; }
     public DateOnly ServiceDate { get; set; }
     public QueueStatus Status { get; set; }
     public DateTime CreatedAt { get; set; }
