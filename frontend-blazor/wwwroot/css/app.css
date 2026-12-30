@@ -2302,3 +2302,10 @@ small, .small { font-size: 0.82rem; }
 .fb-topbar .fb-hamburger:hover,
 .fb-topbar .fb-topnav-item:hover { background: rgba(255,255,255,0.15); color: #fff; }
 .fb-topbar .fb-topnav-item.active { color: #fff; background: rgba(255,255,255,0.22); }
+
+/* ===== Topbar logo background — mobile ===== */
+@media (max-width: 900px) {
+    .fb-topbar {
+        background: linear-gradient(rgba(13,42,74,0.55), rgba(13,42,74,0.55)), url('../logo.jpg') center / contain no-repeat, var(--saas-surface);
+    }
+}
