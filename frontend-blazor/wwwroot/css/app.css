@@ -2291,3 +2291,14 @@ small, .small { font-size: 0.82rem; }
     .ann-item { padding: 0.85rem; }
     .ann-item-title { font-size: 1.05rem; }
 }
+
+/* ===== Topbar logo background ===== */
+.fb-topbar {
+    background: linear-gradient(rgba(13,42,74,0.78), rgba(13,42,74,0.78)), url('../logo.jpg') center / cover no-repeat, var(--saas-surface);
+    color: #fff;
+}
+.fb-topbar .fb-hamburger,
+.fb-topbar .fb-topnav-item { color: #fff; }
+.fb-topbar .fb-hamburger:hover,
+.fb-topbar .fb-topnav-item:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.fb-topbar .fb-topnav-item.active { color: #fff; background: rgba(255,255,255,0.22); }
