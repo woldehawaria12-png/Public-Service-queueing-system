@@ -39,18 +39,6 @@
             <NavLink class="ent-side-item" href="transport/deployments" @onclick="Close"><span class="ent-side-icon">📋</span> ምደባዎች</NavLink>
         }
 
-        @* ===== የድርጅት ሀላፊ / ልዩ አስተዳዳሪ ===== *@
-        @if (Auth.HasRole("ORG_HEAD"))
-        {
-            <div class="ent-side-group">ድርጅት</div>
-            <NavLink class="ent-side-item" href="orghead" @onclick="Close"><span class="ent-side-icon">📊</span> ዳሽቦርድ</NavLink>
-            @if (Auth.Role != "SUPER_ADMIN")
-            {
-                <NavLink class="ent-side-item" href="orghead/buses" @onclick="Close"><span class="ent-side-icon">🚌</span> አውቶቡሶች አስተዳደር</NavLink>
-            }
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
-        }
-
         @* ===== የቦታ አስተዳዳሪ / አስተዳዳሪ — ወረፋ አስተዳደር ===== *@
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("SITE_ADMIN", "ADMIN"))
         {
@@ -75,7 +63,6 @@
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
         {
             <div class="ent-side-group">አቤቱታ ሥራ</div>
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">�️</span> የአቤቱታ ጉዳዮች</NavLink>
             @if (Auth.HasRole("COMPLAINTS_MANAGER"))
             {
                 <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
@@ -94,7 +81,7 @@
         @if (Auth.HasRole("SUPER_ADMIN"))
         {
             <div class="ent-side-group">አቤቱታ</div>
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">�️</span> የአቤቱታ ጉዳዮች</NavLink>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
             <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
 
             <div class="ent-side-group">አስተዳደር</div>
