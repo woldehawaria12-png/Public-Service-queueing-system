@@ -2296,6 +2296,8 @@ small, .small { font-size: 0.82rem; }
 .fb-topbar {
     background: linear-gradient(rgba(13,42,74,0.55), rgba(13,42,74,0.55)), url('../logo.jpg') center / contain no-repeat, var(--saas-surface);
     color: #fff;
+    box-shadow: none;
+    border-bottom: none;
 }
 .fb-topbar .fb-hamburger,
 .fb-topbar .fb-topnav-item { color: #fff; }
