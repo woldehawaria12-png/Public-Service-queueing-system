@@ -2319,3 +2319,93 @@ small, .small { font-size: 0.82rem; }
 .fb-usermenu-role { font-size: 0.72rem; }
 .fb-usermenu-item { padding: 7px 10px; font-size: 0.8rem; }
 .fb-avatar-lg { width: 36px; height: 36px; font-size: 0.9rem; }
+
+/* ===== Login: Modern Enterprise Minimalist ===== */
+.login-modern {
+    border: 1px solid #e8ebf0;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+}
+.login-modern-body { padding: 44px 40px 36px; }
+.login-brand-name {
+    margin-top: 14px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.2px;
+}
+.login-brand-sub {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+.login-modern .form-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+.login-modern .form-control {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background: #fbfcfe;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.login-modern .form-control:focus {
+    border-color: #94a3b8;
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18);
+    background: #fff;
+}
+.login-modern .input-group .form-control { border-radius: 10px 0 0 10px; }
+.login-modern .input-group .btn {
+    border: 1px solid #e2e8f0;
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    background: #fbfcfe;
+    color: #64748b;
+}
+.login-modern .btn-primary {
+    background: #0f172a;
+    border-color: #0f172a;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+.login-modern .btn-primary:hover:not(:disabled) { background: #1e293b; }
+.login-modern .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+.login-modern .btn-outline-primary {
+    border-color: #cbd5e1;
+    color: #334155;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 600;
+    background: transparent;
+}
+.login-modern .btn-outline-primary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+.login-modern .alert { border-radius: 10px; font-size: 0.88rem; }
+.login-secondary-modern {
+    border: 1px solid #e8ebf0;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+.login-secondary-modern .card-body { padding: 20px; }
+.login-secondary-modern .btn-outline-primary,
+.login-secondary-modern .btn-outline-success {
+    border-radius: 10px;
+    font-weight: 600;
+}
+@media (max-width: 576px) {
+    .login-modern-body { padding: 32px 22px 26px; }
+    .login-brand-name { font-size: 1rem; }
+}
