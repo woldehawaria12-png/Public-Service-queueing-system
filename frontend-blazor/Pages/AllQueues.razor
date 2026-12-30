@@ -76,22 +76,8 @@ else
                         <td><span class="badge bg-primary">@q.QueueNumber.ToString("D4")</span></td>
                         <td><code>@q.PublicId</code></td>
                         <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="queue-card-photo" style="width:22px;height:22px;">
-                                    @if (ShowPhoto(q.Passenger?.PhotoUrl))
-                                    {
-                                        <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" @onerror="() => MarkBroken(q.Passenger?.PhotoUrl)" />
-                                    }
-                                    else
-                                    {
-                                        <span style="font-size:0.6rem">@Initials(q.Passenger?.FullName)</span>
-                                    }
-                                </div>
-                                <div>
-                                    <div><b>@q.Passenger?.FullName</b></div>
-                                    <small class="text-muted">@OrgDisplay.Label(q.Passenger?.Organization)</small>
-                                </div>
-                            </div>
+                            <div><b>@q.Passenger?.FullName</b></div>
+                            <small class="text-muted">@OrgDisplay.Label(q.Passenger?.Organization)</small>
                         </td>
                         <td>🚌 @q.Bus?.SideNumber — @q.Bus?.Name <small class="text-muted d-block">(@q.Bus?.Route)</small></td>
                         <td>@FormatDate(q.ServiceDate)</td>
@@ -161,35 +147,6 @@ else
             if (idx >= 0 && data is not null) queues[idx] = data;
         }
         busy = false;
-    }
-
-    private readonly HashSet<string> brokenPhotos = new();
-
-    private bool ShowPhoto(string? raw)
-    {
-        var u = PhotoUrl(raw);
-        return u is not null && !brokenPhotos.Contains(u);
-    }
-
-    private void MarkBroken(string? raw)
-    {
-        var u = PhotoUrl(raw);
-        if (u is not null) brokenPhotos.Add(u);
-    }
-
-    private string? PhotoUrl(string? url)
-    {
-        if (string.IsNullOrEmpty(url)) return null;
-        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
-        if (url.StartsWith("/")) return $"{Api.RootOrigin}{url}";
-        return $"{Api.RootOrigin}/uploads/{url}";
-    }
-
-    private static string Initials(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name)) return "?";
-        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length == 1 ? parts[0][..1].ToUpper() : $"{parts[0][0]}{parts[^1][0]}".ToUpper();
     }
 
     private static string StatusBadge(string s) => s switch
