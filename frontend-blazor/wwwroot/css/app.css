@@ -2311,3 +2311,11 @@ small, .small { font-size: 0.82rem; }
         background: linear-gradient(rgba(13,42,74,0.55), rgba(13,42,74,0.55)), url('../logo.jpg') center / contain no-repeat, var(--saas-surface);
     }
 }
+
+/* ===== User menu compact (2x smaller) ===== */
+.fb-usermenu { width: 170px; }
+.fb-usermenu-header { padding: 10px 10px; gap: 8px; }
+.fb-usermenu-name { font-size: 0.85rem; }
+.fb-usermenu-role { font-size: 0.72rem; }
+.fb-usermenu-item { padding: 7px 10px; font-size: 0.8rem; }
+.fb-avatar-lg { width: 36px; height: 36px; font-size: 0.9rem; }
