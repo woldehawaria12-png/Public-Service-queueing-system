@@ -14,13 +14,20 @@ else
 
     <div class="row g-2 mb-3">
         <div class="col-md-5">
-            <select class="form-select" @bind="selectedBusId" @bind:after="Load">
-                <option value="">— አውቶቡስ ይምረጡ —</option>
-                @foreach (var b in buses)
-                {
-                    <option value="@b.Id">@b.SideNumber — @b.Name</option>
-                }
-            </select>
+            @if (IsFixedBus)
+            {
+                <input class="form-control" value="@FixedBusLabel" disabled />
+            }
+            else
+            {
+                <select class="form-select" @bind="selectedBusId" @bind:after="Load">
+                    <option value="">— አውቶቡስ ይምረጡ —</option>
+                    @foreach (var b in buses)
+                    {
+                        <option value="@b.Id">@b.SideNumber — @b.Name</option>
+                    }
+                </select>
+            }
         </div>
         <div class="col-md-3">
             <input type="date" class="form-control" @bind="selectedDate" @bind:after="Load" />
@@ -67,13 +74,18 @@ else
     private List<Bus> buses = new();
     private List<QueueEntry> queues = new();
     private string selectedBusId = "";
-    private DateTime? selectedDate;
+    private DateTime? selectedDate = DateTime.Today;
+    private bool IsFixedBus => Auth.Role == "SITE_ADMIN" && !string.IsNullOrEmpty(Auth.Current?.User.AssignedBusId);
+    private string FixedBusLabel => buses.FirstOrDefault(b => b.Id == selectedBusId) is { } b ? $"{b.SideNumber} — {b.Name}" : "የተመደበ አውቶቡር";
 
     protected override async Task OnInitializedAsync()
     {
         try { buses = await Api.GetBusesAsync(); } catch { }
-        if (Auth.Role == "SITE_ADMIN" && !string.IsNullOrEmpty(Auth.Current?.User.AssignedBusId))
-            selectedBusId = Auth.Current.User.AssignedBusId;
+        if (IsFixedBus)
+        {
+            selectedBusId = Auth.Current!.User.AssignedBusId!;
+            buses = buses.Where(b => b.Id == selectedBusId).ToList();
+        }
         await Load();
     }
 
