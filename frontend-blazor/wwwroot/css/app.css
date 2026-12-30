@@ -2409,3 +2409,18 @@ small, .small { font-size: 0.82rem; }
     .login-modern-body { padding: 32px 22px 26px; }
     .login-brand-name { font-size: 1rem; }
 }
+
+/* ===== Login: flat, no card edge ===== */
+.login-modern {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+.login-modern .card-body { padding-left: 8px; padding-right: 8px; }
+.login-secondary-modern {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
