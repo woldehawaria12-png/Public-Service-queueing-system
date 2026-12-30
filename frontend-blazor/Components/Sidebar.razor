@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @inject AuthState Auth
 @inject NavigationManager Nav
+@inject Api Api
 @implements IDisposable
 
 <aside class="ent-sidebar @(!ShellState.SidebarOpen ? "ent-sidebar-closed" : "")">
@@ -88,15 +89,59 @@
     </nav>
 
     <div class="ent-sidebar-footer">
-        <div class="ent-sidebar-user">
+        <div class="ent-sidebar-user ent-sidebar-user-clickable" @onclick="() => showUserInfo = true" title="መገለጫ ይመልከቱ">
             @if (Auth.Current is not null)
             {
-                <div class="ent-sidebar-user-name">@Auth.Current.User.FullName</div>
-                <div class="ent-sidebar-user-role">@RoleLabel(Auth.Role)</div>
+                @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current.User.PhotoUrl)))
+                {
+                    <img src="@PhotoUrl(Auth.Current.User.PhotoUrl)" class="ent-sidebar-avatar" alt="@Auth.Current.User.FullName" />
+                }
+                else
+                {
+                    <div class="ent-sidebar-avatar ent-sidebar-avatar-initial">@Initials(Auth.Current.User.FullName)</div>
+                }
+                <div class="ent-sidebar-user-text">
+                    <div class="ent-sidebar-user-name">@Auth.Current.User.FullName</div>
+                    <div class="ent-sidebar-user-role">@RoleLabel(Auth.Role)</div>
+                </div>
             }
         </div>
     </div>
 </aside>
+
+@if (showUserInfo && Auth.Current is not null)
+{
+    <div class="ent-userinfo-backdrop" @onclick="() => showUserInfo = false">
+        <div class="ent-userinfo-card" @onclick:stopPropagation="true">
+            <button class="ent-userinfo-close" @onclick="() => showUserInfo = false">✕</button>
+            <div class="ent-userinfo-header">
+                @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current.User.PhotoUrl)))
+                {
+                    <img src="@PhotoUrl(Auth.Current.User.PhotoUrl)" class="ent-userinfo-photo" alt="@Auth.Current.User.FullName" />
+                }
+                else
+                {
+                    <div class="ent-userinfo-photo ent-userinfo-photo-initial">@Initials(Auth.Current.User.FullName)</div>
+                }
+                <div class="ent-userinfo-name">@Auth.Current.User.FullName</div>
+                <div class="ent-userinfo-role">@RoleLabel(Auth.Role)</div>
+            </div>
+            <div class="ent-userinfo-body">
+                <div class="ent-userinfo-row"><span class="ent-userinfo-label">PSTS ID</span><span class="ent-userinfo-value">@Auth.Current.User.Phone</span></div>
+                <div class="ent-userinfo-row"><span class="ent-userinfo-label">ድርጅት / ተቋም</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.Organization) ? "—" : Auth.Current.User.Organization)</span></div>
+                <div class="ent-userinfo-row"><span class="ent-userinfo-label">ፆታ</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.Gender) ? "—" : Auth.Current.User.Gender)</span></div>
+                <div class="ent-userinfo-row"><span class="ent-userinfo-label">ስልክ ቁጥር</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.PhoneNumber) ? "—" : Auth.Current.User.PhoneNumber)</span></div>
+                @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current.User.InstitutionPhotoUrl)))
+                {
+                    <div class="ent-userinfo-row ent-userinfo-row-col">
+                        <span class="ent-userinfo-label">የተቋም ፎቶ</span>
+                        <img src="@PhotoUrl(Auth.Current.User.InstitutionPhotoUrl)" class="ent-userinfo-institution" alt="institution" />
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
 
 @if (ShellState.SidebarOpen)
 {
@@ -104,6 +149,8 @@
 }
 
 @code {
+    private bool showUserInfo;
+
     protected override void OnInitialized() => ShellState.Changed += OnChanged;
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
@@ -111,6 +158,21 @@
     private void Close() => ShellState.CloseSidebar();
 
     public void Dispose() => ShellState.Changed -= OnChanged;
+
+    private static string Initials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length == 1 ? parts[0][..1].ToUpper() : $"{parts[0][..1]}{parts[^1][..1]}".ToUpper();
+    }
+
+    private string? PhotoUrl(string? url)
+    {
+        if (string.IsNullOrEmpty(url)) return null;
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
+        if (url.StartsWith("/")) return $"{Api.RootOrigin}{url}";
+        return $"{Api.RootOrigin}/uploads/{url}";
+    }
 
     private static string RoleLabel(string role) => role switch
     {

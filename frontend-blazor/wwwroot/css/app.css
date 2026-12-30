@@ -2437,3 +2437,52 @@ small, .small { font-size: 0.82rem; }
     background: linear-gradient(135deg, #ece9ff 0%, #e3edff 45%, #e8f1ff 100%);
     min-height: 100vh;
 }
+
+/* ===== Sidebar user info ===== */
+.ent-sidebar-user-clickable { cursor: pointer; }
+.ent-sidebar-user-clickable:hover { background: rgba(255,255,255,0.08); }
+.ent-sidebar-avatar {
+    width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+}
+.ent-sidebar-avatar-initial {
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.2); color: #fff; font-weight: 700; font-size: 0.85rem;
+}
+.ent-sidebar-user-text { min-width: 0; }
+.ent-userinfo-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+    display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+}
+.ent-userinfo-card {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 380px;
+    padding: 24px 20px 20px; position: relative; box-shadow: 0 20px 60px rgba(15,23,42,0.25);
+}
+.ent-userinfo-close {
+    position: absolute; top: 10px; right: 12px; border: none; background: none;
+    font-size: 1rem; color: #64748b; cursor: pointer; padding: 4px 8px;
+}
+.ent-userinfo-header { text-align: center; margin-bottom: 16px; }
+.ent-userinfo-photo {
+    width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+    border: 3px solid #e2e8f0; margin: 0 auto 10px; display: block;
+}
+.ent-userinfo-photo-initial {
+    display: flex; align-items: center; justify-content: center;
+    background: #eef2ff; color: #4f46e5; font-size: 1.8rem; font-weight: 700;
+}
+.ent-userinfo-name { font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+.ent-userinfo-role {
+    display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px;
+    background: #eef2ff; color: #4f46e5; font-size: 0.78rem; font-weight: 600;
+}
+.ent-userinfo-body { display: flex; flex-direction: column; gap: 10px; }
+.ent-userinfo-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 8px 0; border-bottom: 1px solid #f1f5f9;
+}
+.ent-userinfo-row-col { flex-direction: column; align-items: flex-start; }
+.ent-userinfo-label { font-size: 0.82rem; color: #64748b; flex-shrink: 0; }
+.ent-userinfo-value { font-size: 0.9rem; font-weight: 600; color: #0f172a; text-align: right; word-break: break-word; }
+.ent-userinfo-institution {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px; margin-top: 6px;
+}
