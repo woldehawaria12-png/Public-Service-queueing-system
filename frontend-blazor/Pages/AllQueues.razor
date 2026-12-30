@@ -56,7 +56,7 @@ else if (queues.Count == 0)
 else
 {
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="text-muted small">ጠቅላላ @queues.Count · ገጽ @page / @TotalPages</span>
+        <span class="text-muted small">ጠቅላላ @queues.Count · ገጽ @(page) / @TotalPages</span>
         <div class="d-flex gap-1">
             <button class="btn btn-sm btn-outline-secondary" disabled="@(page <= 1)" @onclick="() => GoTo(page - 1)">‹ ቀዳሚ</button>
             @foreach (var p in PageNumbers)
