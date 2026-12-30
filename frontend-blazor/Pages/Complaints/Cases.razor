@@ -3,15 +3,15 @@
 @inject AuthState Auth
 @inject NavigationManager Nav
 
-<PageTitle>የአቤቱታ ጉዳዮች</PageTitle>
+<PageTitle>የቅሬታና ጥቆማ ጉዳዮቼ</PageTitle>
 
-@if (!Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
+@if (!Auth.HasRole("PASSENGER", "COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "ORG_HEAD", "DRIVER"))
 {
-    <p class="text-muted">ይህ ገጽ ለስታፍ ብቻ ነው።</p>
+    <p class="text-muted">ይህ ገጽ ለፈቃድ ላላቸው ብቻ ነው።</p>
 }
 else
 {
-    <PageHeader Title="የአቤቱታ ጉዳዮች" />
+    <PageHeader Title="የቅሬታና ጥቆማ ጉዳዮቼ" />
 
     <div class="row g-2 mb-3">
         <div class="col-md-4">

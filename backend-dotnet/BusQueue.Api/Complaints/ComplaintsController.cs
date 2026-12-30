@@ -316,7 +316,7 @@ public class ComplaintsController : ControllerBase
     public async Task<IActionResult> List([FromQuery] string? status, [FromQuery] string? categoryId, [FromQuery] string? busId, CancellationToken ct)
     {
         var role = Role;
-        if (!StaffRoles.Contains(role)) return Forbid();
+        if (!StaffRoles.Contains(role) && role != UserRole.PASSENGER) return Forbid();
 
         var query = WithIncludes().AsQueryable();
         if (!string.IsNullOrEmpty(status) && Enum.TryParse<ComplaintStatus>(status, true, out var st)) query = query.Where(c => c.Status == st);
@@ -326,6 +326,7 @@ public class ComplaintsController : ControllerBase
         if (role == UserRole.DRIVER) query = query.Where(c => c.DriverId == AuthUser.Id);
         else if (role is UserRole.SITE_ADMIN or UserRole.COMPLAINTS_OFFICER)
             query = query.Where(c => c.AssignedToId == AuthUser.Id || c.Status == ComplaintStatus.SUBMITTED || c.Status == ComplaintStatus.UNDER_REVIEW);
+        else if (role == UserRole.PASSENGER) query = query.Where(c => c.PassengerId == AuthUser.Id);
         if (role == UserRole.SITE_ADMIN)
         {
             var assignedBus = await AssignedBusIdAsync(ct);
