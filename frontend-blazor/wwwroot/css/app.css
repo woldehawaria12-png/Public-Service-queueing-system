@@ -2294,7 +2294,7 @@ small, .small { font-size: 0.82rem; }
 
 /* ===== Topbar logo background ===== */
 .fb-topbar {
-    background: linear-gradient(rgba(13,42,74,0.78), rgba(13,42,74,0.78)), url('../logo.jpg') center / cover no-repeat, var(--saas-surface);
+    background: linear-gradient(rgba(13,42,74,0.55), rgba(13,42,74,0.55)), url('../logo.jpg') center / contain no-repeat, var(--saas-surface);
     color: #fff;
 }
 .fb-topbar .fb-hamburger,
