@@ -15,25 +15,12 @@
             <div class="ent-kpi-label">የዛሬ ወረፋዎች</div>
         </div>
     </div>
-    <div class="ent-kpi">
-        <div class="ent-kpi-body">
-            <div class="ent-kpi-value">@myComplaints.Count</div>
-            <div class="ent-kpi-label">የእኔ አቤቱታዎች</div>
-        </div>
-    </div>
     @if (IsStaff)
     {
         <div class="ent-kpi">
             <div class="ent-kpi-body">
                 <div class="ent-kpi-value">@buses.Count</div>
                 <div class="ent-kpi-label">ንቁ አውቶቡሶች</div>
-            </div>
-        </div>
-        <div class="ent-kpi">
-            <div class="ent-kpi-icon kpi-teal">📊</div>
-            <div class="ent-kpi-body">
-                <div class="ent-kpi-value">@complaintTotal</div>
-                <div class="ent-kpi-label">ጠቅላላ አቤቱታዎች</div>
             </div>
         </div>
     }
@@ -84,23 +71,6 @@
         </div>
     </div>
 
-    <!-- ===== Complaints by status ===== -->
-    <div class="ent-panel">
-        <div class="ent-panel-header">
-            <h2>የአቤቱታ ሁኔታ</h2>
-            <a href="complaints" class="ent-panel-link">ሁሉም →</a>
-        </div>
-        <div class="ent-status-list">
-            @foreach (var s in complaintStatusStats)
-            {
-                <div class="ent-status-row">
-                    <span class="ent-status-dot @s.Css"></span>
-                    <span class="ent-status-name">@s.Label</span>
-                    <span class="ent-status-count">@s.Count</span>
-                </div>
-            }
-        </div>
-    </div>
 </div>
 
 <!-- ===== Recent queue entries — data table ===== -->
