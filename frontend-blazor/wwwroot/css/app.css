@@ -1891,7 +1891,7 @@ a {
     width: auto;
     max-width: min(400px, 100%);
     height: auto;
-    max-height: 480px;
+    max-height: 240px;
     object-fit: contain;
     background: #f0f2f5;
     border-radius: 12px;
@@ -2005,7 +2005,7 @@ a {
 .ann-photo-preview-wrap { position: relative; }
 .ann-photo-preview-lg {
     width: 100%;
-    max-height: 280px;
+    max-height: 140px;
     object-fit: cover;
     border-radius: 12px;
     display: block;
@@ -2303,7 +2303,7 @@ small, .small { font-size: 0.82rem; }
 .fb-topbar .fb-topnav-item:hover { background: rgba(255,255,255,0.15); color: #fff; }
 .fb-topbar .fb-topnav-item.active { color: #fff; background: rgba(255,255,255,0.22); }
 
-/* ===== Topbar logo background — mobile ===== */
+/* ===== Topbar logo background ï¿½ mobile ===== */
 @media (max-width: 900px) {
     .fb-topbar {
         background: linear-gradient(rgba(13,42,74,0.55), rgba(13,42,74,0.55)), url('../logo.jpg') center / contain no-repeat, var(--saas-surface);
