@@ -2486,3 +2486,7 @@ small, .small { font-size: 0.82rem; }
 .ent-userinfo-institution {
     width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px; margin-top: 6px;
 }
+
+@media (max-width: 576px) {
+    .ent-userinfo-hide-mobile { display: none !important; }
+}

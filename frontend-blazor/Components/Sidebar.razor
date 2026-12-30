@@ -128,12 +128,12 @@
             </div>
             <div class="ent-userinfo-body">
                 <div class="ent-userinfo-row"><span class="ent-userinfo-label">PSTS ID</span><span class="ent-userinfo-value">@Auth.Current.User.Phone</span></div>
-                <div class="ent-userinfo-row"><span class="ent-userinfo-label">ድርጅት / ተቋም</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.Organization) ? "—" : Auth.Current.User.Organization)</span></div>
-                <div class="ent-userinfo-row"><span class="ent-userinfo-label">ፆታ</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.Gender) ? "—" : Auth.Current.User.Gender)</span></div>
-                <div class="ent-userinfo-row"><span class="ent-userinfo-label">ስልክ ቁጥር</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.PhoneNumber) ? "—" : Auth.Current.User.PhoneNumber)</span></div>
+                <div class="ent-userinfo-row ent-userinfo-hide-mobile"><span class="ent-userinfo-label">ድርጅት / ተቋም</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.Organization) ? "—" : Auth.Current.User.Organization)</span></div>
+                <div class="ent-userinfo-row ent-userinfo-hide-mobile"><span class="ent-userinfo-label">ፆታ</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.Gender) ? "—" : Auth.Current.User.Gender)</span></div>
+                <div class="ent-userinfo-row ent-userinfo-hide-mobile"><span class="ent-userinfo-label">ስልክ ቁጥር</span><span class="ent-userinfo-value">@(string.IsNullOrWhiteSpace(Auth.Current.User.PhoneNumber) ? "—" : Auth.Current.User.PhoneNumber)</span></div>
                 @if (!string.IsNullOrEmpty(PhotoUrl(Auth.Current.User.InstitutionPhotoUrl)))
                 {
-                    <div class="ent-userinfo-row ent-userinfo-row-col">
+                    <div class="ent-userinfo-row ent-userinfo-row-col ent-userinfo-hide-mobile">
                         <span class="ent-userinfo-label">የተቋም ፎቶ</span>
                         <img src="@PhotoUrl(Auth.Current.User.InstitutionPhotoUrl)" class="ent-userinfo-institution" alt="institution" />
                     </div>
