@@ -108,6 +108,27 @@ public class AuthController : ControllerBase
         return Ok(new { photoUrl = url });
     }
 
+    [HttpPost("institution-photo")]
+    [Authorize]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadInstitutionPhoto(IFormFile? photo, CancellationToken ct)
+    {
+        var userId = CurrentUser.From(HttpContext)?.Id;
+        if (userId is null) return Unauthorized();
+        if (photo is null || photo.Length == 0)
+            return BadRequest(new { message = "No file provided." });
+
+        var filename = await _storage.SaveAsync(photo, new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }, 2 * 1024 * 1024, ct);
+        var url = _storage.PublicUrl(filename);
+
+        var user = await _db.Users.FindAsync(new object[] { userId.Value }, ct);
+        if (user is null) return NotFound();
+        user.InstitutionPhotoUrl = url;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { photoUrl = url });
+    }
+
     [HttpPatch("profile")]
     [Authorize]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest dto, CancellationToken ct)
@@ -124,6 +145,8 @@ public class AuthController : ControllerBase
             user.FullName = name;
         }
         if (dto.Organization is not null) user.Organization = dto.Organization.Trim();
+        if (dto.Gender is not null) user.Gender = string.IsNullOrWhiteSpace(dto.Gender) ? null : dto.Gender.Trim();
+        if (dto.PhoneNumber is not null) user.PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim();
         if (dto.Phone is not null)
         {
             var phone = dto.Phone.Trim();
@@ -138,7 +161,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId }
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, user.Gender, user.PhoneNumber, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId }
         });
     }
 
@@ -192,6 +215,8 @@ public class UpdateProfileRequest
 {
     public string? FullName { get; set; }
     public string? Organization { get; set; }
+    public string? Gender { get; set; }
+    public string? PhoneNumber { get; set; }
     public string? Phone { get; set; }
 }
 

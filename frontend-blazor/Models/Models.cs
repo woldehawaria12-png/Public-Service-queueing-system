@@ -6,6 +6,8 @@ public class AuthUser
     public string FullName { get; set; } = "";
     public string Phone { get; set; } = "";
     public string Organization { get; set; } = "";
+    public string? Gender { get; set; }
+    public string? PhoneNumber { get; set; }
     public string Role { get; set; } = "";
     public string? PhotoUrl { get; set; }
     public string? InstitutionPhotoUrl { get; set; }

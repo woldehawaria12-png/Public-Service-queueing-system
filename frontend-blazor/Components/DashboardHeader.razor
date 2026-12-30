@@ -78,7 +78,20 @@
                 <label class="form-label">PSTS ID (ስልክ)</label>
                 <input class="form-control mb-2" @bind="profilePhone" maxlength="8" />
                 <label class="form-label">ድርጅት / ተቋም</label>
-                <input class="form-control mb-3" @bind="profileOrg" />
+                <input class="form-control mb-2" @bind="profileOrg" />
+                <label class="form-label">ፆታ</label>
+                <select class="form-control mb-2" @bind="profileGender">
+                    <option value="">— ይምረጡ —</option>
+                    <option value="ወንድ">ወንድ</option>
+                    <option value="ሴት">ሴት</option>
+                    <option value="ሌላ">ሌላ</option>
+                </select>
+                <label class="form-label">ስልክ ቁጥር</label>
+                <input class="form-control mb-2" @bind="profilePhoneNumber" inputmode="tel" placeholder="09xx xxx xxx" maxlength="20" />
+                <label class="form-label">የግል ፎቶ</label>
+                <InputFile class="form-control mb-2" OnChange="OnProfilePhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
+                <label class="form-label">የተቋም ፎቶ</label>
+                <InputFile class="form-control mb-3" OnChange="OnProfileInstitutionPhotoSelected" accept="image/jpeg,image/png,image/webp,image/gif" />
                 <button class="btn btn-primary w-100" disabled="@(profileBusy || string.IsNullOrWhiteSpace(profileName))" @onclick="SaveProfile">💾 አስቀምጥ</button>
             </div>
         </div>
@@ -196,6 +209,8 @@
     private string profileName = "";
     private string profilePhone = "";
     private string profileOrg = "";
+    private string profileGender = "";
+    private string profilePhoneNumber = "";
     private bool pwBusy;
     private bool pwOk;
     private string pwMsg = "";
@@ -209,6 +224,8 @@
         profileName = Auth.Current.User.FullName;
         profilePhone = Auth.Current.User.Phone;
         profileOrg = Auth.Current.User.Organization;
+        profileGender = Auth.Current.User.Gender ?? "";
+        profilePhoneNumber = Auth.Current.User.PhoneNumber ?? "";
         profileMsg = "";
         showProfileModal = true;
     }
@@ -225,7 +242,7 @@
         profileBusy = true; profileMsg = "";
         try
         {
-            var (ok, err) = await Auth.UpdateProfileAsync(profileName.Trim(), profileOrg.Trim(), profilePhone.Trim());
+            var (ok, err) = await Auth.UpdateProfileAsync(profileName.Trim(), profileOrg.Trim(), profilePhone.Trim(), profileGender, profilePhoneNumber.Trim());
             profileOk = ok;
             profileMsg = ok ? "መገለጫው ተዘምኗል" : err;
             if (ok) showProfileModal = false;
@@ -245,6 +262,22 @@
             if (ok) { pwCurrent = pwNew = pwConfirm = ""; }
         }
         finally { pwBusy = false; }
+    }
+
+    private async Task OnProfilePhotoSelected(InputFileChangeEventArgs e)
+    {
+        if (e.File is null) return;
+        var (ok, err) = await Auth.UpdatePhotoAsync(e.File);
+        if (!ok) profileMsg = err;
+        StateHasChanged();
+    }
+
+    private async Task OnProfileInstitutionPhotoSelected(InputFileChangeEventArgs e)
+    {
+        if (e.File is null) return;
+        var (ok, err) = await Auth.UpdateInstitutionPhotoAsync(e.File);
+        if (!ok) profileMsg = err;
+        StateHasChanged();
     }
 
     private async Task OnPhotoSelected(InputFileChangeEventArgs e)

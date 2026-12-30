@@ -90,14 +90,28 @@ public class AuthState
         return (true, "");
     }
 
-    public async Task<(bool Ok, string Error)> UpdateProfileAsync(string fullName, string organization, string phone)
+    public async Task<(bool Ok, string Error)> UpdateInstitutionPhotoAsync(IBrowserFile photo)
     {
         if (Current is null) return (false, "Not logged in.");
-        var (ok, err, data) = await _api.UpdateProfileAsync(fullName, organization, phone);
+        var (ok, err, url) = await _api.UploadInstitutionPhotoAsync(photo);
+        if (!ok || url is null) return (false, err);
+        Current.User.InstitutionPhotoUrl = url;
+        var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        await _js.InvokeVoidAsync("sessionStorage.setItem", StorageKey, json);
+        Changed?.Invoke();
+        return (true, "");
+    }
+
+    public async Task<(bool Ok, string Error)> UpdateProfileAsync(string fullName, string organization, string phone, string gender, string phoneNumber)
+    {
+        if (Current is null) return (false, "Not logged in.");
+        var (ok, err, data) = await _api.UpdateProfileAsync(fullName, organization, phone, gender, phoneNumber);
         if (!ok || data?.User is null) return (false, err);
         Current.User.FullName = data.User.FullName;
         Current.User.Phone = data.User.Phone;
         Current.User.Organization = data.User.Organization;
+        Current.User.Gender = data.User.Gender;
+        Current.User.PhoneNumber = data.User.PhoneNumber;
         var json = JsonSerializer.Serialize(Current, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         await _js.InvokeVoidAsync("sessionStorage.setItem", StorageKey, json);
         Changed?.Invoke();
