@@ -2424,3 +2424,16 @@ small, .small { font-size: 0.82rem; }
     box-shadow: none;
     background: transparent;
 }
+
+/* ===== Login: Welcome animation + lavender-blue gradient ===== */
+.login-welcome {
+    animation: pstsWelcomeFloat 3s ease-in-out infinite;
+}
+@keyframes pstsWelcomeFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+.login-watermark-wrap {
+    background: linear-gradient(135deg, #ece9ff 0%, #e3edff 45%, #e8f1ff 100%);
+    min-height: 100vh;
+}
