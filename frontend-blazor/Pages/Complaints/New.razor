@@ -3,7 +3,7 @@
 @inject AuthState Auth
 @inject NavigationManager Nav
 
-<PageTitle>አዲስ አቤቱታ</PageTitle>
+<PageTitle>ቅሬታዎንና ጥቆማዎን ይላኩ</PageTitle>
 
 @if (!Auth.HasRole("PASSENGER"))
 {
@@ -16,8 +16,8 @@ else
     <div class="cn-header">
         <div class="cn-header-icon">📋</div>
         <div>
-            <h1>አዲስ አቤቱታ</h1>
-            <p>ችግርዎን ዝርዝር ይስጡ — በፍጥነት እንመለስልዎታለን</p>
+            <h1>ቅሬታዎንና ጥቆማዎን ይላኩ</h1>
+            <p>የጥያቄ አይነትዎን ይምረጡ — ቅሬታ ወይም ጥቆማ</p>
         </div>
     </div>
 
@@ -25,7 +25,23 @@ else
 
     <div class="cn-card">
         <div class="cn-section">
-            <div class="cn-section-title"><span>📝</span> የአቤቱታ ዝርዝር</div>
+            <div class="cn-section-title"><span>📂</span> የጥያቄ አይነት</div>
+            <div class="cn-field">
+                <label>እባክዎ ይምረጡ <b>*</b></label>
+                <select class="cn-input" @bind="selectedType" @bind:after="OnTypeChanged">
+                    <option value="">— ይምረጡ —</option>
+                    <option value="COMPLAINT">📋 ቅሬታ</option>
+                    <option value="SUGGESTION">💡 ጥቆማ</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    @if (selectedType == "COMPLAINT" || selectedType == "SUGGESTION")
+    {
+    <div class="cn-card">
+        <div class="cn-section">
+            <div class="cn-section-title"><span>📝</span> @(selectedType == "SUGGESTION" ? "የጥቆማ ዝርዝር" : "የቅሬታ ዝርዝር")</div>
             <div class="cn-field">
                 <label>ርዕስ <b>*</b></label>
                 <input class="cn-input" @bind="subject" placeholder="አጭር ርዕስ — ለምሳሌ: አውቶቡስ ረፍቷል" maxlength="200" />
@@ -37,6 +53,8 @@ else
             </div>
         </div>
 
+        @if (selectedType == "COMPLAINT")
+        {
         <div class="cn-section">
             <div class="cn-section-title"><span>🚌</span> የክስተት ዝርዝሮች</div>
             <div class="cn-grid">
@@ -64,7 +82,10 @@ else
                 </div>
             </div>
         </div>
+        }
 
+        @if (selectedType == "COMPLAINT")
+        {
         <div class="cn-section">
             <div class="cn-section-title"><span>⚠️</span> ደረጃ</div>
             <div class="cn-grid">
@@ -88,14 +109,16 @@ else
                 </div>
             </div>
         </div>
+        }
 
         <div class="cn-actions">
             <button class="cn-submit" disabled="@(busy || string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(description))" @onclick="Submit">
-                @(busy ? "⏳ በመላክ ላይ…" : "📨 አቤቱታ አስገባ")
+                @(busy ? "⏳ በመላክ ላይ…" : (selectedType == "SUGGESTION" ? "📨 ጥቆማ ላክ" : "📨 ቅሬታ አስገባ"))
             </button>
             <a class="cn-cancel" href="complaints">ሰርዝ</a>
         </div>
     </div>
+    }
     }
 
     @if (created is not null)
@@ -124,6 +147,7 @@ else
     private bool busy;
     private string error = "";
     private Complaint? created;
+    private string selectedType = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -139,6 +163,15 @@ else
         catch { }
     }
 
+    private void OnTypeChanged()
+    {
+        if (selectedType == "SUGGESTION")
+        {
+            severity = "MEDIUM";
+            priority = "NORMAL";
+        }
+    }
+
     private string SeverityClass(string s) => severity == s ? $"cn-pill-on sev-{s.ToLower()}" : "";
     private string PriorityClass(string s) => priority == s ? $"cn-pill-on pri-{s.ToLower()}" : "";
 
@@ -151,6 +184,7 @@ else
             {
                 subject = subject.Trim(),
                 description = description.Trim(),
+                categoryName = selectedType == "SUGGESTION" ? "ጥቆማ" : "ቅሬታ",
                 busId = string.IsNullOrEmpty(selectedBusId) ? (string?)null : selectedBusId,
                 location = string.IsNullOrWhiteSpace(location) ? null : location.Trim(),
                 severity,

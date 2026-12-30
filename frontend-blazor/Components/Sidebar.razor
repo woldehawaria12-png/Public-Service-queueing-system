@@ -21,7 +21,7 @@
         <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("PASSENGER"))
         {
-            <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ ቅሬታና ጥቆማ</NavLink>
+            <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> ቅሬታዎንና ጥቆማዎን ይላኩ</NavLink>
             <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የቅሬታና ጥቆማ ጉዳዮቼ</NavLink>
         }
 
