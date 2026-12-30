@@ -104,10 +104,10 @@ else
                                 {
                                     @if (q.Status == "WAITING")
                                     {
-                                        <button class="btn btn-sm btn-outline-info me-1" @onclick="() => SetStatus(q, "BOARDING")" disabled="@busy">ሳፍራ</button>
+                                        <button class="btn btn-sm btn-outline-info me-1" @onclick='() => SetStatus(q, "BOARDING")' disabled="@busy">ሳፍራ</button>
                                     }
-                                    <button class="btn btn-sm btn-outline-success me-1" @onclick="() => SetStatus(q, "BOARDED")" disabled="@busy">✅ ተሳፈረ</button>
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => SetStatus(q, "CANCELLED")" disabled="@busy">❌ ሰርዝ</button>
+                                    <button class="btn btn-sm btn-outline-success me-1" @onclick='() => SetStatus(q, "BOARDED")' disabled="@busy">✅ ተሳፈረ</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick='() => SetStatus(q, "CANCELLED")' disabled="@busy">❌ ሰርዝ</button>
                                 }
                             </td>
                         }
