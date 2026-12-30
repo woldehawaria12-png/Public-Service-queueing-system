@@ -55,6 +55,18 @@ else if (queues.Count == 0)
 }
 else
 {
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-muted small">ጠቅላላ @queues.Count · ገጽ @page / @TotalPages</span>
+        <div class="d-flex gap-1">
+            <button class="btn btn-sm btn-outline-secondary" disabled="@(page <= 1)" @onclick="() => GoTo(page - 1)">‹ ቀዳሚ</button>
+            @foreach (var p in PageNumbers)
+            {
+                <button class="btn btn-sm @(p == page ? "btn-primary" : "btn-outline-secondary")" @onclick="() => GoTo(p)">@p</button>
+            }
+            <button class="btn btn-sm btn-outline-secondary" disabled="@(page >= TotalPages)" @onclick="() => GoTo(page + 1)">ቀጣይ ›</button>
+        </div>
+    </div>
+
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>
@@ -70,7 +82,7 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var q in queues)
+                @foreach (var q in PagedQueues)
                 {
                     <tr>
                         <td><span class="badge bg-primary">@q.QueueNumber.ToString("D4")</span></td>
@@ -112,6 +124,28 @@ else
     private string selectedBusId = "";
     private bool loading = true;
     private bool busy;
+    private int page = 1;
+    private const int PageSize = 20;
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(queues.Count / (double)PageSize));
+    private List<QueueEntry> PagedQueues => queues.Skip((page - 1) * PageSize).Take(PageSize).ToList();
+    private List<int> PageNumbers
+    {
+        get
+        {
+            var nums = new List<int>();
+            var start = Math.Max(1, page - 2);
+            var end = Math.Min(TotalPages, page + 2);
+            for (var i = start; i <= end; i++) nums.Add(i);
+            return nums;
+        }
+    }
+
+    private void GoTo(int p)
+    {
+        if (p < 1 || p > TotalPages) return;
+        page = p;
+    }
 
     private bool IsStaff => Auth.HasRole("SITE_ADMIN", "ADMIN", "SUPER_ADMIN", "ORG_HEAD");
 
@@ -131,6 +165,7 @@ else
         try
         {
             queues = await Api.GetAllQueuesAsync(IsStaff ? period : "daily", IsStaff ? selectedBusId : null);
+            page = 1;
         }
         catch { queues = new(); }
         finally { loading = false; }
