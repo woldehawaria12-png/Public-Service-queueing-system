@@ -77,14 +77,14 @@ else
                         <td><code>@q.PublicId</code></td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="queue-card-photo" style="width:32px;height:32px;">
+                                <div class="queue-card-photo" style="width:22px;height:22px;">
                                     @if (ShowPhoto(q.Passenger?.PhotoUrl))
                                     {
                                         <img src="@PhotoUrl(q.Passenger?.PhotoUrl)" alt="@q.Passenger?.FullName" @onerror="() => MarkBroken(q.Passenger?.PhotoUrl)" />
                                     }
                                     else
                                     {
-                                        <span style="font-size:0.75rem">@Initials(q.Passenger?.FullName)</span>
+                                        <span style="font-size:0.6rem">@Initials(q.Passenger?.FullName)</span>
                                     }
                                 </div>
                                 <div>
