@@ -50,6 +50,10 @@
                 if (outcome == "accepted")
                     hidden = true;
             }
+            else
+            {
+                await JS.InvokeAsync<string>("pwaInstall.hint");
+            }
         }
         catch { }
         finally { busy = false; }

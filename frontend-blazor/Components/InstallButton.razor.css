@@ -9,6 +9,11 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
+    min-width: 44px;
+    min-height: 44px;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .fb-install-text-sm {

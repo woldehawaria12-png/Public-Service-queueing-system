@@ -82,6 +82,13 @@
                 d.prompt();
                 var choice = await d.userChoice;
                 return choice.outcome;
+            },
+            hint: function () {
+                if (window.pwaInstall.isIOS()) {
+                    alert('iPhone/iPad ላይ ለመጫን:\n\n1. ይህን ገጽ በ Safari ውስጥ ይክፈቱ\n2. Share (ማጋራት) ያንሱ\n3. "Add to Home Screen" ይምረጡ\n4. "Add" ይጫኑ');
+                } else {
+                    alert('መተግበሪያውን ለመጫን እባክዎ ይህን ገጽ በ Google Chrome ውስጥ ይክፈቱ።');
+                }
             }
         };
         window.pwaInstall.init();
