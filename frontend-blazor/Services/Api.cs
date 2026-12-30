@@ -87,13 +87,15 @@ public class Api
         return await SendAsync<AuthResponse>(req);
     }
 
-    public async Task<(bool Ok, string Error, AuthResponse? Data)> RegisterAsync(string fullName, string phone, string password, string organization, IBrowserFile? photo, IBrowserFile? institutionPhoto)
+    public async Task<(bool Ok, string Error, AuthResponse? Data)> RegisterAsync(string fullName, string phone, string password, string organization, string gender, string phoneNumber, IBrowserFile? photo, IBrowserFile? institutionPhoto)
     {
         using var form = new MultipartFormDataContent();
         form.Add(new StringContent(fullName), "fullName");
         form.Add(new StringContent(phone), "phone");
         form.Add(new StringContent(password), "password");
         if (!string.IsNullOrEmpty(organization)) form.Add(new StringContent(organization), "organization");
+        if (!string.IsNullOrEmpty(gender)) form.Add(new StringContent(gender), "gender");
+        if (!string.IsNullOrEmpty(phoneNumber)) form.Add(new StringContent(phoneNumber), "phoneNumber");
         if (photo is not null && photo.Size > 0)
         {
             var stream = photo.OpenReadStream(2 * 1024 * 1024);

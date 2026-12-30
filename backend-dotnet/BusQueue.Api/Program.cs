@@ -95,6 +95,9 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw(@"
         ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""institutionPhotoUrl"" text;");
     db.Database.ExecuteSqlRaw(@"
+        ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""gender"" varchar(20) NULL;
+        ALTER TABLE ""User"" ADD COLUMN IF NOT EXISTS ""phoneNumber"" varchar(20) NULL;");
+    db.Database.ExecuteSqlRaw(@"
         CREATE TABLE IF NOT EXISTS ""PublicServiceReport"" (
             ""id"" uuid NOT NULL PRIMARY KEY,
             ""reportNumber"" text NOT NULL,

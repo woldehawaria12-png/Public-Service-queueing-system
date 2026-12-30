@@ -61,9 +61,9 @@ public class AuthState
         return (true, "");
     }
 
-    public async Task<(bool Ok, string Error)> RegisterAsync(string fullName, string phone, string password, string organization, IBrowserFile? photo, IBrowserFile? institutionPhoto)
+    public async Task<(bool Ok, string Error)> RegisterAsync(string fullName, string phone, string password, string organization, string gender, string phoneNumber, IBrowserFile? photo, IBrowserFile? institutionPhoto)
     {
-        var (ok, error, response) = await _api.RegisterAsync(fullName, phone, password, organization, photo, institutionPhoto);
+        var (ok, error, response) = await _api.RegisterAsync(fullName, phone, password, organization, gender, phoneNumber, photo, institutionPhoto);
         if (!ok || response is null) return (false, error);
         await SetSessionAsync(response);
         return (true, "");

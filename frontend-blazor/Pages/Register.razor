@@ -34,6 +34,19 @@
                             }
                         </div>
                         <div class="col-md-6">
+                            <label class="form-label">ፆታ</label>
+                            <select class="form-control" @bind="gender">
+                                <option value="">— ይምረጡ —</option>
+                                <option value="ወንድ">ወንድ</option>
+                                <option value="ሴት">ሴት</option>
+                                <option value="ሌላ">ሌላ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ስልክ ቁጥር</label>
+                            <input class="form-control" @bind="phoneNumber" inputmode="tel" placeholder="09xx xxx xxx" maxlength="20" />
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label">የይለፍ ቃል *</label>
                             <div class="input-group">
                                 <input class="form-control" type="@(showPassword ? "text" : "password")" @bind="password" @bind:event="oninput" />
@@ -99,6 +112,8 @@
     private string fullName = "";
     private string phone = "";
     private string organization = "";
+    private string gender = "";
+    private string phoneNumber = "";
     private string password = "";
     private string confirmPassword = "";
     private bool showPassword;
@@ -153,7 +168,7 @@
         }
         try
         {
-            var (ok, err) = await Auth.RegisterAsync(fullName.Trim(), phone.Trim(), password, organization.Trim(), photo, institutionPhoto);
+            var (ok, err) = await Auth.RegisterAsync(fullName.Trim(), phone.Trim(), password, organization.Trim(), gender, phoneNumber, photo, institutionPhoto);
             if (ok) Nav.NavigateTo("/");
             else error = err;
         }

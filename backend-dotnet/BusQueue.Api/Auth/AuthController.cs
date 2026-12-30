@@ -52,6 +52,8 @@ public class AuthController : ControllerBase
             FullName = dto.FullName.Trim(),
             Phone = phone,
             Organization = dto.Organization?.Trim() ?? "",
+            Gender = string.IsNullOrWhiteSpace(dto.Gender) ? null : dto.Gender.Trim(),
+            PhoneNumber = string.IsNullOrWhiteSpace(dto.PhoneNumber) ? null : dto.PhoneNumber.Trim(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password, 10),
             PhotoUrl = photoUrl,
             InstitutionPhotoUrl = institutionPhotoUrl,
@@ -65,7 +67,7 @@ public class AuthController : ControllerBase
 
         return Ok(new
         {
-            user = new { user.Id, user.FullName, user.Phone, user.Organization, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId },
+            user = new { user.Id, user.FullName, user.Phone, user.Organization, user.Gender, user.PhoneNumber, Role = user.Role.ToString(), user.PhotoUrl, user.InstitutionPhotoUrl, user.AssignedBusId },
             token = _jwt.Sign(user.Id, user.Role.ToString())
         });
     }
@@ -175,6 +177,8 @@ public class RegisterRequest
     [Required] public string? FullName { get; set; }
     [Required, RegularExpression(@"^\d{8}$", ErrorMessage = "PSTS ID must be exactly 8 digits.")] public string? Phone { get; set; }
     public string? Organization { get; set; }
+    public string? Gender { get; set; }
+    public string? PhoneNumber { get; set; }
     [Required, MinLength(8)] public string? Password { get; set; }
 }
 

@@ -23,6 +23,8 @@ public class User
     public string FullName { get; set; } = "";
     public string Phone { get; set; } = "";
     public string Organization { get; set; } = "";
+    public string? Gender { get; set; }
+    public string? PhoneNumber { get; set; }
     public string? PhotoUrl { get; set; }
     public string? InstitutionPhotoUrl { get; set; }
     public string PasswordHash { get; set; } = "";
