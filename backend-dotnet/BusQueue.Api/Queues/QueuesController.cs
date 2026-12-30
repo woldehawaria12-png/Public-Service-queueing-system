@@ -264,6 +264,40 @@ public class QueuesController : ControllerBase
         return Ok(rows);
     }
 
+    [HttpGet("all")]
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    public async Task<IActionResult> All([FromQuery] string? period, [FromQuery] string? busId, CancellationToken ct)
+    {
+        var user = CurrentUser.From(HttpContext);
+        var staff = user?.Role is "SITE_ADMIN" or "ADMIN" or "SUPER_ADMIN" or "ORG_HEAD";
+        var p = staff ? (period ?? "daily").Trim().ToLowerInvariant() : "daily";
+        if (p is not ("daily" or "weekly" or "monthly" or "yearly")) p = "daily";
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var from = p switch
+        {
+            "weekly" => today.AddDays(-6),
+            "monthly" => today.AddDays(-29),
+            "yearly" => today.AddYears(-1),
+            _ => today
+        };
+
+        var query = _db.Queues.Where(q => q.ServiceDate >= from);
+        if (Guid.TryParse(busId, out var bid)) query = query.Where(q => q.BusId == bid);
+
+        var rows = await query
+            .OrderByDescending(q => q.ServiceDate).ThenBy(q => q.BusId).ThenBy(q => q.QueueNumber)
+            .Take(2000)
+            .Select(q => new
+            {
+                q.Id, q.QueueNumber, q.PublicId, q.ServiceDate, q.Status, q.CreatedAt, q.BoardedAt, q.CancelledAt, q.BusId, q.PassengerId,
+                passenger = new { q.Passenger!.FullName, q.Passenger.Organization, q.Passenger.Phone, q.Passenger.PhotoUrl, q.Passenger.InstitutionPhotoUrl },
+                bus = new { q.Bus!.Id, q.Bus.Name, q.Bus.SideNumber, q.Bus.Route }
+            })
+            .ToListAsync(ct);
+        return Ok(rows);
+    }
+
     [HttpPost("{id:guid}/confirm-board")]
     public async Task<IActionResult> ConfirmBoard(Guid id, [FromBody] BoardRequest dto, CancellationToken ct)
     {

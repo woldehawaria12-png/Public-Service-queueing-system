@@ -268,6 +268,16 @@ public class Api
         return res ?? new();
     }
 
+    public async Task<List<QueueEntry>> GetAllQueuesAsync(string? period = null, string? busId = null)
+    {
+        var url = "queues/all?";
+        if (!string.IsNullOrEmpty(period)) url += $"period={Uri.EscapeDataString(period)}&";
+        if (!string.IsNullOrEmpty(busId)) url += $"busId={Uri.EscapeDataString(busId)}&";
+        var req = Req(HttpMethod.Get, url);
+        var (ok, _, data) = await SendAsync<List<QueueEntry>>(req);
+        return ok ? data ?? new() : new();
+    }
+
     public async Task<List<QueueEntry>> GetSiteAdminQueueAsync()
     {
         var res = await _http.GetFromJsonAsync<List<QueueEntry>>("site-admin/queue", _json);

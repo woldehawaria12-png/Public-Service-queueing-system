@@ -2490,3 +2490,6 @@ small, .small { font-size: 0.82rem; }
 @media (max-width: 576px) {
     .ent-userinfo-hide-mobile { display: none !important; }
 }
+
+.ent-kpi-link { text-decoration: none; color: inherit; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.ent-kpi-link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,0.12); }

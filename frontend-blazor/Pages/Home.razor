@@ -9,12 +9,12 @@
 {
 <!-- ===== KPI stat cards ===== -->
 <div class="ent-kpis">
-    <div class="ent-kpi">
+    <NavLink class="ent-kpi ent-kpi-link" href="queues/all">
         <div class="ent-kpi-body">
             <div class="ent-kpi-value">@todayQueues.Count</div>
-            <div class="ent-kpi-label">የዛሬ ወረፋዎች</div>
+            <div class="ent-kpi-label">ወረፋ →</div>
         </div>
-    </div>
+    </NavLink>
     @if (IsStaff)
     {
         <div class="ent-kpi">
