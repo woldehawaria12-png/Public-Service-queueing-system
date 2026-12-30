@@ -19,13 +19,10 @@
         <NavLink class="ent-side-item" href="queues" @onclick="Close"><span class="ent-side-icon">🎫</span> ወረፋ ሰሌዳ</NavLink>
         <NavLink class="ent-side-item" href="announcements" @onclick="Close"><span class="ent-side-icon">📢</span> ማስታወቂያዎች</NavLink>
         <NavLink class="ent-side-item" href="reports/new" @onclick="Close"><span class="ent-side-icon">📝</span> ሪፖርት ያስገቡ</NavLink>
-
-        @* ===== ተሳፋሪ ===== *@
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("PASSENGER"))
         {
-            <div class="ent-side-group">አቤቱታ</div>
-            <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ አቤቱታ</NavLink>
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮቼ</NavLink>
+            <NavLink class="ent-side-item" href="complaints/new" @onclick="Close"><span class="ent-side-icon">➕</span> አዲስ ቅሬታና ጥቆማ</NavLink>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የቅሬታና ጥቆማ ጉዳዮቼ</NavLink>
         }
 
         @* ===== ትራንስፖርት ሥራ አስኪያጅ ===== *@
@@ -62,10 +59,10 @@
         @* ===== አቤቱታ ሥራ ===== *@
         @if (Auth.Role != "SUPER_ADMIN" && Auth.HasRole("COMPLAINTS_MANAGER", "COMPLAINTS_OFFICER", "SITE_ADMIN", "DRIVER"))
         {
-            <div class="ent-side-group">አቤቱታ ሥራ</div>
+            <div class="ent-side-group">ቅሬታና ጥቆማ ሥራ</div>
             @if (Auth.HasRole("COMPLAINTS_MANAGER"))
             {
-                <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
+                <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የቅሬታና ጥቆማ ምድቦች</NavLink>
             }
         }
 
@@ -80,9 +77,9 @@
         @* ===== ልዩ አስተዳዳሪ ===== *@
         @if (Auth.HasRole("SUPER_ADMIN"))
         {
-            <div class="ent-side-group">አቤቱታ</div>
-            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የአቤቱታ ጉዳዮች</NavLink>
-            <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የአቤቱታ ምድቦች</NavLink>
+            <div class="ent-side-group">ቅሬታና ጥቆማ</div>
+            <NavLink class="ent-side-item" href="complaints/cases" @onclick="Close"><span class="ent-side-icon">🗂️</span> የቅሬታና ጥቆማ ጉዳዮች</NavLink>
+            <NavLink class="ent-side-item" href="complaints/categories" @onclick="Close"><span class="ent-side-icon">🏷️</span> የቅሬታና ጥቆማ ምድቦች</NavLink>
 
             <div class="ent-side-group">አስተዳደር</div>
             <NavLink class="ent-side-item" href="admin/users" @onclick="Close"><span class="ent-side-icon">👤</span> ተጠቃሚዎች አስተዳደር</NavLink>
